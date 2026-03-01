@@ -1,0 +1,3535 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>相性100问</title>
+    <script src="../js/anti-debug.js"></script>
+  <script src="../js/game-ui.js"></script>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Nunito:wght@400;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- html2canvas 用于导出图片 -->
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+    <style>
+        :root {
+            --my-color: #ff9a9e;
+            --partner-color: #a18cd1;
+            --bg-gradient-1: #ff9a9e;
+            --bg-gradient-2: #fad0c4;
+            --bg-gradient-3: #a18cd1;
+            --bg-gradient-4: #fbc2eb;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', 'Noto Serif SC', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* ===== 动态背景 ===== */
+        .background-blobs {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            background: linear-gradient(180deg, #fff1eb 0%, #ace0f9 100%);
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.5;
+            animation: float 12s infinite ease-in-out alternate;
+        }
+
+        .blob:nth-child(1) {
+            width: 350px;
+            height: 350px;
+            background: var(--bg-gradient-1);
+            top: -100px;
+            left: -100px;
+            animation-duration: 15s;
+        }
+
+        .blob:nth-child(2) {
+            width: 450px;
+            height: 450px;
+            background: var(--bg-gradient-3);
+            bottom: -150px;
+            right: -150px;
+            animation-duration: 18s;
+            animation-delay: -3s;
+        }
+
+        .blob:nth-child(3) {
+            width: 250px;
+            height: 250px;
+            background: var(--bg-gradient-2);
+            top: 40%;
+            left: 50%;
+            animation-duration: 12s;
+            animation-delay: -6s;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate(40px, 60px) scale(1.15);
+            }
+        }
+
+        /* ===== 手机框架 ===== */
+        /* ===== 手机框架（响应式）===== */
+.phone-frame {
+    width: 100%;
+    max-width: 420px;
+    height: 100vh;
+    min-height: 600px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* 电脑端显示手机框效果 */
+@media (min-width: 500px) {
+    .phone-frame {
+        height: 90vh;
+        max-height: 800px;
+        border-radius: 40px;
+        border: 1px solid rgba(255, 255, 255, 0.6);
+        box-shadow: 
+            0 20px 60px rgba(0,0,0,0.15),
+            inset 0 0 0 2px rgba(255, 255, 255, 0.3);
+    }
+}
+
+/* 手机端全屏 */
+@media (max-width: 499px) {
+    body {
+        padding: 0;
+    }
+    
+    .phone-frame {
+        max-width: 100%;
+        height: 100vh;
+        border-radius: 0;
+    }
+    
+    .background-blobs {
+        display: none;
+    }
+}
+
+
+        /* ===== 页面切换 ===== */
+        .page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: none;
+            flex-direction: column;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .page.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        /* ===== 通用样式 ===== */
+        .page-header {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(5px);
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .page-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .back-btn {
+            background: #f0f0f0;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .page-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .btn {
+            padding: 14px;
+            border: none;
+            border-radius: 15px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--my-color), var(--partner-color));
+            color: white;
+            box-shadow: 0 6px 20px rgba(255, 154, 158, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        /* 添加样式 */
+.watch-controls {
+    justify-content: center;
+    gap: 15px;
+    align-items: center;
+}
+
+.batch-info {
+    font-size: 12px;
+    color: #888;
+    min-width: 100px;
+    text-align: center;
+}
+
+
+        /* ===== 开始菜单 ===== */
+.menu-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 25px 25px;
+    height: 100%;
+    overflow-y: auto;
+}
+
+.logo-area {
+    text-align: center;
+    margin-bottom: 12px;
+    flex-shrink: 0;
+}
+
+.logo-svg {
+    width: 60px;
+    height: 60px;
+    margin-bottom: 8px;
+}
+
+.main-title {
+    font-size: 22px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--my-color), var(--partner-color));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 5px;
+}
+
+.main-subtitle {
+    font-size: 12px;
+    color: rgba(0, 0, 0, 0.5);
+}
+
+.menu-buttons {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    overflow-y: auto;
+    padding-right: 5px;
+}
+
+.menu-btn {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(5px);
+    padding: 14px 16px;
+    border-radius: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 6px 24px rgba(31, 38, 135, 0.1);
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+
+        .menu-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(31, 38, 135, 0.2);
+            border-color: var(--my-color);
+        }
+
+        .menu-btn-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--my-color), var(--partner-color));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .menu-btn-text {
+            flex: 1;
+        }
+
+        .menu-btn-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .menu-btn-desc {
+            font-size: 12px;
+            color: #888;
+        }
+
+        /* ===== 配置页（保留原样式）===== */
+        .setup-page {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+        .logo-area-small {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(5px);
+        }
+
+        .title {
+            font-size: 20px;
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .step-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.4);
+            transition: all 0.3s;
+        }
+
+        .step-dot.active {
+            width: 30px;
+            border-radius: 5px;
+            background: white;
+            box-shadow: 0 2px 8px rgba(255, 255, 255, 0.5);
+        }
+
+        .step-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .step-content {
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        .step-content.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .form-section {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(5px);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow:
+                0 8px 32px rgba(31, 38, 135, 0.1),
+                inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+        }
+
+        .section-title {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-label {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #eee;
+            border-radius: 12px;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .input-field:focus {
+            border-color: var(--my-color);
+            box-shadow: 0 0 0 4px rgba(255, 154, 158, 0.15);
+            transform: translateY(-2px);
+        }
+
+        textarea.input-field {
+            resize: vertical;
+            min-height: 70px;
+        }
+
+        .color-picker-row {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .color-picker-col {
+            flex: 1;
+            text-align: center;
+        }
+
+        .color-picker-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .color-input-wrapper {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto;
+        }
+
+        .color-input {
+            width: 100%;
+            height: 100%;
+            border: 3px solid white;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s;
+        }
+
+        .color-input:hover {
+            transform: scale(1.1);
+        }
+
+        .step-footer {
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.9);
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        /* ===== 题库管理 ===== */
+        .database-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .database-item {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(5px);
+            padding: 18px;
+            border-radius: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 4px 20px rgba(31, 38, 135, 0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .database-item:hover {
+            transform: translateY(-2px);
+            border-color: var(--my-color);
+            box-shadow: 0 6px 30px rgba(255, 154, 158, 0.2);
+        }
+
+        .database-item.selected {
+            border-color: var(--my-color);
+            background: linear-gradient(135deg, rgba(255, 154, 158, 0.15), rgba(161, 140, 209, 0.15));
+        }
+
+        .database-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .database-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .database-badge {
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 10px;
+            background: var(--my-color);
+            color: white;
+        }
+
+        .database-desc {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .database-info {
+            font-size: 11px;
+            color: #999;
+        }
+
+        .database-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 8px;
+            font-size: 12px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .action-btn-edit {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .action-btn-delete {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .add-database-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--my-color), var(--partner-color));
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        /* ===== 观战模式样式 ===== */
+.batch-option {
+    flex: 1;
+    padding: 15px 10px;
+    border: 2px solid #eee;
+    border-radius: 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: white;
+}
+
+.batch-option:hover {
+    border-color: var(--my-color);
+    transform: translateY(-2px);
+}
+
+.batch-option.selected {
+    border-color: var(--my-color);
+    background: linear-gradient(135deg, rgba(255,154,158,0.15), rgba(161,140,209,0.15));
+}
+
+.batch-num {
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+}
+
+.batch-desc {
+    font-size: 11px;
+    color: #888;
+    margin-top: 4px;
+}
+
+.watch-controls {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(5px);
+    padding: 15px 20px;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    align-items: center;
+}
+
+.watch-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-family: inherit;
+}
+
+.watch-btn-pause {
+    background: #f0f0f0;
+    color: #666;
+}
+
+.watch-btn-pause.paused {
+    background: var(--my-color);
+    color: white;
+}
+
+.watch-btn-skip {
+    background: linear-gradient(135deg, var(--my-color), var(--partner-color));
+    color: white;
+}
+
+.batch-info {
+    font-size: 12px;
+    color: #888;
+    min-width: 80px;
+    text-align: center;
+}
+
+
+        /* ===== 游戏页（聊天式）===== */
+        .game-page {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .game-header {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(5px);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .progress-text {
+            font-size: 14px;
+            font-weight: 700;
+            color: #666;
+        }
+
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            display: flex;
+            gap: 10px;
+            animation: messageIn 0.3s ease;
+        }
+
+        @keyframes messageIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.me {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .message.me .message-avatar {
+            background: linear-gradient(135deg, var(--my-color), #fbc2eb);
+        }
+
+        .message.partner .message-avatar {
+            background: linear-gradient(135deg, var(--partner-color), #667eea);
+        }
+
+        .message-bubble {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .message.me .message-bubble {
+            background: linear-gradient(135deg, rgba(255, 154, 158, 0.2), rgba(251, 194, 235, 0.2));
+            border: 2px solid rgba(255, 154, 158, 0.3);
+            color: #333;
+        }
+
+        .message.partner .message-bubble {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid rgba(0, 0, 0, 0.05);
+            color: #333;
+        }
+
+        .message.system .message-bubble {
+            background: rgba(161, 140, 209, 0.15);
+            border: 2px solid rgba(161, 140, 209, 0.3);
+            color: #666;
+            font-weight: 600;
+            margin: 0 auto;
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 10px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #bbb;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+
+            0%,
+            60%,
+            100% {
+                transform: translateY(0);
+            }
+
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .game-footer {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(5px);
+            padding: 15px 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-box {
+            flex: 1;
+            border: 2px solid #eee;
+            background: white;
+            padding: 12px 15px;
+            border-radius: 20px;
+            outline: none;
+            font-family: inherit;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .input-box:focus {
+            border-color: var(--my-color);
+            box-shadow: 0 0 0 3px rgba(255, 154, 158, 0.15);
+        }
+
+        .send-btn {
+            width: 45px;
+            height: 45px;
+            background: var(--my-color);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(255, 154, 158, 0.4);
+            transition: transform 0.2s;
+        }
+
+        .send-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* ===== 完成页 ===== */
+        .complete-page {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .complete-header {
+            text-align: center;
+            padding: 30px 20px;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .complete-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .complete-subtitle {
+            font-size: 13px;
+            color: #888;
+        }
+
+        .complete-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .qa-item {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(5px);
+            padding: 18px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 20px rgba(31, 38, 135, 0.1);
+        }
+
+        .qa-number {
+            font-size: 11px;
+            color: var(--partner-color);
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .qa-question {
+            font-size: 14px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .qa-answer {
+            font-size: 13px;
+            color: #555;
+            line-height: 1.6;
+            padding-left: 12px;
+            border-left: 3px solid var(--my-color);
+            margin-bottom: 8px;
+        }
+
+        .qa-answer.partner-answer {
+            border-left-color: var(--partner-color);
+        }
+
+        .qa-label {
+            font-size: 11px;
+            color: #999;
+            margin-bottom: 4px;
+        }
+
+        .complete-footer {
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.95);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* ===== Loading ===== */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(161, 140, 209, 0.2);
+            border-top-color: var(--partner-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ===== Modal ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-overlay.show {
+            display: flex;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            width: 320px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: popIn 0.3s ease;
+        }
+
+        @keyframes popIn {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .modal-btn-cancel {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .modal-btn-confirm {
+            background: var(--my-color);
+            color: white;
+        }
+
+        /* 题目列表编辑 */
+        .question-list {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+
+        .question-item {
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .question-index {
+            font-size: 12px;
+            color: #999;
+            min-width: 30px;
+        }
+
+        .question-text {
+            flex: 1;
+            font-size: 13px;
+            color: #333;
+        }
+
+        .question-delete {
+            background: #ffebee;
+            color: #c62828;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .add-question-box {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .add-question-box input {
+            flex: 1;
+        }
+
+        .add-question-box button {
+            padding: 10px 15px;
+            background: var(--my-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        /* 数据库选择（第3步）*/
+        .database-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .database-card {
+            background: white;
+            border: 2px solid #eee;
+            border-radius: 15px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .database-card:hover {
+            border-color: var(--my-color);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 154, 158, 0.2);
+        }
+
+        .database-card.selected {
+            border-color: var(--my-color);
+            background: linear-gradient(135deg, rgba(255, 154, 158, 0.15), rgba(161, 140, 209, 0.15));
+            box-shadow: 0 4px 15px rgba(255, 154, 158, 0.3);
+        }
+        .database-card-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .database-card-desc {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        .database-card-info {
+            font-size: 11px;
+            color: #999;
+        }
+
+    </style>
+    </head>
+    
+    <body>
+    
+        <!-- 动态背景 -->
+        <div class="background-blobs">
+            <div class="blob"></div>
+            <div class="blob"></div>
+            <div class="blob"></div>
+        </div>
+    
+        <!-- SVG 图标库 -->
+        <svg style="display: none;">
+            <defs>
+                <symbol id="icon-user" viewBox="0 0 24 24">
+                    <circle cx="12" cy="8" r="4" fill="currentColor" />
+                    <path d="M4 20c0-4 3.5-7 8-7s8 3 8 7" fill="currentColor" />
+                </symbol>
+                <symbol id="icon-heart" viewBox="0 0 24 24">
+                    <path
+                        d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+                        fill="currentColor" />
+                </symbol>
+                <symbol id="icon-send" viewBox="0 0 24 24">
+                    <path d="M2 21l21-9L2 3v7l15 2-15 2v7z" fill="currentColor" />
+                </symbol>
+                <symbol id="icon-book" viewBox="0 0 24 24">
+                    <path
+                        d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"
+                        fill="currentColor" />
+                </symbol>
+                <symbol id="icon-play" viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z" fill="currentColor" />
+                </symbol>
+                <symbol id="icon-help" viewBox="0 0 24 24">
+                    <path
+                        d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"
+                        fill="currentColor" />
+                </symbol>
+                <symbol id="icon-save" viewBox="0 0 24 24">
+                    <rect x="4" y="3" width="16" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2" />
+                    <path d="M8 3v6h8V3" fill="none" stroke="currentColor" stroke-width="2" />
+                    <rect x="8" y="12" width="8" height="5" rx="1" fill="currentColor" />
+                </symbol>
+                <!-- 刷新图标 -->
+                <symbol id="icon-refresh" viewBox="0 0 24 24">
+                    <path d="M3 12a9 9 0 0 1 15-6.7V2M21 12a9 9 0 0 1-15 6.7V22" fill="none" stroke="currentColor" stroke-width="2" />
+                    <path d="M18 5.3l-1.5 4H21M6 18.7l1.5-4H3" fill="none" stroke="currentColor" stroke-width="2" />
+                </symbol>
+                <!-- 设置图标 -->
+                <symbol id="icon-settings" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2" />
+                    <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M16.9 16.9l2.1 2.1M4.9 19.1l2.1-2.1M16.9 7.1l2.1-2.1"
+                        stroke="currentColor" stroke-width="2" fill="none" />
+                </symbol>
+
+
+            </defs>
+        </svg>
+    
+        <div class="phone-frame">
+    
+            <!-- ===== 1. 开始菜单 ===== -->
+            <div class="page active" id="menuPage">
+                <div class="menu-page">
+                    <div class="logo-area">
+                        <svg class="logo-svg" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="45" fill="white" opacity="0.3" />
+                            <path d="M35 45 Q50 25, 65 45 T 65 65 Q50 85, 35 65 T 35 45" fill="url(#heartGrad)" />
+                            <defs>
+                                <linearGradient id="heartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#ff9a9e" />
+                                    <stop offset="100%" style="stop-color:#a18cd1" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div class="main-title">相性100问</div>
+                    </div>
+
+                    
+
+                    <div class="menu-buttons">
+                        <div class="menu-btn" onclick="goToSetup('play')">
+                            <div class="menu-btn-icon">
+                                <svg style="width: 20px; height: 20px; fill: white;">
+                                    <use href="#icon-play" />
+                                </svg>
+                            </div>
+                            <div class="menu-btn-text">
+                                <div class="menu-btn-title">互动模式</div>
+                                <div class="menu-btn-desc">你来回答，TA来互动</div>
+                            </div>
+                        </div>
+
+                        <div class="menu-btn" onclick="goToSetup('watch')">
+                            <div class="menu-btn-icon">
+                                <svg style="width: 20px; height: 20px; fill: white;">
+                                    <use href="#icon-heart" />
+                                </svg>
+                            </div>
+                            <div class="menu-btn-text">
+                                <div class="menu-btn-title">观战模式</div>
+                                <div class="menu-btn-desc">看TA们自动答题~</div>
+                            </div>
+                        </div>
+                    
+                        <div class="menu-btn" onclick="continueGame()">
+                            <div class="menu-btn-icon">
+                                <svg style="width: 20px; height: 20px; fill: white;">
+                                    <use href="#icon-save" />
+                                </svg>
+                            </div>
+                            <div class="menu-btn-text">
+                                <div class="menu-btn-title">继续游戏</div>
+                                <div class="menu-btn-desc">继续上次的进度</div>
+                            </div>
+                        </div>
+                    
+                        <div class="menu-btn" onclick="goToDatabase()">
+                            <div class="menu-btn-icon">
+                                <svg style="width: 20px; height: 20px; fill: white;">
+                                    <use href="#icon-book" />
+                                </svg>
+                            </div>
+                            <div class="menu-btn-text">
+                                <div class="menu-btn-title">题库管理</div>
+                                <div class="menu-btn-desc">查看、编辑和创建题库</div>
+                            </div>
+                        </div>
+                    
+                        <div class="menu-btn" onclick="showHelp()">
+                            <div class="menu-btn-icon">
+                                <svg style="width: 20px; height: 20px; fill: white;">
+                                    <use href="#icon-help" />
+                                </svg>
+                            </div>
+                            <div class="menu-btn-text">
+                                <div class="menu-btn-title">游戏说明</div>
+                                <div class="menu-btn-desc">了解玩法和规则</div>
+                            </div>
+                        </div>
+
+                        <div class="menu-btn" onclick="openSettingsModal()">
+                            <div class="menu-btn-icon">
+                                <svg style="width: 20px; height: 20px; fill: white;">
+                                    <use href="#icon-settings" />
+                                </svg>
+                            </div>
+                            <div class="menu-btn-text">
+                                <div class="menu-btn-title">设置</div>
+                                <div class="menu-btn-desc">自定义AI风格和显示</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    
+
+                </div>
+            </div>
+    
+            <!-- ===== 2. 配置页 ===== -->
+            <div class="page" id="setupPage">
+                <div class="setup-page">
+                    <div class="logo-area-small">
+                        <div class="title">开始前的准备</div>
+                    </div>
+    
+                    <div class="step-indicator">
+                        <div class="step-dot active"></div>
+                        <div class="step-dot"></div>
+                        <div class="step-dot"></div>
+                        <div class="step-dot"></div>
+                        <div class="step-dot"></div>
+                    </div>
+    
+                    <div class="step-container">
+                        <!-- 步骤1：基础信息 -->
+                        <div class="step-content active" data-step="1">
+                            <div class="form-section">
+                                <div class="section-title">基础信息</div>
+                                <div class="input-group">
+                                    <div class="input-label">我的名字</div>
+                                    <input type="text" id="myName" class="input-field" placeholder="你的昵称">
+                                </div>
+                                <div class="input-group">
+                                    <div class="input-label">对方的名字</div>
+                                    <input type="text" id="partnerName" class="input-field" placeholder="虚拟恋人的名字">
+                                </div>
+                                <div class="input-group">
+                                    <div class="input-label">双方关系</div>
+                                    <input type="text" id="relation" class="input-field" placeholder="情侣/夫妻/暧昧对象...">
+                                </div>
+                            </div>
+                        </div>
+    
+                        <!-- 步骤2：深度定制 -->
+                        <div class="step-content" data-step="2">
+                            <div class="form-section">
+                                <div class="section-title">人设定制</div>
+                                <div class="input-group">
+                                    <div class="input-label">我的人设</div>
+                                    <textarea id="myPersonality" class="input-field" placeholder="温柔/毒舌/傲娇..."></textarea>
+                                </div>
+                                <div class="input-group">
+                                    <div class="input-label">我的性别</div>
+                                    <select id="myGender" class="input-field" style="padding: 12px 15px;">
+                                        <option value="">请选择...</option>
+                                        <option value="男">男</option>
+                                        <option value="女">女</option>
+                                        <option value="其他">其他</option>
+                                    </select>
+                                </div>
+                                <!-- 在 "我的人设" textarea 后面添加 -->
+                                <div class="input-group">
+                                    <div class="input-label">我的头像（可选）</div>
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        <div id="myAvatarPreview"
+                                            style="width: 60px; height: 60px; border-radius: 50%; background: rgba(255,255,255,0.1); border: 2px dashed rgba(255,255,255,0.3); display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                                            <svg style="width: 30px; height: 30px; fill: rgba(255,255,255,0.5);">
+                                                <use href="#icon-user" />
+                                            </svg>
+                                        </div>
+                                        <input type="file" id="myAvatarInput" accept="image/*" style="display: none;" onchange="uploadAvatar('my')">
+                                        <button class="random-btn" onclick="document.getElementById('myAvatarInput').click()" style="margin: 0;">
+                                            <svg style="width: 14px; height: 14px;">
+                                                <use href="#icon-user" />
+                                            </svg>
+                                            上传头像
+                                        </button>
+                                        <button class="random-btn" onclick="clearAvatar('my')"
+                                            style="margin: 0; background: rgba(255,255,255,0.1); border-color: var(--danger); color: var(--danger);">
+                                            清除
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="input-group">
+                                    <div class="input-label">对方的人设</div>
+                                    <textarea id="partnerPersonality" class="input-field"
+                                        placeholder="高冷/腹黑/温柔..."></textarea>
+                                </div>
+                                <div class="input-group">
+                                    <div class="input-label">对方的性别</div>
+                                    <select id="partnerGender" class="input-field" style="padding: 12px 15px;">
+                                        <option value="">请选择...</option>
+                                        <option value="男">男</option>
+                                        <option value="女">女</option>
+                                        <option value="其他">其他</option>
+                                    </select>
+                                </div>
+
+
+                                <!-- 👇 新加：对方的头像 -->
+                                <div class="input-group">
+                                    <div class="input-label">对方的头像（可选）</div>
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        <div id="partnerAvatarPreview"
+                                            style="width: 60px; height: 60px; border-radius: 50%; background: rgba(255,255,255,0.1); border: 2px dashed rgba(255,255,255,0.3); display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                                            <svg style="width: 30px; height: 30px; fill: rgba(255,255,255,0.5);">
+                                                <use href="#icon-user" />
+                                            </svg>
+                                        </div>
+                                        <input type="file" id="partnerAvatarInput" accept="image/*" style="display: none;"
+                                            onchange="uploadAvatar('partner')">
+                                        <button class="random-btn" onclick="document.getElementById('partnerAvatarInput').click()" style="margin: 0;">
+                                            <svg style="width: 14px; height: 14px;">
+                                                <use href="#icon-user" />
+                                            </svg>
+                                            上传头像
+                                        </button>
+                                        <button class="random-btn" onclick="clearAvatar('partner')"
+                                            style="margin: 0; background: rgba(255,255,255,0.1); border-color: var(--danger); color: var(--danger);">
+                                            清除
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="input-group">
+                                    <div class="input-label">背景故事（可选）</div>
+                                    <textarea id="background" class="input-field" placeholder="你们的相识经历..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+    
+                        <!-- 步骤3：选择题库 -->
+                        <div class="step-content" data-step="3">
+                            <div class="form-section">
+                                <div class="section-title">选择题库</div>
+                                <div class="database-grid" id="databaseSelection">
+                                    <!-- 动态生成 -->
+                                </div>
+                            </div>
+                        </div>
+    
+                        <!-- 步骤4：配色选择 -->
+                        <div class="step-content" data-step="4">
+                            <div class="form-section">
+                                <div class="section-title">选择配色</div>
+                                <div class="color-picker-row">
+                                    <div class="color-picker-col">
+                                        <div class="color-picker-label">我的颜色</div>
+                                        <div class="color-input-wrapper">
+                                            <input type="color" id="myColorPicker" class="color-input" value="#ff9a9e"
+                                                onchange="updateColor('my', this.value)">
+                                        </div>
+                                    </div>
+                                    <div class="color-picker-col">
+                                        <div class="color-picker-label">对方的颜色</div>
+                                        <div class="color-input-wrapper">
+                                            <input type="color" id="partnerColorPicker" class="color-input" value="#a18cd1"
+                                                onchange="updateColor('partner', this.value)">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 步骤4.5：观战模式专属设置 -->
+                        <div class="step-content" data-step="4.5" id="watchSettingsStep">
+                            <div class="form-section">
+                                <div class="section-title">🎬 观战设置</div>
+                        
+                                <div class="input-group">
+                                    <div class="input-label">每批生成题数（越多越省钱）</div>
+                                    <div style="display: flex; gap: 10px; margin-top: 8px;">
+                                        <div class="batch-option selected" onclick="selectBatchSize(5, this)">
+                                            <div class="batch-num">5题</div>
+                                            <div class="batch-desc">稳定推荐</div>
+                                        </div>
+                                        <div class="batch-option" onclick="selectBatchSize(8, this)">
+                                            <div class="batch-num">8题</div>
+                                            <div class="batch-desc">平衡之选</div>
+                                        </div>
+                                        <div class="batch-option" onclick="selectBatchSize(10, this)">
+                                            <div class="batch-num">10题</div>
+                                            <div class="batch-desc">最省钱</div>
+                                        </div>
+                                    </div>
+                                </div>
+                        
+                                <div class="input-group">
+                                    <div class="input-label">播放速度</div>
+                                    <select id="watchSpeed" class="input-field" onchange="currentWatchSpeed = this.value">
+                                        <option value="fast">快速（跳读）</option>
+                                        <option value="normal" selected>正常（推荐）</option>
+                                        <option value="slow">慢速（细品）</option>
+                                    </select>
+                                </div>
+                        
+                                <div
+                                    style="margin-top: 15px; padding: 12px; background: rgba(255,154,158,0.1); border-radius: 10px; font-size: 12px; color: #666;">
+                                    💡 <strong>省钱提示</strong>：5题/批约需20次调用，10题/批约需10次调用
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 步骤5：预览 -->
+                        <!-- 步骤5：信息一览（进入游戏前确认） -->
+                        <div class="step-content" data-step="5">
+                            <div class="form-section">
+                                <div class="section-title">📋 信息确认</div>
+                                <div style="font-size: 13px; color: #666; margin-bottom: 15px; text-align: center;">
+                                    确认以下信息无误后开始游戏
+                                </div>
+                        
+                                <!-- 信息一览容器 -->
+                                <div id="infoSummary" style="display: flex; flex-direction: column; gap: 12px;">
+                                    <!-- 动态生成 -->
+                                </div>
+                        
+                                <div id="aiGeneratingHint" style="display: none; text-align: center; padding: 20px; color: #888;">
+                                    <div class="spinner" style="margin: 0 auto 10px;"></div>
+                                    正在为你补充未填写的信息...
+                                </div>
+                            </div>
+                        </div>
+
+
+                    </div>
+    
+                    <div class="step-footer">
+                        <button class="btn btn-secondary" id="prevBtn" onclick="prevStep()"
+                            style="display: none;">上一步</button>
+                        <button class="btn btn-primary" id="nextBtn" onclick="nextStep()">下一步</button>
+                        <button class="btn btn-primary" id="startBtn" onclick="startGame()"
+                            style="display: none;">开始游戏</button>
+                    </div>
+                </div>
+            </div>
+    
+            <!-- ===== 3. 题库管理 ===== -->
+            <div class="page" id="databasePage">
+                <div class="page-header">
+                    <button class="back-btn" onclick="goToMenu()">←</button>
+                    <div class="page-title">题库管理</div>
+                    <div style="width: 35px;"></div>
+                </div>
+                <div class="page-content">
+                    <div class="database-list" id="databaseList">
+                        <!-- 动态生成 -->
+                    </div>
+                    <button class="add-database-btn" onclick="showAddDatabaseModal()">+ 新建题库</button>
+                </div>
+            </div>
+    
+            <!-- ===== 4. 游戏页 ===== -->
+            <div class="page" id="gamePage">
+                <div class="game-header">
+                    <button class="back-btn" onclick="confirmQuitGame()">←</button>
+                    <div class="progress-text" id="progressText">Q 1 / 100</div>
+                    <div style="width: 35px;"></div>
+                </div>
+                <div class="chat-container" id="chatContainer">
+                    <!-- 动态生成聊天消息 -->
+                </div>
+                <div class="game-footer" id="playFooter">
+                    <input type="text" class="input-box" id="playerInput" placeholder="输入你的回答..."
+                        onkeypress="if(event.key==='Enter') submitAnswer()">
+                    <button class="send-btn" onclick="submitAnswer()">
+                        <svg style="fill: white; width: 20px; height: 20px;">
+                            <use href="#icon-send" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="game-footer watch-controls" id="watchFooter" style="display: none;">
+                    <button class="btn btn-secondary" onclick="toggleWatchPause()" id="pauseBtn">
+                        ⏸️ 暂停
+                    </button>
+                    <button class="btn btn-primary" onclick="triggerNextBatch()" id="nextBatchBtn" disabled>
+                        ⏭️ 下一批
+                    </button>
+                    <div class="batch-info" id="batchInfo">正在生成...</div>
+                </div>
+
+
+            </div>
+    
+            <!-- ===== 5. 完成页 ===== -->
+            <div class="page" id="completePage">
+                <div class="complete-header">
+                    <div class="complete-title">🎉 恭喜完成100问！</div>
+                    <div class="complete-subtitle" id="completeSubtitle">你与TA的问答记录</div>
+                </div>
+                <div class="complete-content" id="completeContent">
+                    <!-- 动态生成问答列表 -->
+                </div>
+                <div class="complete-footer">
+                    <button class="btn btn-primary" onclick="playOtherDatabase()">
+                        <svg style="width: 18px; height: 18px; fill: white;">
+                            <use href="#icon-book" />
+                        </svg>
+                        继续玩其他题库
+                    </button>
+                    <button class="btn btn-primary" onclick="restartCurrentDatabase()">
+                        <svg style="width: 18px; height: 18px; fill: white;">
+                            <use href="#icon-refresh" />
+                        </svg>
+                        重玩这个题库
+                    </button>
+                    <button class="btn btn-secondary" onclick="exportAsImage()">📷 导出为图片</button>
+                    <button class="btn btn-secondary" onclick="exportAsJSON()">💾 导出为JSON</button>
+                    <button class="btn btn-secondary" onclick="goToMenu()">返回主菜单</button>
+                </div>
+
+            </div>
+    
+        </div>
+    
+        <!-- ===== Modal：新建/编辑题库 ===== -->
+        <div class="modal-overlay" id="databaseModal">
+            <div class="modal-content">
+                <div class="modal-title" id="databaseModalTitle">新建题库</div>
+    
+                <div class="input-group">
+                    <div class="input-label">题库名称</div>
+                    <input type="text" id="dbName" class="input-field" placeholder="如：甜蜜恋爱100问">
+                </div>
+    
+                <div class="input-group">
+                    <div class="input-label">题库描述</div>
+                    <input type="text" id="dbDesc" class="input-field" placeholder="简单描述这个题库">
+                </div>
+    
+                <div class="input-group">
+                    <div class="input-label">生成方式</div>
+                    <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                        <label style="flex: 1; cursor: pointer;">
+                            <input type="radio" name="genMethod" value="manual" checked onchange="toggleGenMethod()"> 手动添加
+                        </label>
+                        <label style="flex: 1; cursor: pointer;">
+                            <input type="radio" name="genMethod" value="ai" onchange="toggleGenMethod()"> AI生成
+                        </label>
+                    </div>
+                </div>
+    
+                <div id="aiGenBox" style="display: none;">
+                    <div class="input-group">
+                        <div class="input-label">AI生成主题</div>
+                        <input type="text" id="aiTheme" class="input-field" placeholder="如：校园暧昧、赛博朋克...">
+                    </div>
+                    <button class="btn btn-primary" style="width: 100%;" onclick="generateQuestionsAI()">🤖 AI生成100题</button>
+                
+                    <!-- 🆕 提示语 -->
+                    <div
+                        style="margin-top: 12px; padding: 12px; background: #fff9e6; border: 2px solid #fbbf24; border-radius: 10px; font-size: 12px; color: #92400e;">
+                        <div style="font-weight: bold; margin-bottom: 6px;">💡 生成失败？试试这个方法：</div>
+                        <div style="line-height: 1.6;">
+                            1. 打开 <a href="https://www.doubao.com" target="_blank" style="color: #ff69b4;">豆包</a> / <a
+                                href="https://chat.deepseek.com" target="_blank" style="color: #ff69b4;">DeepSeek</a> 等免费AI<br>
+                            2. 发送：<span
+                                style="background: #fff; padding: 2px 6px; border-radius: 4px;">请生成100道关于「你的主题」的相性问答题，每行一题</span><br>
+                            3. 复制结果保存为 .txt 文件<br>
+                            4. 点击下方「导入」按钮上传
+                        </div>
+                    </div>
+                </div>
+
+    
+                <div id="manualEditBox">
+                    <div class="input-label">题目列表（<span id="questionCount">0</span>/100）</div>
+                    <div class="question-list" id="questionList">
+                        <!-- 动态生成 -->
+                    </div>
+                    <div class="add-question-box">
+                        <input type="text" id="newQuestion" class="input-field" placeholder="添加一个问题..."
+                            onkeypress="if(event.key==='Enter') addQuestion()">
+                        <button onclick="addQuestion()">添加</button>
+                    </div>
+                </div>
+    
+                <div class="modal-buttons">
+                    <button class="modal-btn modal-btn-cancel" onclick="closeDatabaseModal()">取消</button>
+                    <button class="modal-btn modal-btn-confirm" onclick="saveDatabaseModal()">保存</button>
+                </div>
+            </div>
+        </div>
+    
+        <!-- ===== Modal：导入题库 ===== -->
+        <div class="modal-overlay" id="importModal">
+            <div class="modal-content">
+                <div class="modal-title">导入题库</div>
+                <input type="file" id="importFile" accept=".json,.txt" style="margin-bottom: 15px;">
+                <div class="modal-buttons">
+                    <button class="modal-btn modal-btn-cancel" onclick="closeImportModal()">取消</button>
+                    <button class="modal-btn modal-btn-confirm" onclick="confirmImport()">导入</button>
+                </div>
+            </div>
+        </div>
+    
+        <!-- ===== Modal：游戏说明 ===== -->
+        <div class="modal-overlay" id="helpModal">
+            <div class="modal-content">
+                <div class="modal-title">🎮 游戏说明</div>
+                <div style="font-size: 13px; line-height: 1.8; color: #555;">
+        
+                    <p style="margin-bottom: 10px;"><strong>什么是相性100问？</strong></p>
+                    <p style="margin-bottom: 15px;">通过100个问题深入了解彼此的问答游戏。设定双方人设，AI会根据人设生成对话~</p>
+        
+                    <p style="margin-bottom: 10px;"><strong>🎭 互动模式</strong></p>
+                    <p style="margin-bottom: 15px;">
+                        • 你亲自回答每个问题<br>
+                        • AI扮演对方进行互动<br>
+                        • 适合深度体验、慢慢品味
+                    </p>
+        
+                    <p style="margin-bottom: 10px;"><strong>🎬 观战模式</strong></p>
+                    <p style="margin-bottom: 15px;">
+                        • AI同时扮演双方自动对话<br>
+                        • 批量生成，更省API调用<br>
+                        • 适合吃瓜、看戏、找灵感
+                    </p>
+        
+                    <p style="margin-bottom: 10px;"><strong>💡 省钱小技巧</strong></p>
+                    <p style="margin-bottom: 15px;">
+                        • 互动模式每题调用1次回复<br>
+                        • 互动模式消耗每次回复token较少<br>
+                        • 互动模式推荐按量API
+                    </p>
+        
+                    <p style="margin-bottom: 10px;"><strong>📚 题库说明</strong></p>
+                    <p>
+                        • 内置多个官方题库<br>
+                        • 支持自定义创建题库<br>
+                        • 可导入/导出JSON格式<br>
+                        • AI可帮你生成100题
+                    </p>
+                </div>
+                <button class="btn btn-primary" style="width: 100%; margin-top: 15px;" onclick="closeHelpModal()">我知道了</button>
+            </div>
+        </div>
+
+
+        <!-- ===== Modal：设置 ===== -->
+        <div class="modal-overlay" id="settingsModal">
+            <div class="modal-content">
+                <div class="modal-title">设置</div>
+        
+                <div class="input-group">
+                    <div class="input-label">自定义写作风格（可选）</div>
+                    <textarea class="input-field" id="customStyle"
+                        placeholder="例如：&#10;• 用古风文言文回答&#10;• 用幽默段子手风格&#10;• 简短直接，不超过50字&#10;• 多用比喻和排比句&#10;&#10;留空则使用默认风格"
+                        style="min-height: 100px;"></textarea>
+                    <div class="setting-note">
+                        <svg>
+                            <use href="#icon-info" />
+                        </svg>
+                        保存后需要重新开始游戏才能生效
+                    </div>
+                </div>
+        
+                <div class="modal-buttons">
+                    <button class="modal-btn modal-btn-cancel" onclick="closeSettingsModal()">取消</button>
+                    <button class="modal-btn modal-btn-confirm" onclick="saveCustomStyle()">保存</button>
+                </div>
+            </div>
+        </div>
+
+        
+    
+        <script src="../js/game-common.js"></script>
+        <script>
+            // ===== 设置弹窗 =====
+                function openSettingsModal() {
+                    const savedStyle = localStorage.getItem('customAIStyle');
+                    if (savedStyle) {
+                        document.getElementById('customStyle').value = savedStyle;
+                    }
+                    document.getElementById('settingsModal').classList.add('show');
+                }
+
+                function closeSettingsModal() {
+                    document.getElementById('settingsModal').classList.remove('show');
+                }
+
+                function saveCustomStyle() {
+                    const customStyle = document.getElementById('customStyle').value.trim();
+                    if (customStyle) {
+                        localStorage.setItem('customAIStyle', customStyle);
+                    } else {
+                        localStorage.removeItem('customAIStyle');
+                    }
+                    closeSettingsModal();
+                    alert('设置已保存！重新开始游戏后生效。');
+                }
+
+            // ===== 头像上传和压缩 =====
+                function uploadAvatar(who) {
+                    const input = who === 'my' ? document.getElementById('myAvatarInput') : document.getElementById('partnerAvatarInput');
+                    const file = input.files[0];
+
+                    if (!file) return;
+
+                    if (!file.type.startsWith('image/')) {
+                        alert('请选择图片文件！');
+                        return;
+                    }
+
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        compressImage(e.target.result, who);
+                    };
+                    reader.readAsDataURL(file);
+                }
+
+                function compressImage(dataUrl, who) {
+                    const img = new Image();
+                    img.onload = function () {
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+
+                        // 压缩到最大100x100
+                        let width = img.width;
+                        let height = img.height;
+                        const maxSize = 100;
+
+                        if (width > height) {
+                            if (width > maxSize) {
+                                height = (height * maxSize) / width;
+                                width = maxSize;
+                            }
+                        } else {
+                            if (height > maxSize) {
+                                width = (width * maxSize) / height;
+                                height = maxSize;
+                            }
+                        }
+
+                        canvas.width = width;
+                        canvas.height = height;
+                        ctx.drawImage(img, 0, 0, width, height);
+
+                        // 转成base64，质量0.8
+                        let compressed = canvas.toDataURL('image/jpeg', 0.8);
+
+                        // 如果还是太大（超过100KB），降低质量
+                        if (compressed.length > 100 * 1024) {
+                            compressed = canvas.toDataURL('image/jpeg', 0.5);
+                        }
+
+                        // 保存
+                        if (who === 'my') {
+                            gameSettings.myAvatar = compressed;
+                            showAvatarPreview('myAvatarPreview', compressed);
+                        } else {
+                            gameSettings.partnerAvatar = compressed;
+                            showAvatarPreview('partnerAvatarPreview', compressed);
+                        }
+                    };
+                    img.src = dataUrl;
+                }
+
+                function showAvatarPreview(previewId, dataUrl) {
+                    const preview = document.getElementById(previewId);
+                    preview.innerHTML = `<img src="${dataUrl}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`;
+                }
+
+                function clearAvatar(who) {
+                    if (who === 'my') {
+                        gameSettings.myAvatar = '';
+                        document.getElementById('myAvatarPreview').innerHTML = '<svg style="width: 30px; height: 30px; fill: rgba(255,255,255,0.5);"><use href="#icon-user"/></svg>';
+                        document.getElementById('myAvatarInput').value = '';
+                    } else {
+                        gameSettings.partnerAvatar = '';
+                        document.getElementById('partnerAvatarPreview').innerHTML = '<svg style="width: 30px; height: 30px; fill: rgba(255,255,255,0.5);"><use href="#icon-user"/></svg>';
+                        document.getElementById('partnerAvatarInput').value = '';
+                    }
+                }
+
+            // ===== 全局变量 =====
+            let gameSettings = {
+                myColor: '#ff9a9e',
+                partnerColor: '#a18cd1',
+                 myAvatar: '',      // 👈 新加
+                partnerAvatar: '', // 👈 新加
+                myGender: '',      // 🆕
+                partnerGender: ''  // 🆕
+            };
+            // ===== 观战模式变量 =====
+                let gameMode = 'play';        // 'play' = 互动模式, 'watch' = 观战模式
+                let watchBatchSize = 5;       // 每次批量生成几个问答
+                let isWatchPaused = false;    // 是否暂停
+                let watchQueue = [];          // 待展示的问答队列
+                let nextBatchResolver = null;
+
+
+                // 播放速度配置
+                const SPEED_CONFIG = {
+                    fast: { questionDelay: 400, answerDelay: 300, typeSpeed: 15 },
+                    normal: { questionDelay: 800, answerDelay: 600, typeSpeed: 25 },
+                    slow: { questionDelay: 1200, answerDelay: 1000, typeSpeed: 40 }
+                };
+                let currentWatchSpeed = 'normal';
+
+            let currentStep = 1;
+            let databases = [];
+            let currentDatabase = null;
+            let currentQuestionIndex = 0;
+            let gameAnswers = [];
+            let editingDatabaseId = null;
+            let editingQuestions = [];
+                let historySummary = '';      // ← 加这行
+                let lastSummaryIndex = 0;    // ← 加这行
+
+
+               
+            
+
+            // ===== 初始化 =====
+            window.addEventListener('DOMContentLoaded', async function () {
+                GameVip.init({
+                    gameId: 'quiz100',
+                    maxFree: 10
+                });
+
+                    await loadDatabases();  // 👈 加了 await
+                    updateStepUI();
+                    updateColor('my', gameSettings.myColor);
+                    updateColor('partner', gameSettings.partnerColor);
+                });
+
+
+
+            // ===== 页面切换 =====
+            function showPage(pageId) {
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                document.getElementById(pageId).classList.add('active');
+            }
+
+            function goToMenu() {
+                showPage('menuPage');
+            }
+
+            function goToSetup(mode = 'play') {
+                    gameMode = mode;
+                    currentStep = 1;
+                    updateStepUI();
+                    renderDatabaseSelection();
+                    showPage('setupPage');
+
+                    // 根据模式调整UI提示
+                    if (mode === 'watch') {
+                        document.querySelector('.title').textContent = '观战模式设置';
+                    } else {
+                        document.querySelector('.title').textContent = '开始前的准备';
+                    }
+                }
+
+
+            function goToDatabase() {
+                renderDatabaseList();
+                showPage('databasePage');
+            }
+
+            // ===== 配置页步骤控制 =====
+            function updateStepUI() {
+                    // 计算总步骤数（观战模式多一步）
+                    const totalSteps = gameMode === 'watch' ? 6 : 5;
+
+                    // 更新步骤点
+                    const dotsContainer = document.querySelector('.step-indicator');
+                    dotsContainer.innerHTML = '';
+                    for (let i = 1; i <= totalSteps; i++) {
+                        const dot = document.createElement('div');
+                        dot.className = 'step-dot' + (i === currentStep ? ' active' : '');
+                        dotsContainer.appendChild(dot);
+                    }
+
+                    // 更新内容显示
+                    document.querySelectorAll('.step-content').forEach(content => {
+                        content.classList.remove('active');
+                    });
+
+                    // 处理步骤映射（观战模式在第5步插入设置页）
+                    let targetStep = currentStep;
+                    if (gameMode === 'watch') {
+                        if (currentStep === 5) {
+                            targetStep = '4.5';  // 观战设置
+                        } else if (currentStep === 6) {
+                            targetStep = 5;      // 信息确认
+                        }
+                    }
+
+                    const targetContent = document.querySelector(`[data-step="${targetStep}"]`);
+                    if (targetContent) {
+                        targetContent.classList.add('active');
+                    }
+
+                    // 显示/隐藏观战设置
+                    const watchSettings = document.getElementById('watchSettingsStep');
+                    if (watchSettings) {
+                        watchSettings.style.display = (gameMode === 'watch' && currentStep === 5) ? 'block' : 'none';
+                    }
+
+                    // 更新按钮
+                    const prevBtn = document.getElementById('prevBtn');
+                    const nextBtn = document.getElementById('nextBtn');
+                    const startBtn = document.getElementById('startBtn');
+
+                    prevBtn.style.display = currentStep > 1 ? 'block' : 'none';
+
+                    const isLastStep = currentStep === totalSteps;
+                    nextBtn.style.display = isLastStep ? 'none' : 'block';
+                    startBtn.style.display = isLastStep ? 'block' : 'none';
+
+                    // 开始按钮文字
+                    if (isLastStep) {
+                        startBtn.textContent = gameMode === 'watch' ? '🎬 开始观战' : '开始游戏';
+                    }
+                }
+
+
+                function nextStep() {
+                        const totalSteps = gameMode === 'watch' ? 6 : 5;
+
+                        if (currentStep < totalSteps) {
+                            currentStep++;
+                            updateStepUI();
+
+                            // 进入信息确认步骤时生成摘要
+                            const confirmStep = gameMode === 'watch' ? 6 : 5;
+                            if (currentStep === confirmStep) {
+                                generateInfoSummary();
+                            }
+                        }
+                    }
+
+   async function generateInfoSummary() {
+        const container = document.getElementById('infoSummary');
+        const hint = document.getElementById('aiGeneratingHint');
+        container.innerHTML = '';
+
+        const info = {
+            myName: document.getElementById('myName').value.trim(),
+            partnerName: document.getElementById('partnerName').value.trim(),
+            relation: document.getElementById('relation').value.trim(),
+            myPersonality: document.getElementById('myPersonality').value.trim(),
+            partnerPersonality: document.getElementById('partnerPersonality').value.trim(),
+            myGender: document.getElementById('myGender').value,
+            partnerGender: document.getElementById('partnerGender').value,
+            background: document.getElementById('background').value.trim()
+        };
+
+        const needGenerate = [];
+        if (!info.myName) needGenerate.push('myName');
+        if (!info.partnerName) needGenerate.push('partnerName');
+        if (!info.relation) needGenerate.push('relation');
+        if (!info.myPersonality) needGenerate.push('myPersonality');
+        if (!info.partnerPersonality) needGenerate.push('partnerPersonality');
+
+        if (needGenerate.length > 0) {
+            hint.style.display = 'block';
+            try {
+                const response = await GameAPI.gameChat('quiz', 'fill_info', {
+                        myName: info.myName,
+                        partnerName: info.partnerName,
+                        relation: info.relation,
+                        myPersonality: info.myPersonality,
+                        partnerPersonality: info.partnerPersonality
+                    }, {
+                        stream: false, maxTokens: 200, temperature: 0.8
+                    });
+
+                let filled = false;
+                if (response) {
+                    const match = response.match(/\{[\s\S]*\}/);
+                    if (match) {
+                        try {
+                            const generated = JSON.parse(match[0]);
+                            if (!info.myName && generated.myName) info.myName = generated.myName;
+                            if (!info.partnerName && generated.partnerName) info.partnerName = generated.partnerName;
+                            if (!info.relation && generated.relation) info.relation = generated.relation;
+                            if (!info.myPersonality && generated.myPersonality) info.myPersonality = generated.myPersonality;
+                            if (!info.partnerPersonality && generated.partnerPersonality) info.partnerPersonality = generated.partnerPersonality;
+                            filled = true;
+                        } catch (e) { console.warn('JSON解析失败', e); }
+                    }
+                }
+                if (!filled) {
+                    if (!info.myName) info.myName = '小甜';
+                    if (!info.partnerName) info.partnerName = '阿暖';
+                    if (!info.relation) info.relation = '恋人';
+                    if (!info.myPersonality) info.myPersonality = '温柔可爱';
+                    if (!info.partnerPersonality) info.partnerPersonality = '体贴宠溺';
+                }
+
+                if (!document.getElementById('myName').value) document.getElementById('myName').value = info.myName;
+                if (!document.getElementById('partnerName').value) document.getElementById('partnerName').value = info.partnerName;
+                if (!document.getElementById('relation').value) document.getElementById('relation').value = info.relation;
+                if (!document.getElementById('myPersonality').value) document.getElementById('myPersonality').value = info.myPersonality;
+                if (!document.getElementById('partnerPersonality').value) document.getElementById('partnerPersonality').value = info.partnerPersonality;
+            } catch (e) {
+                console.error('AI生成失败:', e);
+                if (!info.myName) info.myName = '小甜';
+                if (!info.partnerName) info.partnerName = '阿暖';
+                if (!info.relation) info.relation = '恋人';
+                if (!info.myPersonality) info.myPersonality = '温柔可爱';
+                if (!info.partnerPersonality) info.partnerPersonality = '体贴宠溺';
+                if (!document.getElementById('myName').value) document.getElementById('myName').value = info.myName;
+                if (!document.getElementById('partnerName').value) document.getElementById('partnerName').value = info.partnerName;
+                if (!document.getElementById('relation').value) document.getElementById('relation').value = info.relation;
+                if (!document.getElementById('myPersonality').value) document.getElementById('myPersonality').value = info.myPersonality;
+                if (!document.getElementById('partnerPersonality').value) document.getElementById('partnerPersonality').value = info.partnerPersonality;
+            }
+            hint.style.display = 'none';
+        }
+
+        // 构建性别+性格的描述文字
+        const myDesc = [info.myGender, info.myPersonality].filter(Boolean).join(' · ') || '未设置';
+        const partnerDesc = [info.partnerGender, info.partnerPersonality].filter(Boolean).join(' · ') || '未设置';
+
+        container.innerHTML = `
+    <div style="display: flex; gap: 15px; align-items: center; padding: 15px; background: rgba(255,255,255,0.1); border-radius: 12px;">
+        <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, var(--my-color), #fbc2eb); display: flex; align-items: center; justify-content: center; overflow: hidden;">
+            ${gameSettings.myAvatar ? `<img src="${gameSettings.myAvatar}" style="width:100%;height:100%;object-fit:cover;">` : '<svg style="width:24px;height:24px;fill:white;"><use href="#icon-user"/></svg>'}
+        </div>
+        <div style="flex:1;">
+            <div style="font-weight: bold; color: var(--my-color);">${info.myName || '我'}</div>
+            <div style="font-size: 12px; color: #888;">${myDesc}</div>
+        </div>
+    </div>
+    <div style="text-align: center; font-size: 20px;">💕</div>
+    <div style="display: flex; gap: 15px; align-items: center; padding: 15px; background: rgba(255,255,255,0.1); border-radius: 12px;">
+        <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, var(--partner-color), #667eea); display: flex; align-items: center; justify-content: center; overflow: hidden;">
+            ${gameSettings.partnerAvatar ? `<img src="${gameSettings.partnerAvatar}" style="width:100%;height:100%;object-fit:cover;">` : '<svg style="width:24px;height:24px;fill:white;"><use href="#icon-user"/></svg>'}
+        </div>
+        <div style="flex:1;">
+            <div style="font-weight: bold; color: var(--partner-color);">${info.partnerName || 'TA'}</div>
+            <div style="font-size: 12px; color: #888;">${partnerDesc}</div>
+        </div>
+    </div>
+    <div style="padding: 12px; background: rgba(255,255,255,0.05); border-radius: 10px; margin-top: 10px;">
+        <div style="font-size: 12px; color: #888; margin-bottom: 5px;">关系</div>
+        <div style="font-size: 14px;">${info.relation || '恋人'}</div>
+    </div>
+    ${info.background ? `
+    <div style="padding: 12px; background: rgba(255,255,255,0.05); border-radius: 10px;">
+        <div style="font-size: 12px; color: #888; margin-bottom: 5px;">背景故事</div>
+        <div style="font-size: 13px; line-height: 1.5;">${info.background}</div>
+    </div>` : ''}
+    <div style="padding: 12px; background: rgba(255,255,255,0.05); border-radius: 10px;">
+        <div style="font-size: 12px; color: #888; margin-bottom: 5px;">选择的题库</div>
+        <div style="font-size: 14px;">${currentDatabase ? currentDatabase.name : '未选择'}</div>
+    </div>
+    ${gameMode === 'watch' ? `
+    <div style="padding: 12px; background: rgba(255,255,255,0.05); border-radius: 10px;">
+        <div style="font-size: 12px; color: #888; margin-bottom: 5px;">模式</div>
+        <div style="font-size: 14px;">🎬 观战模式 · 每批${watchBatchSize}题 · ${currentWatchSpeed === 'fast' ? '快速' : currentWatchSpeed === 'slow' ? '慢速' : '正常'}播放</div>
+    </div>` : ''}`;
+    }
+
+            
+
+            function prevStep() {
+                if (currentStep > 1) {
+                    currentStep--;
+                    updateStepUI();
+                }
+            }
+
+            function updateColor(who, color) {
+                if (who === 'my') {
+                    document.documentElement.style.setProperty('--my-color', color);
+                    gameSettings.myColor = color;
+                } else {
+                    document.documentElement.style.setProperty('--partner-color', color);
+                    gameSettings.partnerColor = color;
+                }
+            }
+            
+               
+
+
+            // ===== 题库管理 =====
+            async function loadDatabases() {
+                    // 1. 定义官方题库列表
+                const officialDbFiles = [
+                    'databases/classic_100.json',
+                    'databases/sweet_love.json',
+                    'databases/campus_romance.json',
+                    'databases/secret_desire.json',
+                    'databases/in_my_eyes.json',
+                    'databases/heartbeat_moments.json',
+                    'databases/first_times.json',
+                    'databases/body_secrets.json',
+                    'databases/midnight_truth.json',
+                    'databases/love_traffic_light.json',
+                    'databases/jealousy_files.json',
+                    'databases/possessiveness.json',
+                    'databases/online_love.json',
+                    'databases/detail_observation.json',
+                    'databases/either_or_hell.json',
+                    'databases/social_boundary.json'
+                ];
+
+
+                    // 2. 加载官方题库
+                    const officialDbs = [];
+                    for (const file of officialDbFiles) {
+                        try {
+                            const response = await fetch(file);
+                            if (response.ok) {
+                                const data = await response.json();
+                                officialDbs.push(data);
+                                console.log('✅ 加载成功:', data.name);
+                            }
+                        } catch (e) {
+                            console.warn('❌ 加载失败:', file, e);
+                        }
+                    }
+
+                    // 3. 加载用户自定义题库
+                    const saved = localStorage.getItem('customDatabases');
+                    const customDbs = saved ? JSON.parse(saved) : [];
+
+                    // 4. 合并
+                    databases = [...officialDbs, ...customDbs];
+                    console.log('📚 共加载', databases.length, '个题库');
+                }
+
+
+            function saveDatabases() {
+                    // 只保存用户自定义的题库（不保存官方题库）
+                    const customDbs = databases.filter(db => db.author !== '官方');
+                    localStorage.setItem('customDatabases', JSON.stringify(customDbs));
+                }
+
+            function renderDatabaseList() {
+                const container = document.getElementById('databaseList');
+                container.innerHTML = '';
+
+                databases.forEach(db => {
+                    const item = document.createElement('div');
+                    item.className = 'database-item';
+                    item.innerHTML = `
+                        <div class="database-header">
+                            <div class="database-name">${db.name}</div>
+                            ${db.author === '官方' ? '<div class="database-badge">官方</div>' : ''}
+                        </div>
+                        <div class="database-desc">${db.description}</div>
+                        <div class="database-info">${db.questions.length}/100 题</div>
+                        <div class="database-actions">
+                            <button class="action-btn action-btn-edit" onclick="editDatabase('${db.id}')">编辑</button>
+                            ${db.author !== '官方' ? `<button class="action-btn action-btn-delete" onclick="deleteDatabase('${db.id}')">删除</button>` : ''}
+                            <button class="action-btn action-btn-edit" onclick="exportDatabase('${db.id}')">导出</button>
+                        </div>
+                    `;
+                    container.appendChild(item);
+                });
+
+                // 添加导入按钮
+                const importBtn = document.createElement('button');
+                importBtn.className = 'add-database-btn';
+                importBtn.textContent = '📁 导入题库';
+                importBtn.style.marginTop = '10px';
+                importBtn.onclick = showImportModal;
+                container.appendChild(importBtn);
+            }
+
+            function renderDatabaseSelection() {
+                const container = document.getElementById('databaseSelection');
+                container.innerHTML = '';
+
+                databases.forEach(db => {
+                    const card = document.createElement('div');
+                    card.className = 'database-card';
+                    card.onclick = () => selectDatabase(db.id);
+                    card.innerHTML = `
+                        <div class="database-card-name">${db.name}</div>
+                        <div class="database-card-desc">${db.description}</div>
+                        <div class="database-card-info">${db.questions.length}/100 题 · ${db.author}</div>
+                    `;
+                    container.appendChild(card);
+                });
+            }
+
+            function selectDatabase(id) {
+                document.querySelectorAll('.database-card').forEach(c => c.classList.remove('selected'));
+                event.target.closest('.database-card').classList.add('selected');
+                currentDatabase = databases.find(db => db.id === id);
+            }
+
+            function showAddDatabaseModal() {
+                editingDatabaseId = null;
+                editingQuestions = [];
+                document.getElementById('databaseModalTitle').textContent = '新建题库';
+                document.getElementById('dbName').value = '';
+                document.getElementById('dbDesc').value = '';
+                document.getElementById('aiTheme').value = '';
+                document.querySelector('input[name="genMethod"][value="manual"]').checked = true;
+                toggleGenMethod();
+                renderQuestionList();
+                document.getElementById('databaseModal').classList.add('show');
+            }
+
+            function editDatabase(id) {
+                const db = databases.find(d => d.id === id);
+                if (!db) return;
+
+                editingDatabaseId = id;
+                editingQuestions = [...db.questions];
+                document.getElementById('databaseModalTitle').textContent = '编辑题库';
+                document.getElementById('dbName').value = db.name;
+                document.getElementById('dbDesc').value = db.description;
+                document.querySelector('input[name="genMethod"][value="manual"]').checked = true;
+                toggleGenMethod();
+                renderQuestionList();
+                document.getElementById('databaseModal').classList.add('show');
+            }
+
+            function deleteDatabase(id) {
+                if (!confirm('确定要删除这个题库吗？')) return;
+                databases = databases.filter(db => db.id !== id);
+                saveDatabases();
+                renderDatabaseList();
+            }
+
+            function closeDatabaseModal() {
+                document.getElementById('databaseModal').classList.remove('show');
+            }
+
+            function toggleGenMethod() {
+                const method = document.querySelector('input[name="genMethod"]:checked').value;
+                document.getElementById('aiGenBox').style.display = method === 'ai' ? 'block' : 'none';
+                document.getElementById('manualEditBox').style.display = method === 'manual' ? 'block' : 'none';
+            }
+
+            function renderQuestionList() {
+                const container = document.getElementById('questionList');
+                container.innerHTML = '';
+                document.getElementById('questionCount').textContent = editingQuestions.length;
+
+                editingQuestions.forEach((q, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'question-item';
+                    item.innerHTML = `
+                        <div class="question-index">${index + 1}.</div>
+                        <div class="question-text">${q}</div>
+                        <button class="question-delete" onclick="deleteQuestion(${index})">删除</button>
+                    `;
+                    container.appendChild(item);
+                });
+            }
+
+            function addQuestion() {
+                const input = document.getElementById('newQuestion');
+                const text = input.value.trim();
+                if (!text) {
+                    alert('请输入问题内容');
+                    return;
+                }
+                if (editingQuestions.length >= 100) {
+                    alert('最多只能添加100个问题');
+                    return;
+                }
+                editingQuestions.push(text);
+                input.value = '';
+                renderQuestionList();
+            }
+
+            function deleteQuestion(index) {
+                editingQuestions.splice(index, 1);
+                renderQuestionList();
+            }
+
+           async function generateQuestionsAI() {
+                const theme = document.getElementById('aiTheme').value.trim();
+                if (!theme) {
+                    alert('请输入AI生成主题');
+                    return;
+                }
+
+                const btn = event.target;
+                btn.textContent = '生成中...';
+                btn.disabled = true;
+
+                try {
+                    const response = await GameAPI.gameChat('quiz', 'generate_questions', {}, {
+                        promptParams: { theme },
+                        stream: false, maxTokens: 4000, temperature: 0.9
+                    });
+
+                    console.log('🤖 AI原始回复:', response);
+
+                    if (!response) {
+                        throw new Error('AI返回为空');
+                    }
+
+                    let questions = [];
+
+                    // 方法1：尝试直接解析JSON
+                    try {
+                        // 提取 [...] 部分
+                        const match = response.match(/\[[\s\S]*\]/);
+                        if (match) {
+                            questions = JSON.parse(match[0]);
+                        }
+                    } catch (e) {
+                        console.log('JSON解析失败，尝试正则提取');
+                    }
+
+                    // 方法2：正则提取所有引号内的内容
+                    if (questions.length === 0) {
+                        const matches = response.match(/"([^"]+[？?])"/g);
+                        if (matches) {
+                            questions = matches.map(m => m.replace(/"/g, '').trim());
+                        }
+                    }
+
+                    // 方法3：按行分割
+                    if (questions.length === 0) {
+                        questions = response
+                            .split('\n')
+                            .map(line => line.replace(/^[\d\.\、\-\*]+/, '').trim())
+                            .filter(line => line.length > 5 && line.length < 50 && line.includes('？'));
+                    }
+
+                    if (questions.length === 0) {
+                        throw new Error('无法解析问题列表');
+                    }
+
+                    // 去重 + 限制100条
+                    questions = [...new Set(questions)].slice(0, 100);
+
+                    console.log('✅ 提取成功，共', questions.length, '题');
+
+                    editingQuestions = questions;
+                    renderQuestionList();
+                    alert(`🎉 成功生成 ${questions.length} 个问题！`);
+
+                } catch (e) {
+                    console.error('❌ 生成失败:', e);
+                    alert('生成失败：' + e.message + '\n\n请检查API配置或重试');
+                } finally {
+                    btn.textContent = '🤖 AI生成100题';
+                    btn.disabled = false;
+                }
+            }
+
+
+        function saveDatabaseModal() {
+            const name = document.getElementById('dbName').value.trim();
+            const desc = document.getElementById('dbDesc').value.trim();
+
+            if (!name) {
+                alert('请输入题库名称');
+                return;
+            }
+
+            if (editingQuestions.length === 0) {
+                alert('请至少添加1个问题');
+                return;
+            }
+
+            if (editingDatabaseId) {
+                // 编辑现有题库
+                const db = databases.find(d => d.id === editingDatabaseId);
+                if (db) {
+                    db.name = name;
+                    db.description = desc;
+                    db.questions = editingQuestions;
+                }
+            } else {
+                // 新建题库
+                const newDb = {
+                    id: 'db_' + Date.now(),
+                    name: name,
+                    description: desc,
+                    author: '自定义',
+                    questions: editingQuestions
+                };
+                databases.push(newDb);
+            }
+
+            saveDatabases();
+            renderDatabaseList();
+            closeDatabaseModal();
+        }
+
+        // ===== 导入/导出 =====
+        function showImportModal() {
+            document.getElementById('importModal').classList.add('show');
+        }
+
+        function closeImportModal() {
+            document.getElementById('importModal').classList.remove('show');
+        }
+
+        function confirmImport() {
+                const fileInput = document.getElementById('importFile');
+                const file = fileInput.files[0];
+                if (!file) {
+                    alert('请选择文件');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    try {
+                        const content = e.target.result;
+                        let newDb;
+
+                        // 判断文件类型
+                        if (file.name.endsWith('.txt')) {
+                            // TXT 格式：每行一个问题
+                            const lines = content.split('\n')
+                                .map(line => line.trim())
+                                .filter(line => line.length > 0);
+
+                            if (lines.length === 0) {
+                                throw new Error('文件为空');
+                            }
+
+                            newDb = {
+                                id: 'db_' + Date.now(),
+                                name: file.name.replace('.txt', ''),
+                                description: '导入的自定义题库',
+                                author: '导入',
+                                questions: lines
+                            };
+
+                        } else {
+                            // JSON 格式
+                            const data = JSON.parse(content);
+                            if (!data.name || !Array.isArray(data.questions)) {
+                                throw new Error('JSON格式错误');
+                            }
+
+                            newDb = {
+                                id: 'db_' + Date.now(),
+                                name: data.name,
+                                description: data.description || '',
+                                author: data.author || '导入',
+                                questions: data.questions
+                            };
+                        }
+
+                        databases.push(newDb);
+                        saveDatabases();
+                        renderDatabaseList();
+                        closeImportModal();
+                        alert(`导入成功！共 ${newDb.questions.length} 个问题`);
+
+                    } catch (e) {
+                        alert('导入失败：' + e.message);
+                    }
+                };
+                reader.readAsText(file);
+            }
+
+
+        function exportDatabase(id) {
+            const db = databases.find(d => d.id === id);
+            if (!db) return;
+
+            const data = {
+                name: db.name,
+                description: db.description,
+                author: db.author,
+                questions: db.questions
+            };
+
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${db.name}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // ===== 游戏流程 =====
+        async function startGame() {
+                // 收集设置
+                gameSettings.myName = document.getElementById('myName').value.trim() || '我';
+                gameSettings.partnerName = document.getElementById('partnerName').value.trim() || 'TA';
+                gameSettings.relation = document.getElementById('relation').value.trim() || '恋人';
+                gameSettings.myPersonality = document.getElementById('myPersonality').value.trim();
+                gameSettings.partnerPersonality = document.getElementById('partnerPersonality').value.trim();
+                gameSettings.background = document.getElementById('background').value.trim();
+                gameSettings.myGender = document.getElementById('myGender').value;
+                gameSettings.partnerGender = document.getElementById('partnerGender').value;
+
+                if (!currentDatabase) {
+                    alert('请选择一个题库');
+                    currentStep = 3;
+                    updateStepUI();
+                    return;
+                }
+
+                if (currentDatabase.questions.length === 0) {
+                    alert('该题库还没有题目，请先编辑添加！');
+                    return;
+                }
+
+                // 重置状态
+                historySummary = '';
+                lastSummaryIndex = 0;
+                currentQuestionIndex = 0;
+                gameAnswers = [];
+
+                // 保存配置
+                localStorage.setItem('gameSettings', JSON.stringify(gameSettings));
+                localStorage.setItem('currentDatabase', JSON.stringify(currentDatabase));
+                localStorage.setItem('gameMode', gameMode);
+
+                // ✅ 根据模式分别处理，不再重复
+                if (gameMode === 'watch') {
+                    startWatchMode();
+                } else {
+                    showPage('gamePage');
+                    document.getElementById('playFooter').style.display = 'flex';
+                    document.getElementById('watchFooter').style.display = 'none';
+                    initGame();
+                }
+            }
+
+
+       function continueGame() {
+            const savedSettings = localStorage.getItem('gameSettings');
+            const savedDatabase = localStorage.getItem('currentDatabase');
+            const savedProgress = localStorage.getItem('gameProgress');
+            const savedMode = localStorage.getItem('gameMode');
+
+            if (!savedSettings || !savedDatabase || !savedProgress) {
+                alert('没有找到存档');
+                return;
+            }
+
+            gameSettings = JSON.parse(savedSettings);
+            currentDatabase = JSON.parse(savedDatabase);
+            const progress = JSON.parse(savedProgress);
+            gameMode = savedMode || 'play';
+
+            currentQuestionIndex = progress.currentQuestion;
+            gameAnswers = progress.answers;
+
+            // 恢复摘要
+            const savedSummary = localStorage.getItem('gameHistorySummary');
+            if (savedSummary) {
+                try {
+                    const data = JSON.parse(savedSummary);
+                    historySummary = data.summary || '';
+                    lastSummaryIndex = data.lastIndex || 0;
+                } catch (e) { }
+            }
+
+            // 恢复颜色
+            updateColor('my', gameSettings.myColor);
+            updateColor('partner', gameSettings.partnerColor);
+
+            showPage('gamePage');
+
+            // ✅ 用正确的 ID
+            if (gameMode === 'watch') {
+                document.getElementById('playFooter').style.display = 'none';
+                document.getElementById('watchFooter').style.display = 'flex';
+                continueWatchMode();
+            } else {
+                document.getElementById('playFooter').style.display = 'flex';
+                document.getElementById('watchFooter').style.display = 'none';
+                initGame();
+            }
+        }
+
+
+
+        // 继续观战模式
+        async function continueWatchMode() {
+                const container = document.getElementById('chatContainer');
+                container.innerHTML = '';
+
+                addMessage('system', `🎬 继续观战：${gameSettings.myName} × ${gameSettings.partnerName}`);
+                addMessage('system', `从 Q${currentQuestionIndex + 1} 继续`);
+
+                // 第一批自动生成
+                await delay(1000);
+                await generateWatchBatch();
+                await displayWatchQueue();
+
+                // 后续等玩家点击
+                while (currentQuestionIndex < currentDatabase.questions.length) {
+                    if (isWatchPaused) await waitForResume();
+                    await waitForNextBatch();
+                    if (isWatchPaused) await waitForResume();
+                    await generateWatchBatch();
+                    await displayWatchQueue();
+                }
+
+                showComplete();
+            }
+
+        function initGame() {
+            const container = document.getElementById('chatContainer');
+            container.innerHTML = '';
+
+            // 显示欢迎消息
+            addMessage('system', `开始与 ${gameSettings.partnerName} 的相性100问`);
+
+            // 恢复已回答的问题
+            gameAnswers.forEach((qa, index) => {
+                addMessage('system', `Q${index + 1}: ${qa.question}`);
+                addMessage('me', qa.myAnswer);
+                addMessage('partner', qa.aiAnswer);
+            });
+
+            // 加载当前问题
+            if (currentQuestionIndex < currentDatabase.questions.length) {
+                loadCurrentQuestion();
+            } else {
+                showComplete();
+            }
+        }
+
+        async function loadCurrentQuestion() {
+                const question = currentDatabase.questions[currentQuestionIndex];
+                document.getElementById('progressText').textContent =
+                    `Q ${currentQuestionIndex + 1} / ${currentDatabase.questions.length}`;
+                addMessage('system', `Q${currentQuestionIndex + 1}: ${question}`);
+                scrollToBottom();
+                // 不再预加载，等玩家回答后再生成
+            }
+
+
+ 
+
+       
+        function addMessage(type, text) {
+            const container = document.getElementById('chatContainer');
+            const message = document.createElement('div');
+            message.className = `message ${type}`;
+
+            if (type === 'system') {
+                message.innerHTML = `
+                    <div class="message-bubble">${text}</div>
+                `;
+            } else {
+                const avatar = type === 'me' ? '👤' : '💙';
+                message.innerHTML = `
+                    <div class="message-avatar">${avatar}</div>
+                    <div class="message-bubble" id="bubble-${Date.now()}">${text}</div>
+                `;
+            }
+
+            container.appendChild(message);
+            scrollToBottom();
+        }
+
+        function scrollToBottom() {
+            const container = document.getElementById('chatContainer');
+            setTimeout(() => {
+                container.scrollTop = container.scrollHeight;
+            }, 100);
+        }
+
+        async function submitAnswer() {
+            if (!GameVip.check()) return;
+
+                const input = document.getElementById('playerInput');
+                const myAnswer = input.value.trim();
+
+                if (!myAnswer) {
+                    alert('请输入你的回答');
+                    return;
+                }
+
+                // 禁用输入
+                input.disabled = true;
+                const sendBtn = document.querySelector('.send-btn');
+                sendBtn.style.pointerEvents = 'none';
+
+                // 显示玩家答案
+                addMessage('me', myAnswer);
+                input.value = '';
+
+                // 显示"正在输入"
+                const typingMsg = document.createElement('div');
+                typingMsg.className = 'message partner';
+                typingMsg.id = 'typing-msg';
+                typingMsg.innerHTML = `
+        <div class="message-avatar">💙</div>
+        <div class="message-bubble">
+            <div class="typing-indicator">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+        </div>
+    `;
+                document.getElementById('chatContainer').appendChild(typingMsg);
+                scrollToBottom();
+
+                // ✅ 玩家回答后才生成AI回复
+                const question = currentDatabase.questions[currentQuestionIndex];
+                const aiAnswer = await generateAIReply(question, myAnswer);
+
+                // 移除"正在输入"
+                document.getElementById('typing-msg')?.remove();
+
+                // 显示AI答案（打字机效果）
+                addMessageWithTyping('partner', aiAnswer);
+
+                // 保存问答
+                gameAnswers.push({
+                    question: question,
+                    myAnswer: myAnswer,
+                    aiAnswer: aiAnswer
+                });
+
+                saveProgress();
+
+                // 下一题
+                setTimeout(() => {
+                    currentQuestionIndex++;
+                    if (currentQuestionIndex < currentDatabase.questions.length) {
+                        loadCurrentQuestion();
+                    } else {
+                        setTimeout(() => showComplete(), 1000);
+                    }
+
+                    input.disabled = false;
+                    sendBtn.style.pointerEvents = 'auto';
+                    input.focus();
+                }, 1500);
+            }
+
+        function addMessageWithTyping(type, text) {
+            const container = document.getElementById('chatContainer');
+            const message = document.createElement('div');
+            message.className = `message ${type}`;
+
+            const bubbleId = 'bubble-' + Date.now();
+            message.innerHTML = `
+                <div class="message-avatar">💙</div>
+                <div class="message-bubble" id="${bubbleId}"></div>
+            `;
+            container.appendChild(message);
+
+            const bubble = document.getElementById(bubbleId);
+            let i = 0;
+            const speed = 30;
+
+            function typeWriter() {
+                if (i < text.length) {
+                    bubble.textContent += text.charAt(i);
+                    i++;
+                    scrollToBottom();
+                    setTimeout(typeWriter, speed);
+                }
+            }
+            typeWriter();
+        }
+
+        function saveProgress() {
+                const progress = {
+                    currentQuestion: currentQuestionIndex,
+                    answers: gameAnswers
+                };
+                localStorage.setItem('gameProgress', JSON.stringify(progress));
+
+                
+            }
+
+
+        function confirmQuitGame() {
+            if (confirm('确定要退出游戏吗？进度会自动保存。')) {
+                saveProgress();
+                goToMenu();
+            }
+        }
+
+        // ===== 完成页 =====
+        function showComplete() {
+            document.getElementById('completeSubtitle').textContent = `${gameSettings.myName} × ${gameSettings.partnerName}`;
+
+            const container = document.getElementById('completeContent');
+            container.innerHTML = '';
+
+            gameAnswers.forEach((qa, index) => {
+                const item = document.createElement('div');
+                item.className = 'qa-item';
+                item.innerHTML = `
+                    <div class="qa-number">Q${index + 1}</div>
+                    <div class="qa-question">${qa.question}</div>
+                    <div class="qa-label">${gameSettings.myName}：</div>
+                    <div class="qa-answer">${qa.myAnswer}</div>
+                    <div class="qa-label">${gameSettings.partnerName}：</div>
+                    <div class="qa-answer partner-answer">${qa.aiAnswer}</div>
+                `;
+                container.appendChild(item);
+            });
+
+            showPage('completePage');
+
+            // 清除存档
+            localStorage.removeItem('gameProgress');
+        }
+
+        async function exportAsImage() {
+            const content = document.getElementById('completeContent');
+
+            try {
+                const canvas = await html2canvas(content, {
+                    backgroundColor: '#ffffff',
+                    scale: 2
+                });
+
+                canvas.toBlob(blob => {
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `相性100问_${gameSettings.myName}_${gameSettings.partnerName}.png`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                });
+
+            } catch (e) {
+                alert('导出失败，请重试');
+            }
+        }
+
+        function exportAsJSON() {
+            const data = {
+                settings: gameSettings,
+                database: currentDatabase.name,
+                answers: gameAnswers,
+                exportDate: new Date().toISOString()
+            };
+
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `相性100问_${gameSettings.myName}_${gameSettings.partnerName}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // ===== 游戏说明 =====
+        function showHelp() {
+            document.getElementById('helpModal').classList.add('show');
+        }
+
+        function closeHelpModal() {
+            document.getElementById('helpModal').classList.remove('show');
+        }
+
+        // ===== JSON解析（从原代码复制）=====
+        function safeJSONParse(str) {
+                if (!str || typeof str !== 'string') return null;
+
+                let s = String(str).trim();
+
+                // ===== 第1步：清理外壳 =====
+                s = s.replace(/^```(?:json|JSON)?\s*/m, '').replace(/\s*```$/m, '').trim();
+
+                // ===== 第2步：直接尝试 =====
+                try { return JSON.parse(s); } catch (e) { }
+
+                // ===== 第3步：状态机提取第一个完整 {...} =====
+                const firstBrace = s.indexOf('{');
+                if (firstBrace === -1) return null;
+
+                let depth = 0, inString = false, escapeNext = false, endIndex = -1;
+                for (let i = firstBrace; i < s.length; i++) {
+                    const ch = s[i];
+                    if (escapeNext) { escapeNext = false; continue; }
+                    if (ch === '\\') { escapeNext = true; continue; }
+                    if (ch === '"') { inString = !inString; continue; }
+                    if (inString) continue;
+                    if (ch === '{') depth++;
+                    if (ch === '}') { depth--; if (depth === 0) { endIndex = i; break; } }
+                }
+
+                if (endIndex !== -1) {
+                    s = s.slice(firstBrace, endIndex + 1);
+                } else {
+                    // ===== 第4步：未闭合JSON，自动补全 =====
+                    s = s.slice(firstBrace);
+                    // 去掉最后不完整的键值对
+                    s = s.replace(/,\s*"[^"]*"?\s*:?\s*"?[^"}\]]*$/, '');
+                    // 补全缺失的 }
+                    let opens = (s.match(/\{/g) || []).length;
+                    let closes = (s.match(/\}/g) || []).length;
+                    for (let i = 0; i < opens - closes; i++) s += '}';
+                    // 补全缺失的 ]
+                    let openB = (s.match(/\[/g) || []).length;
+                    let closeB = (s.match(/\]/g) || []).length;
+                    for (let i = 0; i < openB - closeB; i++) s += ']';
+                }
+
+                // ===== 第5步：修复常见格式问题 =====
+                s = s
+                    .replace(/，/g, ',')
+                    .replace(/：/g, ':')
+                    .replace(/"/g, '"').replace(/"/g, '"')
+                    .replace(/'/g, "'").replace(/'/g, "'")
+                    .replace(/,\s*([}\]])/g, '$1')
+                    .replace(/([{[,])\s*,/g, '$1')
+                    .replace(/,+/g, ',')
+                    .replace(/[\r\n]+/g, ' ')
+                    .replace(/\t/g, ' ')
+                    .replace(/([{,]\s*)([a-zA-Z_]\w*)\s*:/g, '$1"$2":')
+                    .replace(/:\s*'([^']*)'/g, ': "$1"')
+                    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]+/g, ' ');
+
+                // ===== 第6步：尝试解析修复后的 =====
+                try { return JSON.parse(s); } catch (e) { }
+
+                // ===== 第7步：逐字段正则提取（快穿专用） =====
+                try {
+                    const result = {};
+
+                    // 提取 story（最重要，用状态机）
+                    const storyMatch = s.match(/"story"\s*:\s*"/);
+                    if (storyMatch) {
+                        const start = storyMatch.index + storyMatch[0].length;
+                        let i = start, esc = false, story = '';
+                        while (i < s.length) {
+                            const ch = s[i];
+                            if (esc) {
+                                if (ch === 'n') story += '\n';
+                                else if (ch === '"') story += '"';
+                                else if (ch === '\\') story += '\\';
+                                else if (ch === 't') story += '\t';
+                                else story += ch;
+                                esc = false;
+                            } else if (ch === '\\') {
+                                esc = true;
+                            } else if (ch === '"') {
+                                break;
+                            } else {
+                                story += ch;
+                            }
+                            i++;
+                        }
+                        if (story.length > 10) result.story = story;
+                    }
+
+                    // 提取 choices 数组
+                    const choicesMatch = s.match(/"choices"\s*:\s*\[([^\]]*)\]/);
+                    if (choicesMatch) {
+                        const items = choicesMatch[1].match(/"([^"]+)"/g);
+                        if (items) {
+                            result.choices = items.map(c => c.replace(/"/g, ''));
+                        }
+                    }
+
+                    // 提取 favorChanges
+                    const favorMatch = s.match(/"favorChanges"\s*:\s*\[([^\]]*)\]/);
+                    if (favorMatch) {
+                        try {
+                            let fixed = '[' + favorMatch[1].replace(/,\s*$/, '') + ']';
+                            fixed = fixed.replace(/([{,]\s*)(\w+)\s*:/g, '$1"$2":');
+                            result.favorChanges = JSON.parse(fixed);
+                        } catch (e) {
+                            // 正则兜底
+                            const changes = [];
+                            const pattern = /"name"\s*:\s*"([^"]+)"[\s\S]*?"change"\s*:\s*(-?\d+)/g;
+                            let m;
+                            while ((m = pattern.exec(favorMatch[1])) !== null) {
+                                changes.push({ name: m[1], change: parseInt(m[2]) });
+                            }
+                            if (changes.length > 0) result.favorChanges = changes;
+                        }
+                    }
+
+                    // 提取 systemMessage
+                    const sysMsgMatch = s.match(/"systemMessage"\s*:\s*"([^"]*)"/);
+                    if (sysMsgMatch) result.systemMessage = sysMsgMatch[1];
+
+                    // 提取 world 对象
+                    const worldMatch = s.match(/"world"\s*:\s*\{([^}]*)\}/);
+                    if (worldMatch) {
+                        try {
+                            let fixed = '{' + worldMatch[1] + '}';
+                            fixed = fixed.replace(/([{,]\s*)(\w+)\s*:/g, '$1"$2":');
+                            result.world = JSON.parse(fixed);
+                        } catch (e) {
+                            const world = {};
+                            const kvs = worldMatch[1].matchAll(/"(\w+)"\s*:\s*"([^"]*)"/g);
+                            for (const kv of kvs) world[kv[1]] = kv[2];
+                            if (Object.keys(world).length > 0) result.world = world;
+                        }
+                    }
+
+                    // 提取 targets 数组
+                    const targetsMatch = s.match(/"targets"\s*:\s*\[([\s\S]*?)\](?=\s*[,}])/);
+                    if (targetsMatch) {
+                        try {
+                            let fixed = '[' + targetsMatch[1] + ']';
+                            fixed = fixed
+                                .replace(/,\s*\]/g, ']')
+                                .replace(/([{,]\s*)(\w+)\s*:/g, '$1"$2":');
+                            result.targets = JSON.parse(fixed);
+                        } catch (e) {
+                            const targets = [];
+                            const objRegex = /\{[^{}]*\}/g;
+                            let m2;
+                            while ((m2 = objRegex.exec(targetsMatch[1])) !== null) {
+                                const t = {};
+                                const kvs = m2[0].matchAll(/"(\w+)"\s*:\s*(?:"([^"]*)"|(-?\d+))/g);
+                                for (const kv of kvs) {
+                                    t[kv[1]] = kv[2] !== undefined ? kv[2] : parseInt(kv[3]);
+                                }
+                                if (t.name) targets.push(t);
+                            }
+                            if (targets.length > 0) result.targets = targets;
+                        }
+                    }
+
+                    // 提取 system 对象
+                    const sysMatch = s.match(/"system"\s*:\s*\{([^}]*)\}/);
+                    if (sysMatch) {
+                        try {
+                            let fixed = '{' + sysMatch[1] + '}';
+                            fixed = fixed.replace(/([{,]\s*)(\w+)\s*:/g, '$1"$2":');
+                            result.system = JSON.parse(fixed);
+                        } catch (e) {
+                            const sys = {};
+                            const kvs = sysMatch[1].matchAll(/"(\w+)"\s*:\s*"([^"]*)"/g);
+                            for (const kv of kvs) sys[kv[1]] = kv[2];
+                            if (Object.keys(sys).length > 0) result.system = sys;
+                        }
+                    }
+
+                    // 只要提取到 story 就算成功
+                    if (result.story) {
+                        console.log('⚠️ JSON标准解析失败，字段提取成功', Object.keys(result));
+                        return result;
+                    }
+                } catch (e) {
+                    console.error('字段提取也失败:', e);
+                }
+
+                // ===== 第8步：最后兜底 - 只提取story文本 =====
+                try {
+                    const storyOnly = extractStoryStreaming(str);
+                    if (storyOnly && storyOnly.length > 20) {
+                        console.warn('⚠️ 仅提取到story文本');
+                        return { story: storyOnly };
+                    }
+                } catch (e) { }
+
+                console.error('safeJSONParse: 所有方法均失败');
+                return null;
+            }
+
+
+        function showAnswers(playerAns, aiAns, blurred = false) {
+                const container = document.getElementById('answerContainer');
+                container.innerHTML = '';
+
+                // AI的回答（左边）
+                const aiRow = document.createElement('div');
+                aiRow.className = 'answer-row';
+
+                // 👇 使用自定义头像或默认图标
+                const aiAvatarHTML = gameSettings.partnerAvatar
+                    ? `<img src="${gameSettings.partnerAvatar}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`
+                    : `<svg style="fill: white;"><use href="#icon-user"/></svg>`;
+
+                aiRow.innerHTML = `
+        <div class="avatar partner">
+            ${aiAvatarHTML}
+        </div>
+        <div class="bubble" id="ai-bubble">
+            <div class="bubble-content">${aiAns}</div>
+            ${blurred ? `
+                <div class="blur-overlay" onclick="revealAnswer()">
+                    <div class="unlock-hint">🔒 点击查看TA的回答</div>
+                </div>
+            ` : ''}
+        </div>
+    `;
+                container.appendChild(aiRow);
+
+                // 玩家的回答（右边）
+                if (playerAns) {
+                    const playerRow = document.createElement('div');
+                    playerRow.className = 'answer-row me';
+
+                    // 👇 使用自定义头像或默认图标
+                    const myAvatarHTML = gameSettings.myAvatar
+                        ? `<img src="${gameSettings.myAvatar}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`
+                        : `<svg style="fill: white;"><use href="#icon-user"/></svg>`;
+
+                    playerRow.innerHTML = `
+            <div class="avatar me">
+                ${myAvatarHTML}
+            </div>
+            <div class="bubble">${playerAns}</div>
+        `;
+                    container.appendChild(playerRow);
+                }
+            }
+    // ===== 继续玩其他题库 =====
+    function playOtherDatabase() {
+        // 保留双方信息和人设，跳转到题库选择
+        currentStep = 3; // 直接到第3步（选题库）
+        updateStepUI();
+        renderDatabaseSelection();
+        showPage('setupPage');
+    }
+
+    function restartCurrentDatabase() {
+            if (!currentDatabase) {
+                alert('题库数据丢失，请返回主菜单重新开始');
+                return;
+            }
+
+            historySummary = '';
+            lastSummaryIndex = 0;
+            currentQuestionIndex = 0;
+            gameAnswers = [];
+
+            if (gameMode === 'watch') {
+                startWatchMode();
+            } else {
+                showPage('gamePage');
+                document.getElementById('playFooter').style.display = 'flex';
+                document.getElementById('watchFooter').style.display = 'none';
+                initGame();
+            }
+        }
+
+
+   async function generateAIReply(question, playerAnswer) {
+        const customStyle = localStorage.getItem('customAIStyle');
+        const styleHint = customStyle ? `\n风格要求：${customStyle}` : '';
+
+        // 把历史问答提取（最近15轮）
+        const recentAnswers = gameAnswers.slice(-15);
+
+        try {
+            const response = await GameAPI.gameChat('quiz', 'ai_reply', {
+                myName: gameSettings.myName,
+                partnerName: gameSettings.partnerName,
+                myGender: gameSettings.myGender,
+                partnerGender: gameSettings.partnerGender,
+                myPersonality: gameSettings.myPersonality,
+                partnerPersonality: gameSettings.partnerPersonality,
+                relation: gameSettings.relation,
+                background: gameSettings.background
+            }, {
+                promptParams: {
+                    customStyle: customStyle || '',
+                    recentAnswers: recentAnswers,
+                    questionIndex: currentQuestionIndex,
+                    question: question,
+                    playerAnswer: playerAnswer
+                },
+                stream: false,
+                maxTokens: 2000,
+                temperature: 0.85
+            });
+
+            // 提取回复文字
+            if (response && typeof response === 'object' && response.reply) {
+                return response.reply;
+            }
+            if (response && typeof response === 'string') {
+                const parsed = safeJSONParse(response);
+                if (parsed && parsed.reply) return parsed.reply;
+                return response;
+            }
+            return '嗯…让我想想…';
+        } catch (e) {
+            console.error('AI生成失败', e);
+            return '嗯…这个问题让我想想…';
+        }
+    }
+
+
+    // ===== 观战模式核心函数 =====
+
+        function selectBatchSize(size, element) {
+            watchBatchSize = size;
+            document.querySelectorAll('.batch-option').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+        }
+
+        function getWatchSpeed() {
+            return SPEED_CONFIG[currentWatchSpeed] || SPEED_CONFIG.normal;
+        }
+
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        function waitForResume() {
+            return new Promise(resolve => {
+                const check = setInterval(() => {
+                    if (!isWatchPaused) {
+                        clearInterval(check);
+                        resolve();
+                    }
+                }, 100);
+            });
+        }
+
+        function toggleWatchPause() {
+            isWatchPaused = !isWatchPaused;
+            const btn = document.getElementById('pauseBtn');
+            if (isWatchPaused) {
+                btn.textContent = '▶️ 继续';
+                btn.classList.add('paused');
+                document.getElementById('batchInfo').textContent = '已暂停';
+            } else {
+                btn.textContent = '⏸️ 暂停';
+                btn.classList.remove('paused');
+                document.getElementById('batchInfo').textContent = '播放中...';
+            }
+        }
+
+        function triggerNextBatch() {
+                if (nextBatchResolver) {
+                    nextBatchResolver();
+                    nextBatchResolver = null;
+                    document.getElementById('nextBatchBtn').disabled = true;
+                    document.getElementById('batchInfo').textContent = '正在生成...';
+                }
+            }
+
+            function waitForNextBatch() {
+                return new Promise(resolve => {
+                    nextBatchResolver = resolve;
+                    document.getElementById('nextBatchBtn').disabled = false;
+                    document.getElementById('batchInfo').textContent = '✅ 本批完成，点击下一批';
+                });
+            }
+
+
+        // 异步打字机效果
+        function addMessageWithTypingAsync(type, text) {
+            return new Promise(resolve => {
+                const container = document.getElementById('chatContainer');
+                const message = document.createElement('div');
+                message.className = `message ${type}`;
+
+                const avatar = type === 'me' ? '👤' : '💙';
+                const bubbleId = 'bubble-' + Date.now() + Math.random();
+                message.innerHTML = `
+            <div class="message-avatar">${avatar}</div>
+            <div class="message-bubble" id="${bubbleId}"></div>
+        `;
+                container.appendChild(message);
+
+                const bubble = document.getElementById(bubbleId);
+                const speed = getWatchSpeed().typeSpeed;
+                let i = 0;
+
+                function typeWriter() {
+                    if (i < text.length && !isWatchPaused) {
+                        bubble.textContent += text.charAt(i);
+                        i++;
+                        scrollToBottom();
+                        setTimeout(typeWriter, speed);
+                    } else if (isWatchPaused) {
+                        // 暂停时等待恢复
+                        const waitResume = setInterval(() => {
+                            if (!isWatchPaused) {
+                                clearInterval(waitResume);
+                                typeWriter();
+                            }
+                        }, 100);
+                    } else {
+                        resolve();
+                    }
+                }
+                typeWriter();
+            });
+        }
+
+        // 开始观战模式
+        async function startWatchMode() {
+                showPage('gamePage');
+
+                document.getElementById('playFooter').style.display = 'none';
+                document.getElementById('watchFooter').style.display = 'flex';
+
+                const container = document.getElementById('chatContainer');
+                container.innerHTML = '';
+
+                addMessage('system', `🎬 观战模式开始`);
+                addMessage('system', `${gameSettings.myName} × ${gameSettings.partnerName} 的相性100问`);
+
+                // 自动生成第一批
+                await delay(1000);
+                await generateWatchBatch();
+                await displayWatchQueue();
+
+                // 后续每批都等玩家点击
+                while (currentQuestionIndex < currentDatabase.questions.length) {
+                    if (isWatchPaused) await waitForResume();
+                    await waitForNextBatch();
+                    if (isWatchPaused) await waitForResume();
+                    await generateWatchBatch();
+                    await displayWatchQueue();
+                }
+
+                showComplete();
+            }
+
+
+        // 批量生成问答
+        async function generateWatchBatch() {
+            if (!GameVip.check()) return;
+
+                const remaining = currentDatabase.questions.length - currentQuestionIndex;
+                const batchCount = Math.min(watchBatchSize, remaining);
+                if (batchCount <= 0) return;
+
+                const questions = currentDatabase.questions.slice(
+                    currentQuestionIndex,
+                    currentQuestionIndex + batchCount
+                );
+
+                document.getElementById('batchInfo').textContent = `生成 Q${currentQuestionIndex + 1}-${currentQuestionIndex + batchCount}...`;
+
+                const customStyle = localStorage.getItem('customAIStyle');
+
+                try {
+                    const response = await GameAPI.gameChat('quiz', 'watch_batch', {
+                        myName: gameSettings.myName,
+                        partnerName: gameSettings.partnerName,
+                        myGender: gameSettings.myGender,
+                        partnerGender: gameSettings.partnerGender,
+                        myPersonality: gameSettings.myPersonality,
+                        partnerPersonality: gameSettings.partnerPersonality,
+                        relation: gameSettings.relation,
+                        background: gameSettings.background
+                    }, {
+                        promptParams: {
+                            customStyle: customStyle || '',
+                            recentAnswers: gameAnswers.slice(-30),
+                            totalAnswered: gameAnswers.length,
+                            questions: questions,
+                            startIndex: currentQuestionIndex
+                        },
+                        stream: false, maxTokens: 4000, temperature: 0.9
+                    });
+
+                    const parsed = safeJSONParse(response);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        watchQueue = parsed.map((item, i) => ({
+                            question: questions[i] || item.q,
+                            myAnswer: item.a1 || '...',
+                            partnerAnswer: item.a2 || '...',
+                            index: currentQuestionIndex + i
+                        }));
+                    } else {
+                        throw new Error('解析失败');
+                    }
+                } catch (e) {
+                    console.error('批量生成失败:', e);
+                    watchQueue = questions.map((q, i) => ({
+                        question: q,
+                        myAnswer: '（思考中...）',
+                        partnerAnswer: '（害羞地想了想...）',
+                        index: currentQuestionIndex + i
+                    }));
+                }
+            }
+
+
+        // 逐条展示
+        async function displayWatchQueue() {
+            const speed = getWatchSpeed();
+
+            for (const qa of watchQueue) {
+                // 检查是否被跳过
+                if (watchQueue.length === 0) break;
+
+                if (isWatchPaused) {
+                    await waitForResume();
+                }
+
+                // 更新进度
+                document.getElementById('progressText').textContent =
+                    `Q ${qa.index + 1} / ${currentDatabase.questions.length}`;
+                document.getElementById('batchInfo').textContent = `Q${qa.index + 1}`;
+
+                // 显示问题
+                addMessage('system', `Q${qa.index + 1}: ${qa.question}`);
+                await delay(speed.questionDelay);
+
+                // "我"的回答
+                await addMessageWithTypingAsync('me', qa.myAnswer);
+                await delay(speed.answerDelay);
+
+                // 对方的回答
+                await addMessageWithTypingAsync('partner', qa.partnerAnswer);
+                await delay(speed.answerDelay + 400);
+
+                // 保存
+                gameAnswers.push({
+                    question: qa.question,
+                    myAnswer: qa.myAnswer,
+                    aiAnswer: qa.partnerAnswer
+                });
+
+                currentQuestionIndex = qa.index + 1;
+                saveProgress();
+            }
+
+            watchQueue = [];
+        }
+
+
+    </script>
+   
+    </body>
+    
+    </html>

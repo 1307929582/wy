@@ -1,0 +1,2234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>纸鸢物语</title>
+
+    <link rel="icon"
+        href="data:image/svg+xml,<svg viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'><path d='M32 6L10 32l22 14L54 32Z' fill='%23ff69b4' stroke='%23c2185b' stroke-width='2'/><line x1='32' y1='46' x2='32' y2='6' stroke='%23c2185b' stroke-width='1.5'/><line x1='10' y1='32' x2='54' y2='32' stroke='%23c2185b' stroke-width='1.5'/><path d='M32 46 Q28 52 26 58' stroke='%23c2185b' stroke-width='1.5' fill='none'/><circle cx='24' cy='54' r='2' fill='%23ff69b4'/><circle cx='28' cy='58' r='1.5' fill='%23ffb6c1'/></svg>">
+
+    <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+    <script src="js/anti-debug.js"></script>
+
+    <style>
+        @media screen and (max-width: 768px) {
+            .window-container {
+                max-width: 100%;
+            }
+
+            .bottom-nav {
+                max-width: 100%;
+            }
+        }
+
+        :root {
+            --bg-color: #ffe4e1;
+            --window-bg: #fff0f5;
+            --border-color: #ffb6c1;
+            --title-bar: #ff69b4;
+            --text-color: #555;
+            --carrot-color: #ff9800;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'ZCOOL KuaiLe', cursive, sans-serif;
+            background-color: var(--bg-color);
+            background-image: linear-gradient(rgba(255, 182, 193, 0.4) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 182, 193, 0.4) 1px, transparent 1px);
+            background-size: 20px 20px;
+            display: flex;
+            justify-content: center;
+            color: var(--text-color);
+        }
+
+        .window-container {
+            width: 100%;
+            max-width: 600px;
+            height: 100%;
+            background: var(--window-bg);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .title-bar {
+            background: var(--title-bar);
+            color: white;
+            padding: 8px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .title-bar-text {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .title-bar-text svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .window-controls {
+            display: flex;
+            gap: 5px;
+        }
+
+        .control-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: white;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .content-area {
+            padding: 15px;
+            padding-bottom: 80px;
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .page-header svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .page-header h2 {
+            font-size: 18px;
+            color: var(--title-bar);
+        }
+
+        .card {
+            background: white;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 12px;
+        }
+
+        .card-title {
+            font-size: 14px;
+            color: var(--title-bar);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .card-title svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .status-cards {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .status-card {
+            background: white;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .status-card svg {
+            width: 28px;
+            height: 28px;
+            margin-bottom: 5px;
+        }
+
+        .status-card .label {
+            font-size: 11px;
+            color: #888;
+            margin-bottom: 3px;
+        }
+
+        .status-card .value {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--title-bar);
+        }
+
+        .game-tag.free {
+            background: linear-gradient(135deg, #4ade80, #22c55e) !important;
+        }
+
+        .game-item[data-tag="free"] {
+            border-color: #4ade80;
+            background: linear-gradient(135deg, #f0fdf4, white);
+        }
+
+        .tab-container {
+            display: flex;
+            gap: 0;
+            margin-bottom: 15px;
+            background: #f5f5f5;
+            border-radius: 10px;
+            padding: 4px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: 13px;
+            color: #888;
+            cursor: pointer;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .tab-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: var(--title-bar);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .input-group {
+            margin-bottom: 12px;
+        }
+
+        .input-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .input-label svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            font-size: 13px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-field:focus {
+            border-color: var(--title-bar);
+        }
+
+        .input-field::placeholder {
+            color: #bbb;
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .btn-primary {
+            background: var(--title-bar);
+            color: white;
+            box-shadow: 0 3px 0 #d14785;
+        }
+
+        .btn-primary:active {
+            transform: translateY(3px);
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            background: #4ade80;
+            color: white;
+            box-shadow: 0 3px 0 #16a34a;
+        }
+
+        .btn-carrot {
+            background: var(--carrot-color);
+            color: white;
+            box-shadow: 0 3px 0 #e65100;
+        }
+
+        .btn-outline {
+            background: white;
+            color: var(--title-bar);
+            border: 2px solid var(--title-bar);
+        }
+
+        .btn-full {
+            width: 100%;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-row .btn {
+            flex: 1;
+        }
+
+        .filter-container {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+
+        .filter-btn {
+            background: white;
+            border: 2px solid var(--border-color);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-family: inherit;
+            color: var(--text-color);
+            font-size: 12px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .filter-btn.active {
+            background: var(--title-bar);
+            color: white;
+            border-color: var(--title-bar);
+        }
+
+        .game-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .game-item {
+            background: #fff;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px;
+            text-decoration: none;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .game-item:hover {
+            transform: translateX(5px);
+            border-color: var(--title-bar);
+        }
+
+        .game-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--title-bar), #ff1493);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .game-icon svg {
+            width: 24px;
+            height: 24px;
+            fill: white;
+        }
+
+        .game-info {
+            flex: 1;
+        }
+
+        .game-name {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        .game-desc {
+            font-size: 11px;
+            color: #888;
+        }
+
+        .game-tag {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            padding: 3px 8px;
+            font-size: 10px;
+            font-weight: bold;
+            border-radius: 6px;
+            color: white;
+            background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+        }
+
+        .carrot-section {
+            background: linear-gradient(135deg, #fff8e7 0%, #ffedcc 100%);
+            border: 2px solid #ffa726;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .carrot-section-title {
+            text-align: center;
+            font-size: 16px;
+            color: #e65100;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .carrot-section-title svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .carrot-pack {
+            background: white;
+            border: 2px solid #ffcc80;
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .carrot-pack:hover {
+            border-color: #ff9800;
+            transform: translateX(3px);
+        }
+
+        .carrot-pack.hot {
+            border-color: #ff5722;
+            background: linear-gradient(135deg, #fff 0%, #fff3e0 100%);
+        }
+
+        .carrot-pack-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .carrot-pack-info svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .carrot-pack-amount {
+            font-size: 14px;
+            font-weight: bold;
+            color: #e65100;
+        }
+
+        .carrot-pack-price {
+            background: #ff9800;
+            color: white;
+            padding: 6px 14px;
+            border-radius: 15px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .tip-box {
+            background: #fff9e6;
+            border: 2px solid #fbbf24;
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 12px;
+            color: #92400e;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .tip-box svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+
+        .tip-box.pink {
+            background: #fce4ec;
+            border-color: #f48fb1;
+            color: #c2185b;
+        }
+
+        .result-box {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            text-align: center;
+            display: none;
+        }
+
+        .result-box.success {
+            display: block;
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .result-box.error {
+            display: block;
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .result-box.loading {
+            display: block;
+            background: #fff0f5;
+            color: #ff69b4;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.hidden {
+            display: none;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            width: 90%;
+            max-width: 340px;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: popIn 0.3s;
+        }
+
+        @keyframes popIn {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .modal-title {
+            font-size: 16px;
+            color: var(--title-bar);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-title svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .modal-close {
+            width: 28px;
+            height: 28px;
+            border: none;
+            background: #f5f5f5;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 600px;
+            background: var(--window-bg);
+            padding: 8px 0;
+            padding-bottom: calc(8px + env(safe-area-inset-bottom, 0));
+            border-top: 2px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            z-index: 100;
+        }
+
+        .nav-item {
+            cursor: pointer;
+            color: #aaa;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            font-size: 11px;
+            transition: color 0.2s;
+            padding: 5px 10px;
+        }
+
+        .nav-item svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .nav-item.active {
+            color: var(--title-bar);
+        }
+
+        .divider {
+            text-align: center;
+            color: #ccc;
+            font-size: 12px;
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #ddd;
+        }
+
+        .footer-text {
+            text-align: center;
+            padding: 20px;
+            color: #D4A0B0;
+            font-size: 11px;
+        }
+
+        .collapse-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            padding: 14px;
+            background: white;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--title-bar);
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .collapse-header:hover {
+            border-color: var(--title-bar);
+        }
+
+        .collapse-header .arrow {
+            transition: transform 0.3s;
+            font-size: 12px;
+        }
+
+        .collapse-header.open .arrow {
+            transform: rotate(180deg);
+        }
+
+        .collapse-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .collapse-body.open {
+            max-height: 1000px;
+        }
+
+        .collapse-body-inner {
+            padding: 12px 0 0 0;
+        }
+
+        .guide-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .guide-step:last-child {
+            margin-bottom: 0;
+        }
+
+        .guide-step-num {
+            width: 24px;
+            height: 24px;
+            background: var(--title-bar);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .guide-step-text {
+            font-size: 13px;
+            color: #555;
+            line-height: 1.6;
+            padding-top: 2px;
+        }
+
+        .mode-card {
+            flex: 1;
+            padding: 15px;
+            border: 3px solid #eee;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            background: white;
+            transition: all 0.2s;
+        }
+
+        .mode-card.active-normal {
+            border-color: #ff9800;
+            background: #fff8e7;
+        }
+
+        .mode-card.active-premium {
+            border-color: #7c3aed;
+            background: #f5f0ff;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- SVG图标定义 -->
+    <svg style="display: none;">
+        <defs>
+            <symbol id="icon-bunny" viewBox="0 0 24 24">
+                <path d="M12 2L4 14h5l-3 8L18 10h-5l5-8z" fill="currentColor" />
+            </symbol>
+            <symbol id="icon-gamepad" viewBox="0 0 24 24">
+                <rect x="2" y="6" width="20" height="12" rx="4" fill="currentColor" />
+                <circle cx="7" cy="12" r="2" fill="white" />
+                <circle cx="17" cy="10" r="1.2" fill="white" />
+                <circle cx="17" cy="14" r="1.2" fill="white" />
+                <rect x="11" y="10" width="2" height="4" rx="0.5" fill="white" />
+            </symbol>
+            <symbol id="icon-settings" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2" />
+                <path
+                    d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </symbol>
+            <symbol id="icon-bolt" viewBox="0 0 24 24">
+                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="currentColor" />
+            </symbol>
+            <symbol id="icon-cart" viewBox="0 0 24 24">
+                <circle cx="9" cy="21" r="1.5" fill="currentColor" />
+                <circle cx="19" cy="21" r="1.5" fill="currentColor" />
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </symbol>
+            <symbol id="icon-carrot" viewBox="0 0 24 24">
+                <path
+                    d="M12 3c-1 0-2 .5-2.5 1.5L8 7l-3 12c0 1 .5 2 2 2h10c1.5 0 2-1 2-2l-3-12-1.5-2.5C14 3.5 13 3 12 3z"
+                    fill="#ff9800" />
+                <path d="M10 3c0-1 1-2 2-2s2 1 2 2" fill="none" stroke="#4caf50" stroke-width="2" />
+                <path d="M9 4l-1-2M15 4l1-2" stroke="#4caf50" stroke-width="1.5" stroke-linecap="round" />
+            </symbol>
+            <symbol id="icon-heart" viewBox="0 0 24 24">
+                <path
+                    d="M12 21C12 21 4 13.5 4 8.5C4 5.5 6.5 3 9.5 3C11 3 12 4 12 4C12 4 13 3 14.5 3C17.5 3 20 5.5 20 8.5C20 13.5 12 21 12 21Z"
+                    fill="currentColor" />
+            </symbol>
+            <symbol id="icon-key" viewBox="0 0 24 24">
+                <circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="2" />
+                <path d="M14 14l7 7M18 18l3-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </symbol>
+            <symbol id="icon-user" viewBox="0 0 24 24">
+                <circle cx="12" cy="7" r="4" fill="currentColor" />
+                <path d="M5.5 21a6.5 6.5 0 0 1 13 0" fill="currentColor" />
+            </symbol>
+            <symbol id="icon-gift" viewBox="0 0 24 24">
+                <rect x="3" y="8" width="18" height="14" rx="2" fill="currentColor" />
+                <path d="M12 8v14M3 12h18" stroke="white" stroke-width="2" />
+                <path d="M12 8c-2-2-4-3-4-5a2 2 0 0 1 4 0c0 2-2 3-4 5M12 8c2-2 4-3 4-5a2 2 0 0 0-4 0c0 2 2 3 4 5"
+                    fill="none" stroke="currentColor" stroke-width="2" />
+            </symbol>
+            <symbol id="icon-bulb" viewBox="0 0 24 24">
+                <path d="M9 18h6M10 22h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                <path d="M12 2a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2z"
+                    fill="currentColor" />
+            </symbol>
+            <symbol id="icon-save" viewBox="0 0 24 24">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" fill="none"
+                    stroke="currentColor" stroke-width="2" />
+                <path d="M17 21v-8H7v8M7 3v5h8" fill="none" stroke="currentColor" stroke-width="2" />
+            </symbol>
+            <symbol id="icon-test" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2" />
+                <path d="M13 7l-4 6h5l-1 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" />
+            </symbol>
+            <symbol id="icon-close" viewBox="0 0 24 24">
+                <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </symbol>
+            <symbol id="icon-question" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2" />
+                <path d="M9 9a3 3 0 1 1 4 2.83V14" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" />
+                <circle cx="12" cy="18" r="1" fill="currentColor" />
+            </symbol>
+            <symbol id="icon-send" viewBox="0 0 24 24">
+                <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" fill="currentColor" />
+            </symbol>
+            <symbol id="icon-mail" viewBox="0 0 24 24">
+                <rect x="2" y="4" width="20" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2" />
+                <path d="M22 6l-10 7L2 6" fill="none" stroke="currentColor" stroke-width="2" />
+            </symbol>
+        </defs>
+    </svg>
+
+    <!-- 免责弹窗 -->
+    <div class="modal hidden" id="disclaimerModal">
+        <div class="modal-content" style="text-align:center;">
+            <div style="font-size:40px;margin-bottom:10px;">🪁</div>
+            <div style="font-size:18px;font-weight:bold;color:#ff69b4;margin-bottom:15px;">欢迎来到纸鸢物语</div>
+            <div style="font-size:13px;color:#666;line-height:2;text-align:left;margin-bottom:20px;">
+                本站所有游戏由AI驱动生成，内容为虚构，请理性游戏。<br><br>
+                • 游戏内容不代表任何立场<br>
+                • 本站内容仅面向18岁以上用户<br>
+                • AI生成内容仅供娱乐参考<br>
+                • 充值前请先试玩确认<br>
+                • 虚拟商品售出后不退不换
+            </div>
+            <button class="btn btn-primary btn-full" onclick="acceptDisclaimer()">我已阅读并同意 ✅</button>
+        </div>
+    </div>
+
+    <!-- 充值码弹窗 -->
+    <div class="modal hidden" id="redeemModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <svg>
+                        <use href="#icon-gift" />
+                    </svg>
+                    输入充值码
+                </div>
+                <button class="modal-close" onclick="closeRedeemModal()">
+                    <svg>
+                        <use href="#icon-close" />
+                    </svg>
+                </button>
+            </div>
+            <div class="input-group">
+                <input type="text" id="redeemCode" class="input-field" placeholder="LUOBO-XXXX-XXXX"
+                    style="text-align:center;font-size:15px;letter-spacing:1px;">
+            </div>
+            <div class="tip-box pink">
+                <svg>
+                    <use href="#icon-bulb" />
+                </svg>
+                <span>使用羽翎将自动配置线路，无需手动填写API</span>
+            </div>
+            <button class="btn btn-carrot btn-full" onclick="redeemCarrot()">
+                <svg>
+                    <use href="#icon-carrot" />
+                </svg>
+                验证充值码
+            </button>
+            <div id="redeemResult" style="margin-top:10px;font-size:13px;text-align:center;"></div>
+        </div>
+    </div>
+        <div class="window-container">
+            <div class="title-bar">
+                <div class="title-bar-text">
+                    <svg>
+                        <use href="#icon-bunny" />
+                    </svg>
+                    <span>纸鸢物语</span>
+                </div>
+                <div class="window-controls">
+                    <div class="control-dot"></div>
+                    <div class="control-dot"></div>
+                    <div class="control-dot"></div>
+                </div>
+            </div>
+        
+            <div class="content-area">
+        
+                <!-- ===== 首页 ===== -->
+                <div id="page-home" class="page active">
+                    <div class="page-header">
+                        <svg>
+                            <use href="#icon-bunny" />
+                        </svg>
+                        <h2>纸鸢的话</h2>
+                    </div>
+
+                    <!-- 新人指南 - 详细版 -->
+                    <div class="card">
+                        <div style="text-align:center;font-size:15px;font-weight:bold;color:var(--title-bar);margin-bottom:15px;">
+                            🌟 新人游玩指南
+                        </div>
+                    
+                        <div style="background:#f0fdf4;border:2px solid #86efac;border-radius:10px;padding:12px;margin-bottom:12px;">
+                            <div style="font-size:14px;font-weight:bold;color:#16a34a;margin-bottom:5px;">🎮 这是什么？</div>
+                            <div style="font-size:13px;color:#555;line-height:1.8;">
+                                AI驱动的文字互动游戏<br>
+                                你做选择 → AI写剧情<br>
+                                每个人的故事都不一样！<br>
+                                可在自定义写作风格输入自己额外的指令
+                            </div>
+                        </div>
+                    
+                        <!-- 羽翎模式 -->
+                        <div class="collapse-header" onclick="toggleCollapse(this)" style="margin-bottom:4px;">
+                        🪶 羽翎模式（推荐新手）<span class="arrow">▼</span>
+                        </div>
+                        <div class="collapse-body">
+                            <div class="collapse-body-inner"
+                                style="background:#fff8e7;border:2px solid #ffd699;border-radius:10px;padding:12px;">
+                                <div class="guide-step">
+                                    <div class="guide-step-num" style="background:#ff9800;">1</div>
+                                    <div class="guide-step-text">点底部「设置」页</div>
+                                </div>
+                                <div class="guide-step">
+                                    <div class="guide-step-num" style="background:#ff9800;">2</div>
+                                    <div class="guide-step-text">点「🎁 免费领取5根羽翎」</div>
+                                </div>
+                                <div class="guide-step">
+                                    <div class="guide-step-num" style="background:#ff9800;">3</div>
+                                    <div class="guide-step-text">回到「游戏」页，选一个开玩！</div>
+                                </div>
+                                <div class="guide-step">
+                                    <div class="guide-step-num" style="background:#ff9800;">4</div>
+                                    <div class="guide-step-text">用完了去「购买」页充值</div>
+                                </div>
+                                <div style="margin-top:10px;font-size:12px;color:#888;line-height:1.8;">
+                                    🪁 普通模型：1根羽翎/次，回复够用<br>
+                                    ✨ 高级模型：3根羽翎/次，回复更长更好<br>
+                                    游戏内可随时切换！<br>
+                                    失败/报错 <b>不扣羽翎</b> ✅
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <!-- 自备API -->
+                        <div class="collapse-header" onclick="toggleCollapse(this)" style="margin-top:8px;margin-bottom:4px;">
+                            🔑 自备API模式 <span class="arrow">▼</span>
+                        </div>
+                        <div class="collapse-body">
+                            <div class="collapse-body-inner"
+                                style="background:#eff6ff;border:2px solid #93c5fd;border-radius:10px;padding:12px;">
+                                <div class="guide-step">
+                                    <div class="guide-step-num" style="background:#3b82f6;">1</div>
+                                    <div class="guide-step-text">点底部「设置」→ 切到「自定义API」</div>
+                                </div>
+                                <div class="guide-step">
+                                    <div class="guide-step-num" style="background:#3b82f6;">2</div>
+                                    <div class="guide-step-text">API端点填写到 <b>/v1</b> 即可</div>
+                                </div>
+                                <div class="guide-step">
+                                    <div class="guide-step-num" style="background:#3b82f6;">3</div>
+                                    <div class="guide-step-text">保存后直接去玩！不消耗羽翎</div>
+                                </div>
+                                <div style="margin-top:10px;font-size:12px;color:#888;">
+                                    需要购买通行证激活码解锁游戏
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+        
+                    <div class="card"
+                        style="background:linear-gradient(135deg,#fff0f5,#ffe4e1);border-color:#ffb6c1;text-align:center;">
+                        <div style="font-size:13px;color:#666;line-height:2;">
+                            纸鸢第一次做游戏<br>
+                            啥都在摸索中...bug肯定有！<br>
+                            有问题来找我～
+                        </div>
+                    </div>
+        
+                    <div class="card" style="background:linear-gradient(135deg,#fef2f2,#fee2e2);border-color:#f87171;">
+                        <div style="text-align:center;font-size:15px;font-weight:bold;color:#dc2626;margin-bottom:8px;">
+                            ⚠️ 请先试玩再决定购买！
+                        </div>
+                        <div style="font-size:13px;color:#666;line-height:1.8;text-align:center;">
+                            所有游戏都支持免费试玩<br>
+                            觉得好玩再下单，想好再买<br>
+                            避免双方都麻烦 🙏
+                        </div>
+                    </div>
+        
+                    
+                    <!-- 常见问题 -->
+                    <div class="card">
+                        <div class="collapse-header" onclick="toggleCollapse(this)">
+                            ❓ 常见问题 <span class="arrow">▼</span>
+                        </div>
+                        <div class="collapse-body">
+                            <div class="collapse-body-inner" style="font-size:13px;line-height:1.8;">
+                                <div style="margin-bottom:12px;">
+                                    <b style="color:var(--title-bar);">Q: 羽翎用完了怎么办？</b><br>
+                                    <span style="color:#666;">A: 去购买页充值，或者自己配置API</span>
+                                </div>
+                                <div style="margin-bottom:12px;">
+                                    <b style="color:var(--title-bar);">Q: 换手机羽翎还在吗？</b><br>
+                                    <span style="color:#666;">A: 在！输入你的羽翎码即可恢复</span>
+                                </div>
+                                <div style="margin-bottom:12px;">
+                                    <b style="color:var(--title-bar);">Q: 游戏存档换设备还在吗？</b><br>
+                                    <span style="color:#666;">A: 存档在浏览器本地，换设备会丢！</span>
+                                </div>
+                                <div style="margin-bottom:12px;">
+                                    <b style="color:var(--title-bar);">Q: 普通和高级啥区别？</b><br>
+                                    <span style="color:#666;">A: 高级回复更长剧情更好，游戏内随时切换</span>
+                                </div>
+                                <div>
+                                    <b style="color:var(--title-bar);">Q: 报错了扣羽翎吗？</b><br>
+                                    <span style="color:#666;">A: 不扣！失败/报错都不扣</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+        
+                    <div class="card"
+                        style="text-align:center;background:linear-gradient(135deg,#eff6ff,#dbeafe);border-color:#93c5fd;">
+                        <div style="font-size:14px;font-weight:bold;color:#2563eb;margin-bottom:10px;">📮 有问题找我</div>
+                        <div style="font-size:13px;color:#555;line-height:2.2;">
+                            QQ：<b style="color:#2563eb;">2913070646</b><br>
+                            企鹅群：<b style="color:#2563eb;">1021254722</b>
+                        </div>
+                    </div>
+        
+                    <div style="margin-top:15px;">
+                        <button class="btn btn-primary btn-full"
+                            onclick="showPage('games', document.querySelectorAll('.nav-item')[1])">
+                            <svg>
+                                <use href="#icon-gamepad" />
+                            </svg>
+                            去游戏库逛逛
+                        </button>
+                    </div>
+        
+                    <div class="footer-text">纸鸢物语 v3.0 🪁</div>
+                </div>
+
+                <!-- ===== 游戏库 ===== -->
+                <div id="page-games" class="page">
+                    <div class="page-header">
+                        <svg>
+                            <use href="#icon-gamepad" />
+                        </svg>
+                        <h2>游戏库</h2>
+                    </div>
+        
+                    <!-- 更新日志（最顶部） -->
+                    <div class="card" style="margin-bottom:15px;">
+                        <div class="collapse-header" onclick="toggleCollapse(this)">
+                            📋 更新日志 <span class="arrow">▼</span>
+                        </div>
+                        <div class="collapse-body">
+                            <div class="collapse-body-inner" style="font-size:13px;color:#666;line-height:2;">
+                            </div>
+                        </div>
+                    </div>
+        
+                    <!-- 分类筛选 -->
+                    <div class="filter-container">
+                        <button class="filter-btn active" onclick="filterGames('all', this)">全部</button>
+                        <button class="filter-btn" onclick="filterGames('love', this)">恋爱💕</button>
+                        <button class="filter-btn" onclick="filterGames('variety', this)">综艺📺</button>
+                        <button class="filter-btn" onclick="filterGames('travel', this)">穿越🌀</button>
+                        <button class="filter-btn" onclick="filterGames('period', this)">年代📅</button>
+                        <button class="filter-btn" onclick="filterGames('raising', this)">养成🌱</button>
+                        <button class="filter-btn" onclick="filterGames('free', this)">免费🎁</button>
+                    </div>
+        
+                    <div class="game-list">
+        
+                        <!-- 限时免费体验区 -->
+                        <div
+                            style="background:linear-gradient(135deg,#d4ffe8,#a7f3d0);border:2px solid #22c55e;border-radius:15px;padding:15px;margin-bottom:20px;">
+                            <div style="text-align:center;margin-bottom:12px;">
+                                <div style="font-size:16px;font-weight:bold;color:#15803d;">🎁 限时免费体验区</div>
+                                <div style="font-size:11px;color:#166534;margin-top:4px;">无需激活码！羽翎或自备API即可体验~</div>
+                            </div>
+                            <a href="promo/tongfang.html" class="game-item" data-tag="free" data-cat="travel"
+                                style="margin-bottom:10px;">
+                                <div class="game-icon" style="background:linear-gradient(135deg,#D9534F,#B8433F);">
+                                    <svg>
+                                        <use href="#icon-heart" />
+                                    </svg>
+                                </div>
+                                <div class="game-info">
+                                    <div class="game-name">通房丫鬟模拟器</div>
+                                    <div class="game-desc">深宅浮沉录·古风宅斗养成</div>
+                                </div>
+                                <span class="game-tag free">限免</span>
+                            </a>
+                        </div>
+        
+                        <!-- 通行证游戏区 -->
+                        <div
+                            style="background:linear-gradient(135deg,#fff0f5,#ffe4ec);border:2px solid #ff69b4;border-radius:15px;padding:15px;margin-bottom:20px;">
+                            <div style="text-align:center;margin-bottom:12px;">
+                                <div style="font-size:16px;font-weight:bold;color:#c2185b;">🎮 通行证游戏区</div>
+                                <div style="font-size:11px;color:#888;margin-top:4px;">每个游戏都可以免费试玩！喜欢再购买激活码解锁～</div>
+                            </div>
+        
+                            <a href="promo/qingfu.html" class="game-item" data-tag="love" style="margin-bottom:10px;">
+                                <div class="game-icon" style="background:linear-gradient(135deg,#d48888,#8b5e5e);">
+                                    <svg>
+                                        <use href="#icon-heart" />
+                                    </svg>
+                                </div>
+                                <div class="game-info">
+                                    <div class="game-name">情妇模拟器</div>
+                                    <div class="game-desc">27个世界·禁忌恋爱·多线养成</div>
+                                </div>
+                                <span class="game-tag">NEW</span>
+                            </a>
+        
+                            <a href="promo/xiaosan.html" class="game-item" data-tag="love" style="margin-bottom:10px;">
+                                <div class="game-icon" style="background:linear-gradient(135deg,#C97B84,#5A8F5E);">
+                                    <svg>
+                                        <use href="#icon-heart" />
+                                    </svg>
+                                </div>
+                                <div class="game-info">
+                                    <div class="game-name">小三上位模拟器</div>
+                                    <div class="game-desc">策略博弈·情感暗战·步步为营</div>
+                                </div>
+                                <span class="game-tag">NEW</span>
+                            </a>
+        
+                            <a href="promo/quiz.html" class="game-item" data-tag="love" style="margin-bottom:10px;">
+                                <div class="game-icon" style="background:linear-gradient(135deg,#ff9a9e,#a18cd1);">
+                                    <svg>
+                                        <use href="#icon-heart" />
+                                    </svg>
+                                </div>
+                                <div class="game-info">
+                                    <div class="game-name">相性100问</div>
+                                    <div class="game-desc">与AI恋人一起回答100个问题</div>
+                                </div>
+                                <span class="game-tag">NEW</span>
+                            </a>
+        
+                            <a href="promo/niandai.html" class="game-item" data-tag="period" style="margin-bottom:10px;">
+                                <div class="game-icon" style="background:linear-gradient(135deg,#f59e0b,#d97706);">
+                                    <svg>
+                                        <use href="#icon-heart" />
+                                    </svg>
+                                </div>
+                                <div class="game-info">
+                                    <div class="game-name">年代文婚后模拟器</div>
+                                    <div class="game-desc">穿越回那个纯真年代</div>
+                                </div>
+                                <span class="game-tag" style="background:#ec4899;">HOT</span>
+                            </a>
+        
+                            <a href="promo/qianxi.html" class="game-item" data-tag="period" style="margin-bottom:10px;">
+                                <div class="game-icon"><svg>
+                                        <use href="#icon-heart" />
+                                    </svg></div>
+                                <div class="game-info">
+                                    <div class="game-name">千禧年婚后模拟器</div>
+                                    <div class="game-desc">穿越回2000年的甜蜜婚后生活</div>
+                                </div>
+                                <span class="game-tag">NEW</span>
+                            </a>
+        
+                            <a href="promo/kuaichuan.html" class="game-item" data-tag="travel" style="margin-bottom:10px;">
+                                <div class="game-icon" style="background:linear-gradient(135deg,#9B7FCB,#7C3AED);">
+                                    <svg>
+                                        <use href="#icon-bolt" />
+                                    </svg>
+                                </div>
+                                <div class="game-info">
+                                    <div class="game-name">快穿攻略指南</div>
+                                    <div class="game-desc">穿越万千世界完成任务</div>
+                                </div>
+                                <span class="game-tag">NEW</span>
+                            </a>
+        
+                            <a href="promo/huancheng.html" class="game-item" data-tag="love" style="margin-bottom:10px;">
+                                <div class="game-icon" style="background:linear-gradient(135deg,#ec4899,#db2777);">
+                                    <svg>
+                                        <use href="#icon-heart" />
+                                    </svg>
+                                </div>
+                                <div class="game-info">
+                                    <div class="game-name">换乘恋综模拟器</div>
+                                    <div class="game-desc">心动换乘，命运的选择</div>
+                                </div>
+                                <span class="game-tag" style="background:#ec4899;">HOT</span>
+                            </a>
+        
+                            <a href="promo/hanzong.html" class="game-item" data-tag="variety" style="margin-bottom:10px;">
+                                <div class="game-icon" style="background:linear-gradient(135deg,#f472b6,#ec4899);">
+                                    <svg>
+                                        <use href="#icon-heart" />
+                                    </svg>
+                                </div>
+                                <div class="game-info">
+                                    <div class="game-name">同床异梦夫妻模拟器</div>
+                                    <div class="game-desc">韩综风甜蜜日常</div>
+                                </div>
+                            </a>
+        
+                            <a href="promo/wazong.html" class="game-item" data-tag="variety" style="margin-bottom:10px;">
+                                <div class="game-icon" style="background:linear-gradient(135deg,#60a5fa,#3b82f6);">
+                                    <svg>
+                                        <use href="#icon-user" />
+                                    </svg>
+                                </div>
+                                <div class="game-info">
+                                    <div class="game-name">娃综模拟器</div>
+                                    <div class="game-desc">萌娃治愈日常</div>
+                                </div>
+                            </a>
+        
+                            <a href="promo/lihun.html" class="game-item" data-tag="variety" style="margin-bottom:10px;">
+                                <div class="game-icon" style="background:linear-gradient(135deg,#a855f7,#7c3aed);">
+                                    <svg>
+                                        <use href="#icon-heart" />
+                                    </svg>
+                                </div>
+                                <div class="game-info">
+                                    <div class="game-name">离婚综艺模拟器</div>
+                                    <div class="game-desc">虐心修罗场</div>
+                                </div>
+                            </a>
+        
+                            <a href="promo/xiaomao.html" class="game-item" data-tag="raising" style="margin-bottom:10px;">
+                                <div class="game-icon" style="background:linear-gradient(135deg,#4ade80,#22c55e);">
+                                    <svg>
+                                        <use href="#icon-heart" />
+                                    </svg>
+                                </div>
+                                <div class="game-info">
+                                    <div class="game-name">小猫变成人养成记</div>
+                                    <div class="game-desc">治愈养成</div>
+                                </div>
+                            </a>
+        
+                            <a href="promo/qizi.html" class="game-item" data-tag="variety" style="margin-bottom:10px;">
+                                <div class="game-icon" style="background:linear-gradient(135deg,#38bdf8,#0ea5e9);">
+                                    <svg>
+                                        <use href="#icon-heart" />
+                                    </svg>
+                                </div>
+                                <div class="game-info">
+                                    <div class="game-name">妻子的浪漫旅行</div>
+                                    <div class="game-desc">浪漫旅途</div>
+                                </div>
+                            </a>
+        
+                            <a href="promo/paohui.html" class="game-item" data-tag="travel">
+                                <div class="game-icon" style="background:linear-gradient(135deg,#6366f1,#4f46e5);">
+                                    <svg>
+                                        <use href="#icon-bolt" />
+                                    </svg>
+                                </div>
+                                <div class="game-info">
+                                    <div class="game-name">配角求生指南</div>
+                                    <div class="game-desc">剧情求生</div>
+                                </div>
+                            </a>
+                        </div>
+        
+                        <!-- 即将上线 -->
+                        <div
+                            style="background:linear-gradient(135deg,#f0f4ff,#e8ecff);border:2px solid #93a3fd;border-radius:15px;padding:15px;margin-bottom:20px;">
+                            <div style="text-align:center;margin-bottom:12px;">
+                                <div style="font-size:16px;font-weight:bold;color:#4f46e5;">🕐 即将上线</div>
+                            </div>
+                            <div style="text-align:center;font-size:13px;color:#888;line-height:2;">
+                                🔮 ?????? 敬请期待<br>
+                                🔮 ?????? 敬请期待
+                            </div>
+                        </div>
+        
+                    </div>
+        
+                    <div class="footer-text">更多游戏开发中... 🪁</div>
+                </div>
+        
+                <!-- ===== 自由剧本 ===== -->
+                <div id="page-chat" class="page">
+                    <div class="page-header">
+                        <svg>
+                            <use href="#icon-bolt" />
+                        </svg>
+                        <h2>自由剧本</h2>
+                    </div>
+        
+                    <div class="card"
+                        style="background:linear-gradient(135deg,#fff0f5,#ffe8f0);border-color:#ff69b4;text-align:center;padding:30px 20px;">
+                        <div style="font-size:18px;font-weight:bold;color:#c2185b;margin-bottom:10px;">
+                            完全自由的AI游戏机
+                        </div>
+                        <div style="font-size:13px;color:#888;line-height:2;margin-bottom:20px;">
+                            不限题材，不限玩法<br>
+                            修仙、宫斗、娱乐圈、末日...<br>
+                            随便写，AI为你生成专属世界
+                        </div>
+                        <a href="chat.html" class="btn btn-primary btn-full" style="text-decoration:none;">
+                            <svg>
+                                <use href="#icon-bolt" />
+                            </svg>
+                            进入自由剧本
+                        </a>
+                    </div>
+        
+                    <div class="card">
+                        <div
+                            style="font-size:14px;font-weight:bold;color:var(--title-bar);margin-bottom:12px;text-align:center;">
+                            玩家们都在玩什么
+                        </div>
+                        <div style="font-size:13px;color:#666;line-height:2;">
+                            &bull; 修仙养成，被退婚的废材，有系统金手指<br>
+                            &bull; 宫斗模拟器，刚入宫的答应，目标成为皇后<br>
+                            &bull; 末日生存，便利店醒来，外面全是丧尸<br>
+                            &bull; 娱乐圈，十八线黑红艺人，想洗白上位<br>
+                            &bull; 无限流，被拉进恐怖副本，靠智商活下来
+                        </div>
+                    </div>
+        
+                    <div class="tip-box">
+                        <svg>
+                            <use href="#icon-bulb" />
+                        </svg>
+                        <span>每次AI回复消耗1羽翎（普通）或3羽翎（高级），自带API不消耗</span>
+                    </div>
+        
+                    <div class="footer-text">纸鸢物语 v3.0 🪁</div>
+                </div>
+
+                <!-- ===== 购买页 ===== -->
+                <div id="page-purchase" class="page">
+                    <div class="page-header">
+                        <svg>
+                            <use href="#icon-cart" />
+                        </svg>
+                        <h2>购买中心</h2>
+                    </div>
+        
+                    <div style="text-align:center;margin-bottom:15px;">
+                        <a href="https://68n.cn/VQQdp" target="_blank"
+                            style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#ff2442,#ff6b81);color:white;padding:10px 20px;border-radius:20px;text-decoration:none;font-size:13px;">
+                            <svg style="width:16px;height:16px;">
+                                <use href="#icon-cart" />
+                            </svg>
+                            前往购买兑换码
+                        </a>
+                    </div>
+        
+                    <!-- 先看懂再买 -->
+                    <div class="card" style="background:linear-gradient(135deg,#fff8e7,#fff5e0);border-color:#ffa726;">
+                        <div style="text-align:center;font-size:15px;font-weight:bold;color:#e65100;margin-bottom:10px;">💡
+                            先看懂再买！</div>
+                        <div style="font-size:13px;color:#555;line-height:2;text-align:center;">
+                            🪶 羽翎 = AI对话次数<br>
+                            🪁 普通模型：1根/次，回复够用<br>
+                            ✨ 高级模型：3根/次，回复更长更好<br>
+                            游戏内随时切换<br>
+                            失败/报错 <b>不扣羽翎</b> ✅
+                        </div>
+                    </div>
+        
+                    <!-- 小白推荐 -->
+                    <div class="carrot-section"
+                        style="background:linear-gradient(135deg,#fff0f5 0%,#ffe4ec 100%);border-color:#ff69b4;">
+                        <div class="carrot-section-title" style="color:#ff69b4;">
+                            <svg style="width:24px;height:24px;">
+                                <use href="#icon-gamepad" />
+                            </svg>
+                            🎮 小白推荐（买了直接玩）
+                        </div>
+                        <div style="text-align:center;font-size:11px;color:#888;margin-bottom:12px;">
+                            不懂API？买这个！通行证 + 羽翎 一步到位
+                        </div>
+                                            <a href="https://68n.cn/VQQdp" target="_blank" class="carrot-pack">
+                                                <div class="carrot-pack-info">
+                                                    <div>
+                                                        <span class="carrot-pack-amount">入门畅玩包</span>
+                                                        <div style="font-size:11px;color:#888;">通行证 + 150羽翎</div>
+                                                    </div>
+                                                </div>
+                                                <span class="carrot-pack-price" style="background:#ff69b4;">¥22</span>
+                                            </a>
+                                            <a href="https://68n.cn/VQQdp" target="_blank" class="carrot-pack hot">
+                                                <div class="carrot-pack-info">
+                                                    <div>
+                                                        <span class="carrot-pack-amount">推荐畅玩包 🔥</span>
+                                                        <div style="font-size:11px;color:#888;">通行证 + 520羽翎</div>
+                                                    </div>
+                                                </div>
+                                                <span class="carrot-pack-price" style="background:#ff69b4;">¥28</span>
+                                            </a>
+                                            <a href="https://68n.cn/VQQdp" target="_blank" class="carrot-pack">
+                                                <div class="carrot-pack-info">
+                                                    <div>
+                                                        <span class="carrot-pack-amount">豪华畅玩包</span>
+                                                        <div style="font-size:11px;color:#888;">通行证 + 1000羽翎</div>
+                                                    </div>
+                                                </div>
+                                                <span class="carrot-pack-price" style="background:#ff69b4;">¥33</span>
+                                            </a>
+                                            </div>
+
+                                                                    
+                                                                    <!-- 自带API -->
+                                                                    <div class="card" style="margin-top:15px;">
+                                                                        <div style="text-align:center;">
+                                                                            <div style="font-size:14px;color:var(--title-bar);margin-bottom:5px;">🔑 自带API用户</div>
+                                                                            <div style="font-size:11px;color:#888;margin-bottom:10px;">懂API的选这个，自己配置更自由</div>
+                                                                            <a href="https://68n.cn/VQQdp" target="_blank" class="carrot-pack"
+                                                                                style="padding:12px;border-color:var(--border-color);">
+                                                                                <div class="carrot-pack-info">
+                                                                                    <div>
+                                                                                        <span class="carrot-pack-amount">全站通行证</span>
+                                                                                        <div style="font-size:11px;color:#888;">10+游戏，持续更新</div>
+                                                                                    </div>
+                                                                                </div>
+                                                                                <span class="carrot-pack-price" style="background:var(--title-bar);">¥19.9</span>
+                                                                            </a>
+                                                                        </div>
+                                                                    </div>
+                                                                    
+                                                                    <!-- 羽翎续费 -->
+                                                                    <div class="carrot-section" style="margin-top:15px;">
+                                                                        <div class="carrot-section-title">
+                                                                            <svg>
+                                                                                <use href="#icon-carrot" />
+                                                                            </svg>
+                                                                            🪶 羽翎续费
+                                                                        </div>
+                                                                        <div style="text-align:center;font-size:11px;color:#888;margin-bottom:12px;">
+                                                                            已有通行证？单独买羽翎续费
+                                                                        </div>
+                                                                                            <a href="https://68n.cn/VQQdp" target="_blank" class="carrot-pack">
+                                                                                                <div class="carrot-pack-info">
+                                                                                                    <svg style="color:#ff9800;width:20px;height:20px;">
+                                                                                                        <use href="#icon-carrot" />
+                                                                                                    </svg>
+                                                                                                    <div>
+                                                                                                        <span class="carrot-pack-amount">150 根羽翎</span>
+                                                                                                        <div style="font-size:10px;color:#888;">普通150次 / 高级50次</div>
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                                <span class="carrot-pack-price">¥3</span>
+                                                                                            </a>
+                                                                                            <a href="https://68n.cn/VQQdp" target="_blank" class="carrot-pack hot">
+                                                                                                <div class="carrot-pack-info">
+                                                                                                    <svg style="color:#ff9800;width:20px;height:20px;">
+                                                                                                        <use href="#icon-carrot" />
+                                                                                                    </svg>
+                                                                                                    <div>
+                                                                                                        <span class="carrot-pack-amount">520 根羽翎 🔥</span>
+                                                                                                        <div style="font-size:10px;color:#888;">普通520次 / 高级173次</div>
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                                <span class="carrot-pack-price">¥9</span>
+                                                                                            </a>
+                                                                                            <a href="https://68n.cn/VQQdp" target="_blank" class="carrot-pack">
+                                                                                                <div class="carrot-pack-info">
+                                                                                                    <svg style="color:#ff9800;width:20px;height:20px;">
+                                                                                                        <use href="#icon-carrot" />
+                                                                                                    </svg>
+                                                                                                    <div>
+                                                                                                        <span class="carrot-pack-amount">1000 根羽翎</span>
+                                                                                                        <div style="font-size:10px;color:#888;">普通1000次 / 高级333次</div>
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                                <span class="carrot-pack-price">¥15</span>
+                                                                                            </a>
+                                                                                            <a href="https://68n.cn/VQQdp" target="_blank" class="carrot-pack">
+                                                                                                <div class="carrot-pack-info">
+                                                                                                    <svg style="color:#ff9800;width:20px;height:20px;">
+                                                                                                        <use href="#icon-carrot" />
+                                                                                                    </svg>
+                                                                                                    <div>
+                                                                                                        <span class="carrot-pack-amount">2000 根羽翎</span>
+                                                                                                        <div style="font-size:10px;color:#888;">普通2000次 / 高级666次</div>
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                                <span class="carrot-pack-price">¥30</span>
+                                                                                            </a>
+
+                                                                    </div>
+                                                                    
+                                                                    <!-- 售后 -->
+                                                                    <div class="card"
+                                                                        style="text-align:center;background:linear-gradient(135deg,#eff6ff,#dbeafe);border-color:#93c5fd;margin-top:15px;">
+                                                                        <div style="font-size:14px;font-weight:bold;color:#2563eb;margin-bottom:10px;">📮 有问题找我</div>
+                                                                        <div style="font-size:13px;color:#555;line-height:2.2;">
+                                                                            QQ：<b style="color:#2563eb;">2913070646</b><br>
+                                                                            企鹅群：<b style="color:#2563eb;">1021254722</b>
+                                                                        </div>
+                                                                        <div style="font-size:11px;color:#888;margin-top:8px;">购买问题、兑换问题都可以找我～</div>
+                                                                    </div>
+                                                                    
+                                                                    <!-- 许愿信箱 -->
+                                                                    <div class="card" style="border-style:dashed;margin-top:20px;">
+                                                                        <div style="text-align:center;">
+                                                                            <div style="font-size:14px;color:var(--title-bar);margin-bottom:10px;">
+                                                                                <svg style="width:18px;height:18px;vertical-align:middle;">
+                                                                                    <use href="#icon-mail" />
+                                                                                </svg>
+                                                                                许愿信箱
+                                                                            </div>
+                                                                            <div style="font-size:12px;color:#888;margin-bottom:10px;">想玩什么游戏？告诉纸鸢~</div>
+                                                                            <textarea id="wishInput" class="input-field" rows="3" placeholder="亲爱的纸鸢，我希望..."></textarea>
+                                                                            <button class="btn btn-primary btn-full" onclick="sendWish()" style="margin-top:10px;">
+                                                                                <svg>
+                                                                                    <use href="#icon-send" />
+                                                                                </svg>
+                                                                                投递愿望
+                                                                            </button>
+                                                                        </div>
+                                                                    </div>
+                                                                    
+                                                                    <div class="footer-text">感谢支持纸鸢！🪁</div>
+                                                                    </div>
+                                                                    
+                                                                    <!-- ===== 设置页 ===== -->
+                                                                    <div id="page-settings" class="page">
+                                                                        <div class="page-header">
+                                                                            <svg>
+                                                                                <use href="#icon-settings" />
+                                                                            </svg>
+                                                                            <h2>设置</h2>
+                                                                        </div>
+                                                                    
+                                                                        <!-- 羽翎余额 -->
+                                                                        <div class="status-cards">
+                                                                            <div class="status-card" style="background:linear-gradient(135deg,#fff8e7,#fff5e0);border-color:#ffa726;">
+                                                                                <svg style="color:#ff9800;">
+                                                                                    <use href="#icon-carrot" />
+                                                                                </svg>
+                                                                                <div class="label">我的羽翎</div>
+                                                                                <div class="value" style="color:#e65100;font-size:24px;" id="carrotBalance">0根</div>
+                                                                                <div id="displayUserCodeSection" style="display:none;margin-top:8px;font-size:11px;color:#888;">
+                                                                                    羽翎码：<span id="displayUserCode" style="color:#e65100;font-weight:bold;">-</span>
+                                                                                    <div style="color:#dc2626;font-size:10px;margin-top:4px;">⚠️ 请截图保存羽翎码！</div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    
+                                                                        
+                                                                    
+                                                                        <!-- Tab切换 -->
+                                                                        <div class="tab-container">
+                                                                            <button class="tab-btn active" onclick="switchTab('carrot', this)">
+                                                                                <svg>
+                                                                                    <use href="#icon-carrot" />
+                                                                                </svg>
+                                                                                羽翎充值
+                                                                            </button>
+                                                                            <button class="tab-btn" onclick="switchTab('api', this)">
+                                                                                <svg>
+                                                                                    <use href="#icon-key" />
+                                                                                </svg>
+                                                                                自定义API
+                                                                            </button>
+                                                                        </div>
+                                                                    
+                                                                        <!-- 羽翎充值Tab -->
+                                                                        <div id="tab-carrot" class="tab-content active">
+                                                                                            <!-- 新增：模式切换 -->
+                                                                                            <div class="card" style="background:linear-gradient(135deg,#fff8e7,#fff5e0);border-color:#ffa726;margin-bottom:15px;">
+                                                                                                <div style="text-align:center;font-size:14px;font-weight:bold;color:#e65100;margin-bottom:12px;">🎮 AI 回复模型</div>
+                                                                                                <div style="display:flex;gap:10px;">
+                                                                                                    <div id="modeNormal" onclick="setAIMode('normal')" class="mode-card active-normal">
+                                                                                                        <div style="font-size:20px;">🪁</div>
+                                                                                                        <div style="font-size:14px;font-weight:bold;color:#e65100;">普通</div>
+                                                                                                        <div style="font-size:12px;color:#888;">1根/次</div>
+                                                                                                        <div style="font-size:11px;color:#999;margin-top:5px;">回复够快</div>
+                                                                                                    </div>
+                                                                                                    <div id="modePremium" onclick="setAIMode('premium')" class="mode-card">
+                                                                                                        <div style="font-size:20px;">✨</div>
+                                                                                                        <div style="font-size:14px;font-weight:bold;color:#7c3aed;">高级</div>
+                                                                                                        <div style="font-size:12px;color:#888;">3根/次</div>
+                                                                                                        <div style="font-size:11px;color:#999;margin-top:5px;">智商更高剧情更细腻</div>
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                            </div>
+
+                                                                            <div class="card">
+                                                                                <div class="card-title">
+                                                                                    <svg>
+                                                                                        <use href="#icon-gift" />
+                                                                                    </svg>
+                                                                                    输入羽翎码
+                                                                                </div>
+                                                                                <div class="input-group">
+                                                                                    <input type="text" id="userCodeInput" class="input-field" placeholder="LUOBO-XXXX-XXXX"
+                                                                                        style="text-align:center;text-transform:uppercase;">
+                                                                                </div>
+                                                                                <button class="btn btn-carrot btn-full" onclick="loginWithCode()">
+                                                                                    <svg>
+                                                                                        <use href="#icon-carrot" />
+                                                                                    </svg>
+                                                                                    充值
+                                                                                </button>
+                                                                                <div id="loginResult" class="result-box"></div>
+                                                                    
+                                                                                <div class="tip-box" style="margin-top:15px;">
+                                                                                    <svg>
+                                                                                        <use href="#icon-bulb" />
+                                                                                    </svg>
+                                                                                    <span>一个码 = 一个羽翎余额，换设备输入同一个码即可找回</span>
+                                                                                </div>
+                                                                    
+                                                                                <div id="freeClaimBox" class="tip-box"
+                                                                                    style="margin-top:15px;background:linear-gradient(135deg,#e8f5e9,#c8e6c9);border-color:#4caf50;display:flex;flex-direction:column;align-items:center;">
+                                                                                    <button class="btn btn-secondary btn-full" onclick="claimFree()" id="claimFreeBtn">
+                                                                                        🎁 免费领取5根羽翎
+                                                                                    </button>
+                                                                                    <div id="claimResult" class="result-box"></div>
+                                                                                </div>
+                                                                    
+                                                                                <div class="divider">没有羽翎码？</div>
+                                                                    
+                                                                                <button class="btn btn-carrot btn-full"
+                                                                                    onclick="showPage('purchase', document.querySelectorAll('.nav-item')[3])">
+                                                                                    <svg>
+                                                                                        <use href="#icon-cart" />
+                                                                                    </svg>
+                                                                                    去购买羽翎
+                                                                                </button>
+                                                                    
+                                                                                <div id="loggedInActions"
+                                                                                    style="display:none;margin-top:15px;padding-top:15px;border-top:2px dashed #ffd699;">
+                                                                                    <button class="btn btn-outline btn-full" onclick="logoutCarrot()">
+                                                                                        切换账号
+                                                                                    </button>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    
+                                                                        <!-- 自定义API Tab -->
+                                                                        <div id="tab-api" class="tab-content">
+                                                                            <div class="card">
+                                                                                <div class="card-title">
+                                                                                    <svg>
+                                                                                        <use href="#icon-key" />
+                                                                                    </svg>
+                                                                                    API配置
+                                                                                </div>
+                                                                                <div style="font-size:12px;color:#888;margin-bottom:15px;">
+                                                                                    可以配置自己的API，优先使用
+                                                                                </div>
+                                                                                <div class="input-group">
+                                                                                    <div class="input-label">API端点</div>
+                                                                                    <input type="text" id="apiUrl" class="input-field" placeholder="https://api.openai.com/v1">
+                                                                                </div>
+                                                                                <div class="input-group">
+                                                                                    <div class="input-label">API密钥</div>
+                                                                                    <input type="password" id="apiKey" class="input-field" placeholder="sk-xxxxxxxxxxxxxxxx">
+                                                                                </div>
+                                                                                <div class="input-group">
+                                                                                    <div class="input-label">模型名称</div>
+                                                                                    <div style="display:flex;gap:8px;">
+                                                                                        <input type="text" id="apiModel" class="input-field" placeholder="gpt-4o-mini"
+                                                                                            style="margin-bottom:0;">
+                                                                                        <button class="btn btn-outline" onclick="fetchModels()"
+                                                                                            style="white-space:nowrap;padding:10px 12px;">获取</button>
+                                                                                    </div>
+                                                                                    <div id="modelList"
+                                                                                        style="display:none;margin-top:8px;max-height:120px;overflow-y:auto;border:2px solid #eee;border-radius:8px;">
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div class="tip-box">
+                                                                                    <svg>
+                                                                                        <use href="#icon-bulb" />
+                                                                                    </svg>
+                                                                                    <span>配置保存在本地浏览器，不会上传到服务器</span>
+                                                                                </div>
+                                                                                <div class="btn-row">
+                                                                                    <button class="btn btn-primary" onclick="saveAPISettings()">
+                                                                                        <svg>
+                                                                                            <use href="#icon-save" />
+                                                                                        </svg>
+                                                                                        保存
+                                                                                    </button>
+                                                                                    <button class="btn btn-secondary" onclick="testAPIConnection()">
+                                                                                        <svg>
+                                                                                            <use href="#icon-test" />
+                                                                                        </svg>
+                                                                                        测试
+                                                                                    </button>
+                                                                                </div>
+                                                                                <button class="btn btn-outline btn-full" onclick="clearAPISettings()" style="margin-top:10px;">
+                                                                                    🗑️ 清空配置
+                                                                                </button>
+                                                                                <div id="settingsResult" class="result-box"></div>
+                                                                            </div>
+                                                                        </div>
+                                                                    
+                                                                        <!-- 羽翎说明 -->
+                                                                        <div class="card" style="margin-top:15px;background:linear-gradient(135deg,#fff8e7,#fff5e0);">
+                                                                            <div style="text-align:center;margin-bottom:12px;">
+                                                                                <svg style="width:28px;height:28px;color:#ff9800;">
+                                                                                    <use href="#icon-carrot" />
+                                                                                </svg>
+                                                                                <div style="font-size:15px;font-weight:bold;color:#e65100;">羽翎是什么？</div>
+                                                                            </div>
+                                                                            <div style="font-size:13px;color:#555;line-height:1.8;margin-bottom:12px;">
+                                                                                我们的游戏由AI驱动，每次对话都需要调用AI。<br>
+                                                                                <b style="color:#e65100;">羽翎</b>就是用来支付AI费用的虚拟货币！
+                                                                            </div>
+                                                                            <div style="background:white;border-radius:10px;padding:12px;text-align:center;">
+                                                                                <div style="font-size:14px;color:#e65100;font-weight:bold;">🪁 普通：1根 = 1次回复</div>
+                                                                                <div style="font-size:14px;color:#7c3aed;font-weight:bold;margin-top:5px;">✨ 高级：3根 = 1次回复（更好）</div>
+                                                                            </div>
+                                                                        </div>
+                                                                    
+                                                                    <div class="footer-text">纸鸢物语 v3.0 🪁</div>
+                                                                    </div>
+                                                                    
+                                                                    </div><!-- content-area 结束 -->
+                                                                    
+                                                                    <!-- 底部导航 -->
+                                                                    <div class="bottom-nav">
+                                                                        <div class="nav-item active" onclick="showPage('home', this)">
+                                                                            <svg>
+                                                                                <use href="#icon-bunny" />
+                                                                            </svg>
+                                                                            <span>首页</span>
+                                                                        </div>
+                                                                        <div class="nav-item" onclick="showPage('games', this)">
+                                                                            <svg>
+                                                                                <use href="#icon-gamepad" />
+                                                                            </svg>
+                                                                            <span>游戏</span>
+                                                                        </div>
+                                                                        <div class="nav-item" onclick="showPage('chat', this)">
+                                                                            <svg>
+                                                                                <use href="#icon-bolt" />
+                                                                            </svg>
+                                                                            <span>剧本</span>
+                                                                        </div>
+                                                                        <div class="nav-item" onclick="showPage('purchase', this)">
+                                                                            <svg>
+                                                                                <use href="#icon-cart" />
+                                                                            </svg>
+                                                                            <span>购买</span>
+                                                                        </div>
+                                                                        <div class="nav-item" onclick="showPage('settings', this)">
+                                                                            <svg>
+                                                                                <use href="#icon-settings" />
+                                                                            </svg>
+                                                                            <span>设置</span>
+                                                                        </div>
+                                                                    </div>
+                                                                    
+                                                                    </div><!-- window-container 结束 -->
+    <script>
+        const API_BASE = '/api';
+
+        // ===== 免责弹窗 =====
+        function acceptDisclaimer() {
+            localStorage.setItem('disclaimerAccepted', 'true');
+            document.getElementById('disclaimerModal').classList.add('hidden');
+        }
+
+        function checkDisclaimer() {
+    if (!localStorage.getItem('disclaimerAccepted')) {
+        document.getElementById('disclaimerModal').classList.remove('hidden');
+    }
+}
+
+
+        // ===== 模式切换 =====
+        function setAIMode(mode) {
+            localStorage.setItem('aiMode', mode);
+            updateModeUI();
+        }
+
+        function updateModeUI() {
+            var mode = localStorage.getItem('aiMode') || 'normal';
+            var normalEl = document.getElementById('modeNormal');
+            var premiumEl = document.getElementById('modePremium');
+            if (!normalEl || !premiumEl) return;
+            if (mode === 'premium') {
+                normalEl.className = 'mode-card';
+                premiumEl.className = 'mode-card active-premium';
+            } else {
+                normalEl.className = 'mode-card active-normal';
+                premiumEl.className = 'mode-card';
+            }
+        }
+
+        // ===== 清空API配置 =====
+        function clearAPISettings() {
+            if (confirm('确定要清空API配置吗？')) {
+                localStorage.removeItem('globalApiSettings');
+                document.getElementById('apiUrl').value = '';
+                document.getElementById('apiKey').value = '';
+                document.getElementById('apiModel').value = '';
+                showAPIResult('已清空配置', 'success');
+            }
+        }
+
+        // ===== 设备ID =====
+        function getDeviceId() {
+            var id = localStorage.getItem('deviceId');
+            if (!id) {
+                id = 'device_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                localStorage.setItem('deviceId', id);
+            }
+            return id;
+        }
+
+        // ===== 页面切换 =====
+        function showPage(pageName, element) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-' + pageName).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            element.classList.add('active');
+            document.querySelector('.content-area').scrollTop = 0;
+        }
+
+        // ===== Tab切换 =====
+        function switchTab(tabName, element) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            element.classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+        }
+
+        // ===== 折叠面板 =====
+        function toggleCollapse(header) {
+            header.classList.toggle('open');
+            var body = header.nextElementSibling;
+            body.classList.toggle('open');
+        }
+
+        // ===== 游戏筛选 =====
+        function filterGames(category, btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.game-item').forEach(item => {
+                var tag = item.getAttribute('data-tag');
+                if (category === 'all' || tag === category) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // ===== 羽翎系统 =====
+        function getUserCode() { return localStorage.getItem('userCode') || ''; }
+        function setUserCode(code) { localStorage.setItem('userCode', code); }
+
+        function checkCarrotLogin() {
+            var userCode = getUserCode();
+            if (userCode) {
+                loadCarrotBalance();
+            } else {
+                document.getElementById('carrotBalance').textContent = '0根';
+                document.getElementById('displayUserCodeSection').style.display = 'none';
+                document.getElementById('loggedInActions').style.display = 'none';
+            }
+        }
+
+        async function loginWithCode() {
+            var code = document.getElementById('userCodeInput').value.trim().toUpperCase();
+            var resultEl = document.getElementById('loginResult');
+            if (!code) { resultEl.className = 'result-box error'; resultEl.textContent = '请输入羽翎码'; return; }
+            resultEl.className = 'result-box loading'; resultEl.textContent = '验证中...';
+            try {
+                var response = await fetch(API_BASE + '/redeem', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code: code })
+                });
+                var data = await response.json();
+                if (data.success) {
+                    setUserCode(data.user_code);
+                    resultEl.className = 'result-box success';
+                    resultEl.innerHTML = '🎉 充值成功！<br>你的羽翎码：<b>' + data.user_code + '</b><br><span style="font-size:11px;">请截图保存</span>';
+                    document.getElementById('carrotBalance').textContent = data.carrots + '根';
+                    document.getElementById('displayUserCode').textContent = data.user_code;
+                    document.getElementById('displayUserCodeSection').style.display = 'block';
+                    document.getElementById('loggedInActions').style.display = 'block';
+                    localStorage.setItem('carrotBalance', data.carrots);
+                    document.getElementById('userCodeInput').value = data.user_code;
+                    var freeBox = document.getElementById('freeClaimBox');
+                    if (freeBox) freeBox.style.display = 'none';
+                } else {
+                    resultEl.className = 'result-box error';
+                    resultEl.textContent = '❌ ' + (data.error || '验证失败');
+                }
+            } catch (e) { resultEl.className = 'result-box error'; resultEl.textContent = '❌ 网络错误'; }
+        }
+
+        async function loadCarrotBalance() {
+            var userCode = getUserCode();
+            if (!userCode) {
+                document.getElementById('carrotBalance').textContent = '0根';
+                document.getElementById('displayUserCodeSection').style.display = 'none';
+                document.getElementById('loggedInActions').style.display = 'none';
+                return;
+            }
+            try {
+                var response = await fetch(API_BASE + '/user', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_code: userCode })
+                });
+                var data = await response.json();
+                if (data.success) {
+                    document.getElementById('carrotBalance').textContent = data.carrots + '根';
+                    document.getElementById('displayUserCode').textContent = userCode;
+                    document.getElementById('displayUserCodeSection').style.display = 'block';
+                    document.getElementById('loggedInActions').style.display = 'block';
+                    localStorage.setItem('carrotBalance', data.carrots);
+                } else {
+                    localStorage.removeItem('userCode');
+                    document.getElementById('carrotBalance').textContent = '0根';
+                    document.getElementById('displayUserCodeSection').style.display = 'none';
+                    document.getElementById('loggedInActions').style.display = 'none';
+                }
+            } catch (e) {
+                var balance = localStorage.getItem('carrotBalance') || 0;
+                document.getElementById('carrotBalance').textContent = balance + '根';
+                document.getElementById('displayUserCode').textContent = userCode;
+                document.getElementById('displayUserCodeSection').style.display = 'block';
+                document.getElementById('loggedInActions').style.display = 'block';
+            }
+        }
+
+        function logoutCarrot() {
+            localStorage.removeItem('userCode');
+            localStorage.removeItem('carrotBalance');
+            document.getElementById('carrotBalance').textContent = '0根';
+            document.getElementById('displayUserCodeSection').style.display = 'none';
+            document.getElementById('loggedInActions').style.display = 'none';
+            document.getElementById('userCodeInput').value = '';
+            document.getElementById('loginResult').className = 'result-box';
+            document.getElementById('loginResult').textContent = '';
+        }
+
+        // ===== API设置 =====
+        function fixApiUrl(url) {
+            if (!url) return '';
+            if (!url.endsWith('/chat/completions')) {
+                return url.endsWith('/') ? url + 'chat/completions' : url + '/chat/completions';
+            }
+            return url;
+        }
+
+        function loadAPISettings() {
+            const saved = JSON.parse(localStorage.getItem('globalApiSettings') || '{}');
+            document.getElementById('apiUrl').value = saved.url || '';
+            document.getElementById('apiKey').value = saved.key || '';
+            document.getElementById('apiModel').value = saved.model || '';
+        }
+
+        function saveAPISettings() {
+            var apiUrl = document.getElementById('apiUrl').value.trim();
+            var apiKey = document.getElementById('apiKey').value.trim();
+            var apiModel = document.getElementById('apiModel').value.trim();
+            if (!apiUrl || !apiKey || !apiModel) { showAPIResult('请填写完整的API信息', 'error'); return; }
+            const settings = { url: apiUrl, key: apiKey, model: apiModel };
+            localStorage.setItem('globalApiSettings', JSON.stringify(settings));
+            showAPIResult('保存成功！', 'success');
+        }
+
+        async function testAPIConnection() {
+            var apiUrl = document.getElementById('apiUrl').value.trim();
+            var apiKey = document.getElementById('apiKey').value.trim();
+            var apiModel = document.getElementById('apiModel').value.trim();
+            if (!apiUrl || !apiKey || !apiModel) { showAPIResult('请先填写API信息', 'error'); return; }
+            showAPIResult('正在测试连接...', 'loading');
+            try {
+                var finalUrl = fixApiUrl(apiUrl);
+                var response = await fetch('/api/test', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ api_url: finalUrl, api_key: apiKey, model: apiModel })
+                });
+                var data = await response.json();
+                if (response.ok && data.success) { showAPIResult('连接成功！', 'success'); }
+                else { showAPIResult('失败: ' + (data.error || response.status), 'error'); }
+            } catch (e) { showAPIResult('连接失败: ' + e.message, 'error'); }
+        }
+
+        function showAPIResult(message, type) {
+            var el = document.getElementById('settingsResult');
+            el.textContent = message; el.className = 'result-box ' + type;
+        }
+
+                async function fetchModels() {
+                        var apiUrl = document.getElementById('apiUrl').value.trim();
+                        var apiKey = document.getElementById('apiKey').value.trim();
+                        if (!apiUrl || !apiKey) { alert('请先填写API地址和Key'); return; }
+                        var listEl = document.getElementById('modelList');
+                        listEl.style.display = 'block';
+                        listEl.innerHTML = '<div style="padding:10px;text-align:center;color:#888;">获取中...</div>';
+                        try {
+                            var response = await fetch('/api/models', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ api_url: apiUrl, api_key: apiKey })
+                            });
+                            var data = await response.json();
+                            var models = data.data || data.models || [];
+                            if (models.length === 0) { listEl.innerHTML = '<div style="padding:10px;text-align:center;color:#888;">未找到模型</div>'; return; }
+                            listEl.innerHTML = models.map(function (m) {
+                                var id = m.id || m.name || m;
+                                return '<div onclick="selectModel(\'' + id + '\')" style="padding:10px;border-bottom:1px solid #eee;cursor:pointer;font-size:12px;" onmouseover="this.style.background=\'#fff0f5\'" onmouseout="this.style.background=\'white\'">' + id + '</div>';
+                            }).join('');
+                        } catch (e) { listEl.innerHTML = '<div style="padding:10px;text-align:center;color:#dc2626;">获取失败</div>'; }
+                    }
+
+                    function selectModel(id) {
+                        document.getElementById('apiModel').value = id;
+                        document.getElementById('modelList').style.display = 'none';
+                    }
+
+                    // ===== 许愿 =====
+                    function sendWish() {
+                        var text = document.getElementById('wishInput').value.trim();
+                        if (!text) { alert('写点什么吧~'); return; }
+                        var email = '2913070646@qq.com';
+                        var subject = '【纸鸢物语】玩家许愿';
+                        window.location.href = 'mailto:' + email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text);
+                        document.getElementById('wishInput').value = '';
+                    }
+
+                    // ===== 领取免费羽翎 =====
+                    async function claimFree() {
+                        var resultEl = document.getElementById('claimResult');
+                        var btn = document.getElementById('claimFreeBtn');
+                        var deviceId = getDeviceId();
+                        btn.disabled = true;
+                        btn.textContent = '领取中...';
+                        try {
+                            var response = await fetch(API_BASE + '/claim_free', {
+                                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ device_id: deviceId })
+                            });
+                            var data = await response.json();
+                            if (data.success) {
+                                setUserCode(data.user_code);
+                                resultEl.className = 'result-box success';
+                                resultEl.innerHTML = '🎉 领取成功！<br>你的羽翎码：<b>' + data.user_code + '</b><br><span style="font-size:11px;">请截图保存</span>';
+                                document.getElementById('carrotBalance').textContent = data.carrots + '根';
+                                document.getElementById('displayUserCode').textContent = data.user_code;
+                                document.getElementById('displayUserCodeSection').style.display = 'block';
+                                document.getElementById('loggedInActions').style.display = 'block';
+                                localStorage.setItem('carrotBalance', data.carrots);
+                                localStorage.setItem('freeClaimed_' + deviceId, 'true');
+                                document.getElementById('userCodeInput').value = data.user_code;
+                                // 领取成功后隐藏整个绿框
+                                setTimeout(function () {
+                                    document.getElementById('freeClaimBox').style.display = 'none';
+                                }, 3000);
+                            } else {
+                                resultEl.className = 'result-box error';
+                                resultEl.textContent = '❌ ' + data.error;
+                                if (data.error && (data.error.includes('已领取') || data.already_claimed)) {
+                                    document.getElementById('freeClaimBox').style.display = 'none';
+                                    localStorage.setItem('freeClaimed_' + deviceId, 'true');
+                                } else {
+                                    btn.disabled = false;
+                                    btn.innerHTML = '🎁 免费领取5根羽翎';
+                                }
+                            }
+                        } catch (e) {
+                            resultEl.className = 'result-box error';
+                            resultEl.textContent = '❌ 网络错误';
+                            btn.disabled = false;
+                            btn.innerHTML = '🎁 免费领取5根羽翎';
+                        }
+                    }
+
+                    function checkFreeClaimed() {
+                        var deviceId = getDeviceId();
+                        var claimed = localStorage.getItem('freeClaimed_' + deviceId);
+                        if (claimed === 'true') {
+                            var box = document.getElementById('freeClaimBox');
+                            if (box) box.style.display = 'none';
+                        }
+                    }
+
+                    // ===== 充值码弹窗 =====
+                    function openRedeemModal() {
+                        document.getElementById('redeemModal').classList.remove('hidden');
+                        document.getElementById('redeemCode').value = '';
+                        document.getElementById('redeemResult').textContent = '';
+                    }
+
+                    function closeRedeemModal() {
+                        document.getElementById('redeemModal').classList.add('hidden');
+                    }
+
+                    async function redeemCarrot() {
+                        var code = document.getElementById('redeemCode').value.trim();
+                        var resultEl = document.getElementById('redeemResult');
+                        if (!code) { resultEl.className = 'result-box error'; resultEl.textContent = '请输入充值码'; return; }
+                        resultEl.className = 'result-box loading'; resultEl.textContent = '验证中...';
+                        try {
+                            var response = await fetch(API_BASE + '/redeem', {
+                                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ code: code, device_id: getDeviceId() })
+                            });
+                            var data = await response.json();
+                            if (data.success) {
+                                resultEl.className = 'result-box success';
+                                resultEl.textContent = '✅ 充值成功！获得' + data.carrots_added + '根羽翎';
+                                document.getElementById('carrotBalance').textContent = data.carrots + '根';
+                                localStorage.setItem('carrotBalance', data.carrots);
+                            } else {
+                                resultEl.className = 'result-box error';
+                                resultEl.textContent = '❌ ' + (data.error || '充值失败');
+                            }
+                        } catch (e) { resultEl.className = 'result-box error'; resultEl.textContent = '❌ 网络错误'; }
+                    }
+
+                    // ===== 页面加载 =====
+                    window.addEventListener('load', function () {
+                        checkDisclaimer();
+                        checkCarrotLogin();
+                        loadAPISettings();
+                        checkFreeClaimed();
+                        updateModeUI();
+                    });
+
+                    // ===== URL hash跳转 =====
+                    if (window.location.hash) {
+                        var hash = window.location.hash.replace('#', '');
+                        var pages = ['home', 'games', 'chat', 'purchase', 'settings'];
+                        if (pages.includes(hash)) {
+                            setTimeout(function () {
+                                var idx = pages.indexOf(hash);
+                                showPage(hash, document.querySelectorAll('.nav-item')[idx]);
+                            }, 100);
+                        }
+                    }
+                </script>
+    </body>
+    
+    </html>

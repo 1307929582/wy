@@ -1,0 +1,14 @@
+{
+  "name": "zhiyuan-story",
+  "version": "1.0.0",
+  "description": "纸鸢物语 - AI文字互动游戏平台",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.7.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  }
+}

@@ -1,0 +1,5058 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>快穿攻略指南</title>
+     <script src="../js/anti-debug.js"></script>
+    <script src="../js/game-common.js?v=1"></script>
+    <script src="../js/game-ui.js"></script>
+   
+
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    :root {
+        --purple-light: #E0C3FC;
+        --blue-light: #B6E2F3;
+        --purple-deep: #9B7FCB;
+        --blue-deep: #7BC4E8;
+        --starlight: #FFFFFF;
+        --nebula-dark: #2D1B4E;
+        --nebula-mid: #4A3070;
+        --glow-purple: rgba(224, 195, 252, 0.6);
+        --glow-blue: rgba(182, 226, 243, 0.6);
+        --text-light: #FFFFFF;
+        --text-dark: #2D1B4E;
+        --danger: #FF8BA7;
+        --success: #98D9A8;
+    }
+
+    @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&family=ZCOOL+XiaoWei&display=swap');
+
+    body {
+        font-family: 'Roboto', sans-serif;
+        font-weight: 300;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 10px;
+        background: linear-gradient(135deg, #2D1B4E 0%, #4A3070 40%, #1E3A5F 100%);
+        overflow-x: hidden;
+        font-size: 16px;
+    }
+
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background:
+            radial-gradient(ellipse at 20% 30%, rgba(224, 195, 252, 0.15) 0%, transparent 50%),
+            radial-gradient(ellipse at 70% 60%, rgba(182, 226, 243, 0.12) 0%, transparent 50%),
+            radial-gradient(ellipse at 50% 80%, rgba(155, 127, 203, 0.1) 0%, transparent 40%);
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    /* 星星粒子 */
+    .star-particle {
+        position: fixed;
+        width: 4px;
+        height: 4px;
+        background: var(--starlight);
+        border-radius: 50%;
+        opacity: 0.8;
+        pointer-events: none;
+        z-index: 1000;
+        box-shadow: 0 0 6px var(--starlight), 0 0 12px var(--purple-light);
+        animation: twinkle 3s ease-in-out infinite;
+    }
+
+    .star-particle:nth-child(odd) {
+        width: 3px;
+        height: 3px;
+        animation-duration: 4s;
+    }
+
+    .star-particle:nth-child(3n) {
+        width: 5px;
+        height: 5px;
+        box-shadow: 0 0 8px var(--starlight), 0 0 16px var(--blue-light);
+    }
+
+    @keyframes twinkle {
+        0%, 100% {
+            opacity: 0.4;
+            transform: scale(1);
+        }
+        50% {
+            opacity: 1;
+            transform: scale(1.3);
+        }
+    }
+
+    /* 角落星星装饰 */
+    .corner-star {
+        position: absolute;
+        width: 12px;
+        height: 12px;
+        opacity: 0.6;
+        animation: corner-twinkle 4s ease-in-out infinite;
+    }
+
+    .corner-star::before {
+        content: '';
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background: var(--starlight);
+        clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+        box-shadow: 0 0 8px var(--purple-light);
+    }
+
+    .corner-star.top-left { top: 20px; left: 20px; }
+    .corner-star.top-right { top: 20px; right: 20px; animation-delay: 1s; }
+    .corner-star.bottom-left { bottom: 20px; left: 20px; animation-delay: 2s; }
+    .corner-star.bottom-right { bottom: 20px; right: 20px; animation-delay: 0.5s; }
+
+    @keyframes corner-twinkle {
+        0%, 100% { opacity: 0.4; transform: scale(1) rotate(0deg); }
+        50% { opacity: 0.8; transform: scale(1.2) rotate(15deg); }
+    }
+
+    /* 月亮装饰 */
+    .corner-moon {
+        position: absolute;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: transparent;
+        box-shadow: 4px -4px 0 0 var(--starlight);
+        opacity: 0.5;
+        animation: moon-glow 5s ease-in-out infinite;
+    }
+
+    @keyframes moon-glow {
+        0%, 100% { opacity: 0.4; box-shadow: 4px -4px 0 0 var(--starlight); }
+        50% { opacity: 0.7; box-shadow: 4px -4px 6px 0 var(--purple-light); }
+    }
+
+    .game-container {
+        width: 100%;
+        max-width: 420px;
+        min-height: 90vh;
+        background: linear-gradient(180deg, rgba(45, 27, 78, 0.95) 0%, rgba(30, 58, 95, 0.95) 100%);
+        border-radius: 20px;
+        position: relative;
+        z-index: 1;
+        overflow: hidden;
+        box-shadow:
+            0 0 30px rgba(224, 195, 252, 0.3),
+            0 0 60px rgba(182, 226, 243, 0.2);
+        border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .game-container::before {
+        content: '';
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        border: 1px dashed rgba(255, 255, 255, 0.3);
+        border-radius: 16px;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    .page {
+        display: none;
+        flex-direction: column;
+        min-height: 90vh;
+        padding: 25px 20px 20px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .page.active {
+        display: flex;
+    }
+
+    /* 开关样式 */
+.switch {
+    position: relative;
+    width: 50px;
+    height: 26px;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.switch-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 26px;
+    transition: 0.3s;
+}
+
+.switch-slider:before {
+    position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    bottom: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: 0.3s;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+}
+
+.switch input:checked + .switch-slider {
+    background: linear-gradient(135deg, var(--purple-light), var(--blue-light));
+}
+
+.switch input:checked + .switch-slider:before {
+    transform: translateX(24px);
+}
+
+
+    /* 星星形状按钮 */
+    .btn {
+        padding: 14px 28px;
+        border: 2px solid var(--purple-light);
+        border-radius: 25px;
+        font-family: 'Roboto', sans-serif;
+        font-size: 15px;
+        font-weight: 400;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(224, 195, 252, 0.3);
+    }
+
+    /* 按钮前后星星装饰 */
+    .btn::before,
+    .btn::after {
+        content: '';
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        background: var(--starlight);
+        clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+        opacity: 0;
+        transition: all 0.3s ease;
+    }
+
+    .btn::before {
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .btn::after {
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .btn:hover::before,
+    .btn:hover::after {
+        opacity: 1;
+        animation: btn-star-twinkle 0.8s ease-in-out infinite;
+    }
+
+    @keyframes btn-star-twinkle {
+        0%, 100% { transform: translateY(-50%) scale(1); }
+        50% { transform: translateY(-50%) scale(1.3); }
+    }
+
+    .btn svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--purple-light) 0%, var(--blue-light) 100%);
+        color: var(--nebula-dark);
+    }
+
+    .btn-primary svg {
+        fill: var(--nebula-dark);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 25px rgba(224, 195, 252, 0.5), 0 0 20px rgba(182, 226, 243, 0.4);
+    }
+
+    .btn-secondary {
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--starlight);
+        border-color: rgba(255, 255, 255, 0.3);
+        backdrop-filter: blur(5px);
+    }
+
+    .btn-secondary svg {
+        fill: var(--starlight);
+    }
+
+    .btn-secondary:hover {
+        border-color: var(--purple-light);
+        background: rgba(224, 195, 252, 0.2);
+        transform: translateY(-3px);
+    }
+
+    #homePage {
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .game-logo {
+        width: 100px;
+        height: 100px;
+        background: linear-gradient(135deg, var(--purple-light), var(--blue-light));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 25px;
+        box-shadow: 0 0 40px rgba(224, 195, 252, 0.5), 0 0 80px rgba(182, 226, 243, 0.3);
+        border: 3px solid rgba(255, 255, 255, 0.5);
+        animation: float-glow 4s ease-in-out infinite;
+    }
+
+    .game-logo svg {
+        width: 50px;
+        height: 50px;
+        fill: var(--nebula-dark);
+    }
+
+    /* 月亮星星动画 */
+@keyframes moon-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+}
+
+@keyframes star-twinkle-1 {
+    0%, 100% { opacity: 0.4; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.2); }
+}
+
+@keyframes star-twinkle-2 {
+    0%, 100% { opacity: 0.5; transform: scale(0.9); }
+    50% { opacity: 1; transform: scale(1.1); }
+}
+
+@keyframes moon-glow-pulse {
+    0%, 100% { filter: drop-shadow(0 0 2px currentColor); }
+    50% { filter: drop-shadow(0 0 8px currentColor); }
+}
+
+.game-logo svg {
+    animation: moon-float 3s ease-in-out infinite;
+}
+
+.game-logo svg .moon {
+    animation: moon-glow-pulse 2s ease-in-out infinite;
+}
+
+.game-logo svg .star1 {
+    animation: star-twinkle-1 1.5s ease-in-out infinite;
+    transform-origin: center;
+}
+
+.game-logo svg .star2 {
+    animation: star-twinkle-2 1.8s ease-in-out infinite;
+    animation-delay: 0.3s;
+    transform-origin: center;
+}
+
+.game-logo svg .star3 {
+    animation: star-twinkle-1 2s ease-in-out infinite;
+    animation-delay: 0.6s;
+}
+
+.game-logo svg .star4 {
+    animation: star-twinkle-2 1.6s ease-in-out infinite;
+    animation-delay: 0.9s;
+}
+
+
+    @keyframes float-glow {
+        0%, 100% {
+            transform: translateY(0);
+            box-shadow: 0 0 40px rgba(224, 195, 252, 0.5), 0 0 80px rgba(182, 226, 243, 0.3);
+        }
+        50% {
+            transform: translateY(-8px);
+            box-shadow: 0 0 60px rgba(224, 195, 252, 0.7), 0 0 100px rgba(182, 226, 243, 0.5);
+        }
+    }
+
+    /* 标题用纤细艺术字体 + 星云渐变 */
+    .game-title {
+        font-family: 'ZCOOL XiaoWei', serif;
+        font-size: 24px;
+        font-weight: 400;
+        background: linear-gradient(135deg, var(--purple-light), var(--blue-light), var(--starlight));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 8px;
+        text-shadow: none;
+        filter: drop-shadow(0 0 10px rgba(224, 195, 252, 0.5));
+        line-height: 1.6;
+        letter-spacing: 4px;
+    }
+
+    .game-subtitle {
+        font-size: 12px;
+        color: var(--purple-light);
+        letter-spacing: 4px;
+        margin-bottom: 40px;
+        opacity: 0.9;
+        text-shadow: 0 0 10px rgba(224, 195, 252, 0.5);
+    }
+
+    .divider {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 35px;
+        color: var(--starlight);
+    }
+
+    .divider-line {
+        width: 60px;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--purple-light), transparent);
+    }
+
+    .divider svg {
+        width: 20px;
+        height: 20px;
+        fill: var(--purple-light);
+        filter: drop-shadow(0 0 5px var(--purple-light));
+        animation: divider-star 3s ease-in-out infinite;
+    }
+
+    @keyframes divider-star {
+        0%, 100% { transform: rotate(0deg) scale(1); }
+        50% { transform: rotate(180deg) scale(1.2); }
+    }
+
+    .home-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 220px;
+    }
+
+    .version {
+        position: absolute;
+        bottom: 25px;
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.4);
+        letter-spacing: 1px;
+    }
+
+    #setupPage {
+        padding-top: 20px;
+    }
+
+    .page-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+
+    .back-btn {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        cursor: pointer;
+        padding: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(5px);
+    }
+
+    .back-btn:hover {
+        background: var(--purple-light);
+        border-color: var(--purple-light);
+        box-shadow: 0 0 15px rgba(224, 195, 252, 0.5);
+    }
+
+    .back-btn svg {
+        width: 20px;
+        height: 20px;
+        fill: var(--starlight);
+    }
+
+    .back-btn:hover svg {
+        fill: var(--nebula-dark);
+    }
+
+    /* 页面标题用艺术字体 */
+    .page-title {
+        font-family: 'ZCOOL XiaoWei', serif;
+        font-size: 18px;
+        font-weight: 400;
+        color: var(--starlight);
+        margin-left: 15px;
+        text-shadow: 0 0 15px rgba(224, 195, 252, 0.5);
+        letter-spacing: 3px;
+    }
+
+    .setup-section {
+        margin-bottom: 20px;
+    }
+
+    .section-title {
+        font-size: 14px;
+        color: var(--purple-light);
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 400;
+    }
+
+    .section-title svg {
+        width: 16px;
+        height: 16px;
+        fill: var(--purple-light);
+        filter: drop-shadow(0 0 3px var(--purple-light));
+    }
+
+    .text-input {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
+        padding: 14px 16px;
+        font-family: 'Roboto', sans-serif;
+        font-weight: 300;
+        font-size: 14px;
+        color: var(--starlight);
+        outline: none;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(5px);
+    }
+
+    .text-input:focus {
+        border-color: var(--purple-light);
+        box-shadow: 0 0 20px rgba(224, 195, 252, 0.3);
+    }
+
+    .text-input::placeholder {
+        color: rgba(255, 255, 255, 0.4);
+    }
+
+    .setting-textarea {
+        width: 100%;
+        min-height: 80px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
+        padding: 14px 16px;
+        font-family: 'Roboto', sans-serif;
+        font-weight: 300;
+        font-size: 14px;
+        color: var(--starlight);
+        outline: none;
+        resize: vertical;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(5px);
+    }
+
+    .setting-textarea:focus {
+        border-color: var(--purple-light);
+        box-shadow: 0 0 20px rgba(224, 195, 252, 0.3);
+    }
+
+    .setting-textarea::placeholder {
+        color: rgba(255, 255, 255, 0.4);
+    }
+
+    .setting-note {
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.5);
+        margin-top: 6px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .setting-note svg {
+        width: 12px;
+        height: 12px;
+        fill: var(--blue-light);
+    }
+
+    .random-btn {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid var(--blue-light);
+        color: var(--blue-light);
+        padding: 10px 18px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-family: 'Roboto', sans-serif;
+        cursor: pointer;
+        margin-top: 8px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.3s ease;
+    }
+
+    .random-btn:hover {
+        background: var(--blue-light);
+        color: var(--nebula-dark);
+        box-shadow: 0 0 15px rgba(182, 226, 243, 0.5);
+    }
+
+    .random-btn svg {
+        width: 14px;
+        height: 14px;
+        fill: currentColor;
+    }
+
+    .start-btn-container {
+        margin-top: auto;
+        padding-top: 20px;
+        display: flex;
+        justify-content: center;
+    }
+
+    #gamePage {
+        padding: 15px;
+    }
+
+    /* 找到 .game-header，修改成： */
+.game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    margin-bottom: 12px;
+    border: 1px dashed rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(5px);
+    flex-wrap: wrap; /* 新增 */
+    gap: 10px; /* 新增 */
+}
+
+    .world-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .world-info svg {
+        width: 20px;
+        height: 20px;
+        fill: var(--purple-light);
+        filter: drop-shadow(0 0 5px var(--purple-light));
+    }
+
+    .world-title {
+        font-family: 'ZCOOL XiaoWei', serif;
+        font-size: 14px;
+        font-weight: 400;
+        color: var(--starlight);
+        letter-spacing: 2px;
+        text-shadow: 0 0 10px rgba(224, 195, 252, 0.5);
+    }
+
+    .header-buttons {
+        display: flex;
+        gap: 8px;
+    }
+
+    .icon-btn {
+        width: 38px;
+        height: 38px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(5px);
+    }
+
+    .icon-btn svg {
+        width: 18px;
+        height: 18px;
+        fill: var(--starlight);
+    }
+
+    .icon-btn:hover {
+        border-color: var(--purple-light);
+        background: rgba(224, 195, 252, 0.2);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(224, 195, 252, 0.3);
+    }
+
+    .story-area {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 10px; /* 原来是12px，改小一点 */
+    flex: 1;
+    max-height: 45vh;
+    overflow-y: auto;
+    border: 1px dashed rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(5px);
+    position: relative;
+}
+
+
+    .story-content {
+        font-family: 'Roboto', sans-serif;
+        font-weight: 300;
+        font-size: 15px;
+        color: var(--starlight);
+        line-height: 2;
+    }
+
+    .story-content p {
+        margin-bottom: 14px;
+        text-indent: 2em;
+    }
+
+    .story-content .dialogue {
+        color: var(--purple-light);
+        text-indent: 0;
+        margin: 12px 0;
+        padding-left: 12px;
+        border-left: 2px solid var(--purple-light);
+        text-shadow: 0 0 10px rgba(224, 195, 252, 0.3);
+    }
+
+    .story-content .system-msg {
+        background: rgba(182, 226, 243, 0.1);
+        border: 1px dashed var(--blue-light);
+        border-radius: 12px;
+        padding: 14px;
+        margin: 18px 0;
+        color: var(--blue-light);
+    }
+
+    .story-content .system-msg::before {
+        content: '';
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        margin-right: 8px;
+        vertical-align: middle;
+    }
+
+    .story-loading {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+        color: var(--starlight);
+    }
+
+    .story-loading-spinner {
+        width: 40px;
+        height: 40px;
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        border-top-color: var(--purple-light);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-bottom: 15px;
+        box-shadow: 0 0 20px rgba(224, 195, 252, 0.3);
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    .story-loading-text {
+        font-size: 14px;
+        margin-bottom: 5px;
+    }
+
+    .story-loading-time {
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    .toolbar {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 10px; /* 原来是12px */
+    flex-wrap: wrap;
+}
+
+    .tool-btn {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: var(--starlight);
+        font-size: 12px;
+        font-family: 'Roboto', sans-serif;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 8px 14px;
+        border-radius: 20px;
+        transition: all 0.3s ease;
+    }
+
+    .tool-btn svg {
+        width: 14px;
+        height: 14px;
+        fill: var(--starlight);
+    }
+
+    .tool-btn:hover {
+        background: var(--purple-light);
+        border-color: var(--purple-light);
+        color: var(--nebula-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(224, 195, 252, 0.4);
+    }
+@keyframes btn-glow {
+    0%, 100% {
+        box-shadow: 0 0 10px rgba(224, 195, 252, 0.5);
+        transform: scale(1);
+    }
+    50% {
+        box-shadow: 0 0 20px rgba(224, 195, 252, 0.8), 0 0 30px rgba(182, 226, 243, 0.6);
+        transform: scale(1.05);
+    }
+}
+
+    .tool-btn:hover svg {
+        fill: var(--nebula-dark);
+    }
+
+       
+    
+
+  
+
+    .choices-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 10px 0; /* 原来是18px 0，减小 */
+    color: var(--purple-light);
+    font-size: 12px;
+}
+
+    .choices-divider-line {
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    }
+
+    .choices-area {
+        margin-bottom: 10px;
+    }
+
+    .choices-area.disabled {
+        opacity: 0.5;
+        pointer-events: none;
+    }
+
+    .choices-title {
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: 12px;
+    color: var(--purple-light);
+    margin-bottom: 10px; /* 原来是14px */
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: center;
+    letter-spacing: 3px;
+    text-shadow: 0 0 10px rgba(224, 195, 252, 0.5);
+}
+
+
+    .choices-title svg {
+        width: 12px;
+        height: 12px;
+        fill: var(--purple-light);
+        filter: drop-shadow(0 0 3px var(--purple-light));
+    }
+
+    .choice-btn {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 16px;
+    padding: 12px 16px; /* 原来是16px 18px，减小 */
+    margin-bottom: 8px; /* 原来是10px */
+    font-family: 'Roboto', sans-serif;
+    font-weight: 300;
+    font-size: 14px;
+    color: var(--starlight);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.3s ease;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    backdrop-filter: blur(5px);
+}
+
+.cancel-btn {
+    margin-top: 15px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--danger);
+    color: var(--danger);
+    padding: 8px 20px;
+    border-radius: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.cancel-btn:hover {
+    background: var(--danger);
+    color: white;
+}
+
+    /* 选项字母发光 */
+    .choice-btn .choice-letter {
+        width: 30px;
+        height: 30px;
+        background: rgba(224, 195, 252, 0.2);
+        border: 1px solid var(--purple-light);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--purple-light);
+        flex-shrink: 0;
+        transition: all 0.3s ease;
+        text-shadow: 0 0 8px rgba(224, 195, 252, 0.8);
+    }
+
+    .choice-btn:hover {
+        border-color: var(--purple-light);
+        background: rgba(224, 195, 252, 0.15);
+        transform: translateX(8px);
+        box-shadow: 0 4px 20px rgba(224, 195, 252, 0.3);
+    }
+
+    .choice-btn:hover .choice-letter {
+        background: var(--purple-light);
+        color: var(--nebula-dark);
+        box-shadow: 0 0 15px rgba(224, 195, 252, 0.6);
+        text-shadow: none;
+    }
+
+    .custom-input-area {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px; /* 原来是18px */
+}
+
+    .custom-input {
+        flex: 1;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 16px;
+        padding: 14px 18px;
+        font-family: 'Roboto', sans-serif;
+        font-weight: 300;
+        font-size: 14px;
+        color: var(--starlight);
+        outline: none;
+        transition: all 0.3s ease;
+    }
+
+    .custom-input:focus {
+        border-color: var(--purple-light);
+        box-shadow: 0 0 20px rgba(224, 195, 252, 0.3);
+    }
+
+    .custom-input::placeholder {
+        color: rgba(255, 255, 255, 0.4);
+    }
+
+    /* 发送按钮星星形状 */
+    .send-btn {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, var(--purple-light), var(--blue-light));
+        border: none;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 20px rgba(224, 195, 252, 0.4);
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .send-btn::before {
+        content: '';
+        position: absolute;
+        width: 60px;
+        height: 60px;
+        background: transparent;
+        border: 1px dashed rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        animation: send-pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes send-pulse {
+        0%, 100% { transform: scale(1); opacity: 0.5; }
+        50% { transform: scale(1.1); opacity: 0; }
+    }
+
+    .send-btn svg {
+        width: 20px;
+        height: 20px;
+        fill: var(--nebula-dark);
+    }
+
+    .send-btn:hover {
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 0 6px 30px rgba(224, 195, 252, 0.6);
+    }
+
+    .bottom-nav {
+        display: flex;
+        justify-content: space-around;
+        padding: 14px 5px;
+        background: rgba(255, 255, 255, 0.08);
+        border-top: 1px dashed rgba(255, 255, 255, 0.2);
+        border-radius: 0 0 16px 16px;
+        margin: 0 -15px -15px -15px;
+        backdrop-filter: blur(5px);
+    }
+
+    .nav-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 8px 15px;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    .nav-btn:hover {
+        background: rgba(224, 195, 252, 0.2);
+        color: var(--purple-light);
+    }
+
+    .nav-btn svg {
+        width: 22px;
+        height: 22px;
+        fill: currentColor;
+        transition: all 0.3s ease;
+    }
+
+    .nav-btn:hover svg {
+        transform: scale(1.1);
+        fill: var(--purple-light);
+        filter: drop-shadow(0 0 5px var(--purple-light));
+    }
+
+    .nav-btn span {
+        font-size: 10px;
+        letter-spacing: 1px;
+    }
+
+    #resultPage {
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .result-card {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px dashed rgba(255, 255, 255, 0.3);
+        border-radius: 20px;
+        padding: 30px 25px;
+        box-shadow: 0 0 40px rgba(224, 195, 252, 0.3);
+        width: 100%;
+        max-width: 320px;
+        backdrop-filter: blur(10px);
+        position: relative;
+    }
+
+    .result-icon {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, var(--purple-light), var(--blue-light));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        border: 3px solid rgba(255, 255, 255, 0.5);
+        box-shadow: 0 0 40px rgba(224, 195, 252, 0.5);
+        animation: float-glow 4s ease-in-out infinite;
+    }
+
+    .result-icon svg {
+        width: 40px;
+        height: 40px;
+        fill: var(--nebula-dark);
+    }
+
+    .result-title {
+        font-family: 'ZCOOL XiaoWei', serif;
+        font-size: 20px;
+        font-weight: 400;
+        color: var(--starlight);
+        margin-bottom: 20px;
+        text-shadow: 0 0 20px rgba(224, 195, 252, 0.8);
+        letter-spacing: 3px;
+    }
+
+    .result-info {
+        text-align: left;
+        margin-bottom: 25px;
+    }
+
+    .result-info-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
+        color: var(--starlight);
+        font-size: 13px;
+    }
+
+    .result-info-item:last-child {
+        border-bottom: none;
+    }
+
+    .result-info-label {
+        color: rgba(255, 255, 255, 0.6);
+    }
+
+    /* 结果数值发光 */
+    .result-info-value {
+        color: var(--purple-light);
+        font-weight: 500;
+        text-shadow: 0 0 10px rgba(224, 195, 252, 0.8);
+    }
+
+    .result-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(45, 27, 78, 0.9);
+        z-index: 100;
+        justify-content: center;
+        align-items: center;
+        backdrop-filter: blur(8px);
+    }
+
+    .modal-overlay.active {
+        display: flex;
+    }
+
+    .modal {
+        width: 90%;
+        max-width: 380px;
+        max-height: 80vh;
+        background: linear-gradient(180deg, rgba(45, 27, 78, 0.98) 0%, rgba(30, 58, 95, 0.98) 100%);
+        border-radius: 20px;
+        overflow: hidden;
+        position: relative;
+        box-shadow: 0 0 50px rgba(224, 195, 252, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 18px 20px;
+        background: rgba(255, 255, 255, 0.08);
+        border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
+    }
+
+    .modal-title {
+        font-family: 'ZCOOL XiaoWei', serif;
+        font-size: 14px;
+        font-weight: 400;
+        color: var(--starlight);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        letter-spacing: 2px;
+        text-shadow: 0 0 10px rgba(224, 195, 252, 0.5);
+    }
+
+    .modal-title svg {
+        width: 18px;
+        height: 18px;
+        fill: var(--purple-light);
+        filter: drop-shadow(0 0 5px var(--purple-light));
+    }
+
+    .modal-close {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        cursor: pointer;
+        padding: 8px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+    }
+
+    .modal-close:hover {
+        border-color: var(--purple-light);
+        background: var(--purple-light);
+    }
+
+    .modal-close svg {
+        width: 16px;
+        height: 16px;
+        fill: var(--starlight);
+    }
+
+    .modal-close:hover svg {
+        fill: var(--nebula-dark);
+    }
+
+    .modal-content {
+        padding: 20px;
+        overflow-y: auto;
+        max-height: 60vh;
+    }
+
+    .modal-footer {
+        padding: 15px 20px;
+        border-top: 1px dashed rgba(255, 255, 255, 0.2);
+        display: flex;
+        justify-content: center;
+    }
+
+    .world-card {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px dashed rgba(255, 255, 255, 0.2);
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 15px;
+        position: relative;
+    }
+
+    /* 卡片角落星星 */
+    .world-card::before,
+    .world-card::after {
+        content: '';
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        background: var(--starlight);
+        clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+        opacity: 0.5;
+    }
+
+    .world-card::before {
+        top: 10px;
+        right: 10px;
+    }
+
+    .world-card::after {
+        bottom: 10px;
+        left: 10px;
+    }
+
+    .world-card-title {
+        font-family: 'ZCOOL XiaoWei', serif;
+        font-size: 13px;
+        color: var(--purple-light);
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        letter-spacing: 2px;
+        text-shadow: 0 0 10px rgba(224, 195, 252, 0.5);
+    }
+
+    .world-card-title svg {
+        width: 16px;
+        height: 16px;
+        fill: var(--purple-light);
+        filter: drop-shadow(0 0 3px var(--purple-light));
+    }
+
+    .world-card-content {
+        font-family: 'Roboto', sans-serif;
+        font-weight: 300;
+        font-size: 14px;
+        color: var(--starlight);
+        line-height: 1.8;
+    }
+
+    .identity-card {
+        background: linear-gradient(135deg, rgba(224, 195, 252, 0.15), rgba(182, 226, 243, 0.15));
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 16px;
+        padding: 20px;
+        text-align: center;
+        position: relative;
+    }
+
+    .identity-avatar {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, var(--purple-light), var(--blue-light));
+        border-radius: 50%;
+        margin: 0 auto 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid rgba(255, 255, 255, 0.5);
+        box-shadow: 0 0 25px rgba(224, 195, 252, 0.4);
+    }
+
+    .identity-avatar svg {
+        width: 30px;
+        height: 30px;
+        fill: var(--nebula-dark);
+    }
+
+    .identity-name {
+        font-family: 'ZCOOL XiaoWei', serif;
+        font-size: 18px;
+        color: var(--starlight);
+        font-weight: 400;
+        margin-bottom: 5px;
+        text-shadow: 0 0 15px rgba(224, 195, 252, 0.5);
+    }
+
+    .identity-role {
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.6);
+    }
+
+    .target-card {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 16px;
+        padding: 15px;
+        margin-bottom: 12px;
+        transition: all 0.3s ease;
+    }
+
+    .target-card:hover {
+        border-color: var(--purple-light);
+        box-shadow: 0 4px 20px rgba(224, 195, 252, 0.2);
+    }
+
+    .target-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .target-avatar {
+        width: 50px;
+        height: 50px;
+        background: rgba(224, 195, 252, 0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid var(--purple-light);
+        box-shadow: 0 0 15px rgba(224, 195, 252, 0.3);
+    }
+
+    .target-avatar svg {
+        width: 26px;
+        height: 26px;
+        fill: var(--purple-light);
+    }
+
+    .target-info {
+        flex: 1;
+    }
+
+    .target-name {
+        font-family: 'ZCOOL XiaoWei', serif;
+        font-size: 15px;
+        color: var(--starlight);
+        font-weight: 400;
+        margin-bottom: 3px;
+    }
+
+    .target-role {
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    .target-favor {
+        text-align: right;
+    }
+
+    /* 好感度数值发光 */
+    .target-favor-value {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--purple-light);
+        text-shadow: 0 0 12px rgba(224, 195, 252, 0.8);
+    }
+
+    .target-favor-label {
+        font-size: 10px;
+        color: rgba(255, 255, 255, 0.5);
+        letter-spacing: 1px;
+    }
+
+    .target-bar {
+        height: 8px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 4px;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .target-bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--danger), var(--purple-light), var(--blue-light));
+        border-radius: 4px;
+        transition: width 0.5s ease;
+        box-shadow: 0 0 10px rgba(224, 195, 252, 0.5);
+    }
+
+    .target-bar-center {
+        position: absolute;
+        left: 50%;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: var(--starlight);
+        opacity: 0.5;
+    }
+
+    .target-level {
+        text-align: center;
+        margin-top: 8px;
+        font-size: 11px;
+        color: var(--purple-light);
+        font-weight: 400;
+        text-shadow: 0 0 8px rgba(224, 195, 252, 0.5);
+    }
+
+    .system-chat-area {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px dashed rgba(255, 255, 255, 0.2);
+        border-radius: 16px;
+        padding: 15px;
+        max-height: 300px;
+        overflow-y: auto;
+        margin-bottom: 15px;
+    }
+
+      .system-message {
+        margin-bottom: 8px;
+        animation: msg-fade-in 0.3s ease;
+    }
+
+    .system-message:last-child {
+        margin-bottom: 0;
+    }
+
+    @keyframes msg-fade-in {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+
+    .system-message-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+    }
+
+    .system-message-icon {
+        width: 24px;
+        height: 24px;
+        background: linear-gradient(135deg, var(--purple-light), var(--blue-light));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 10px rgba(224, 195, 252, 0.4);
+    }
+
+    .system-message-icon svg {
+        width: 14px;
+        height: 14px;
+        fill: var(--nebula-dark);
+    }
+
+    .system-message-label {
+        font-size: 11px;
+        color: var(--purple-light);
+        font-weight: 500;
+        letter-spacing: 1px;
+    }
+
+    .system-message-content {
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 14px 14px 14px 4px;
+        padding: 8px 14px;
+        font-family: 'Roboto', sans-serif;
+        font-weight: 300;
+        font-size: 13px;
+        color: var(--starlight);
+        line-height: 1.6;
+        margin-left: 32px;
+        display: inline-block;
+        max-width: 85%;
+    }
+
+
+    /* 等待状态动画 */
+.story-waiting {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--starlight);
+}
+
+.waiting-stars {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.waiting-star {
+    width: 16px;
+    height: 16px;
+    background: var(--purple-light);
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    animation: waiting-star-pulse 1.5s ease-in-out infinite;
+    box-shadow: 0 0 10px var(--purple-light);
+}
+
+.waiting-star:nth-child(1) { animation-delay: 0s; }
+.waiting-star:nth-child(2) { animation-delay: 0.3s; }
+.waiting-star:nth-child(3) { animation-delay: 0.6s; }
+
+@keyframes waiting-star-pulse {
+    0%, 100% {
+        opacity: 0.3;
+        transform: scale(0.8) rotate(0deg);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.2) rotate(180deg);
+    }
+}
+
+.waiting-text {
+    font-size: 14px;
+    margin-bottom: 8px;
+    color: var(--purple-light);
+}
+
+.waiting-timer {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.5);
+    font-family: 'Courier New', monospace;
+}
+
+.waiting-timer span {
+    color: var(--blue-light);
+    font-weight: 600;
+    text-shadow: 0 0 8px rgba(182, 226, 243, 0.8);
+}
+
+    .user-message {
+        text-align: right;
+    }
+
+       .user-message .system-message-content {
+        background: linear-gradient(135deg, var(--purple-light), var(--blue-light));
+        color: var(--nebula-dark);
+        margin-left: 0;
+        margin-right: 0;
+        display: inline-block;
+        text-align: left;
+        font-weight: 400;
+        border-radius: 14px 14px 4px 14px;
+    }
+
+
+    .system-input-area {
+        display: flex;
+        gap: 10px;
+    }
+
+    .save-slot {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 16px;
+        padding: 15px;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .save-slot:hover {
+        border-color: var(--purple-light);
+        transform: translateX(5px);
+        box-shadow: 0 4px 20px rgba(224, 195, 252, 0.2);
+    }
+
+    .save-slot-icon {
+        width: 45px;
+        height: 45px;
+        background: rgba(224, 195, 252, 0.2);
+        border: 1px solid var(--purple-light);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .save-slot-icon svg {
+        width: 22px;
+        height: 22px;
+        fill: var(--purple-light);
+        filter: drop-shadow(0 0 3px var(--purple-light));
+    }
+
+    .save-slot-info {
+        flex: 1;
+    }
+
+    .save-slot-title {
+        font-size: 14px;
+        color: var(--starlight);
+        font-weight: 400;
+        margin-bottom: 3px;
+    }
+
+    .save-slot-time {
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    .save-slot-empty {
+        font-style: italic;
+        color: rgba(255, 255, 255, 0.4);
+    }
+
+    .save-slot-actions {
+        display: flex;
+        gap: 6px;
+    }
+
+    .save-action-btn {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 10px;
+        padding: 6px 12px;
+        font-size: 11px;
+        font-family: 'Roboto', sans-serif;
+        color: var(--starlight);
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .save-action-btn:hover {
+        background: var(--purple-light);
+        border-color: var(--purple-light);
+        color: var(--nebula-dark);
+    }
+
+    .setting-group {
+        margin-bottom: 20px;
+    }
+
+    .setting-label {
+        font-size: 13px;
+        color: var(--starlight);
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 400;
+    }
+
+    .setting-label svg {
+        width: 16px;
+        height: 16px;
+        fill: var(--purple-light);
+        filter: drop-shadow(0 0 3px var(--purple-light));
+    }
+
+    .setting-input {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
+        padding: 12px 15px;
+        font-family: 'Roboto', sans-serif;
+        font-weight: 300;
+        font-size: 14px;
+        color: var(--starlight);
+        outline: none;
+        transition: all 0.3s ease;
+    }
+
+    .setting-input:focus {
+        border-color: var(--purple-light);
+        box-shadow: 0 0 20px rgba(224, 195, 252, 0.3);
+    }
+
+    .setting-slider-container {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .setting-slider {
+        flex: 1;
+        -webkit-appearance: none;
+        height: 8px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 4px;
+        outline: none;
+    }
+
+    .setting-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 22px;
+        height: 22px;
+        background: linear-gradient(135deg, var(--purple-light), var(--blue-light));
+        border-radius: 50%;
+        cursor: pointer;
+        border: 2px solid var(--starlight);
+        box-shadow: 0 0 15px rgba(224, 195, 252, 0.5);
+    }
+
+        /* 滑块数值发光 */
+    .setting-slider-value {
+        min-width: 45px;
+        text-align: center;
+        font-size: 12px;
+        color: var(--purple-light);
+        background: rgba(255, 255, 255, 0.1);
+        padding: 5px 10px;
+        border-radius: 8px;
+        font-weight: 500;
+        text-shadow: 0 0 8px rgba(224, 195, 252, 0.8);
+    }
+
+    ::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: linear-gradient(180deg, var(--purple-light), var(--blue-light));
+        border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--purple-light);
+    }
+
+    .loading-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(45, 27, 78, 0.95);
+        z-index: 200;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+    }
+
+    .loading-overlay.active {
+        display: flex;
+    }
+
+    .loading-spinner {
+        width: 50px;
+        height: 50px;
+        border: 3px solid rgba(255, 255, 255, 0.2);
+        border-top-color: var(--purple-light);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-bottom: 15px;
+        box-shadow: 0 0 30px rgba(224, 195, 252, 0.4);
+    }
+
+    .loading-text {
+        font-size: 14px;
+        color: var(--starlight);
+        letter-spacing: 1px;
+    }
+
+    /* 流星动画 */
+    @keyframes shooting-star {
+        0% {
+            transform: translateX(0) translateY(0) rotate(-45deg);
+            opacity: 1;
+        }
+        100% {
+            transform: translateX(-200px) translateY(200px) rotate(-45deg);
+            opacity: 0;
+        }
+    }
+
+    .shooting-star {
+        position: fixed;
+        width: 80px;
+        height: 2px;
+        background: linear-gradient(90deg, var(--starlight), transparent);
+        border-radius: 50%;
+        animation: shooting-star 1.5s ease-out infinite;
+        pointer-events: none;
+        z-index: 999;
+    }
+    </style>
+</head>
+
+<body>
+    <!-- 星星粒子装饰 -->
+    <div class="star-particle" style="left: 10%; top: 15%;"></div>
+    <div class="star-particle" style="left: 25%; top: 45%; animation-delay: 0.5s;"></div>
+    <div class="star-particle" style="left: 75%; top: 25%; animation-delay: 1s;"></div>
+    <div class="star-particle" style="left: 85%; top: 65%; animation-delay: 1.5s;"></div>
+    <div class="star-particle" style="left: 50%; top: 80%; animation-delay: 2s;"></div>
+    <div class="star-particle" style="left: 15%; top: 70%; animation-delay: 2.5s;"></div>
+    <div class="star-particle" style="left: 60%; top: 10%; animation-delay: 0.8s;"></div>
+    <div class="star-particle" style="left: 40%; top: 35%; animation-delay: 1.2s;"></div>
+    <div class="star-particle" style="left: 90%; top: 45%; animation-delay: 1.8s;"></div>
+    <div class="star-particle" style="left: 5%; top: 55%; animation-delay: 2.2s;"></div>
+    
+    <!-- 流星 -->
+    <div class="shooting-star" style="top: 10%; right: 10%; animation-delay: 3s;"></div>
+    <div class="shooting-star" style="top: 30%; right: 25%; animation-delay: 7s;"></div>
+
+
+
+    <!-- SVG 图标定义 -->
+    <svg style="display: none;">
+        <defs>
+            <!-- 心形 -->
+            <symbol id="icon-heart" viewBox="0 0 24 24">
+                <path d="M12 21C12 21 4 14 4 8.5C4 5.5 6.5 3 9.5 3C11 3 12 4 12 4C12 4 13 3 14.5 3C17.5 3 20 5.5 20 8.5C20 14 12 21 12 21Z"/>
+            </symbol>
+            <!-- 空心心形 -->
+            <symbol id="icon-heart-outline" viewBox="0 0 24 24">
+                <path d="M12 21C12 21 4 14 4 8.5C4 5.5 6.5 3 9.5 3C11 3 12 4 12 4C12 4 13 3 14.5 3C17.5 3 20 5.5 20 8.5C20 14 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="2"/>
+            </symbol>
+            <!-- 地球/世界 -->
+            <symbol id="icon-world" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="M3 12h18M12 3c-2 2-3 5-3 9s1 7 3 9c2-2 3-5 3-9s-1-7-3-9" fill="none" stroke="currentColor" stroke-width="2"/>
+            </symbol>
+            <!-- 用户 -->
+            <symbol id="icon-user" viewBox="0 0 24 24">
+                <circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="M4 20c0-4 4-6 8-6s8 2 8 6" fill="none" stroke="currentColor" stroke-width="2"/>
+            </symbol>
+            <!-- 系统/魔法水晶 -->
+            <symbol id="icon-system" viewBox="0 0 24 24">
+                <path d="M12 2L4 7v10l8 5 8-5V7l-8-5z" fill="none" stroke="currentColor" stroke-width="2"/>
+                <circle cx="12" cy="12" r="3" fill="currentColor"/>
+            </symbol>
+            <!-- 存档 -->
+            <symbol id="icon-save" viewBox="0 0 24 24">
+                <rect x="4" y="3" width="16" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="M8 3v6h8V3" fill="none" stroke="currentColor" stroke-width="2"/>
+                <rect x="8" y="12" width="8" height="5" rx="1" fill="currentColor"/>
+            </symbol>
+            <!-- 设置 -->
+            <symbol id="icon-settings" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M16.9 16.9l2.1 2.1M4.9 19.1l2.1-2.1M16.9 7.1l2.1-2.1" stroke="currentColor" stroke-width="2" fill="none"/>
+            </symbol>
+            <!-- 返回 -->
+            <symbol id="icon-back" viewBox="0 0 24 24">
+                <path d="M15 19l-7-7 7-7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </symbol>
+            <!-- 关闭 -->
+            <symbol id="icon-close" viewBox="0 0 24 24">
+                <path d="M6 6l12 12M6 18L18 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </symbol>
+            <!-- 发送 -->
+            <symbol id="icon-send" viewBox="0 0 24 24">
+                <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+            </symbol>
+            <!-- 刷新 -->
+            <symbol id="icon-refresh" viewBox="0 0 24 24">
+                <path d="M3 12a9 9 0 0 1 15-6.7V2M21 12a9 9 0 0 1-15 6.7V22" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="M18 5.3l-1.5 4H21M6 18.7l1.5-4H3" fill="none" stroke="currentColor" stroke-width="2"/>
+            </symbol>
+            <!-- 继续/播放 -->
+            <symbol id="icon-play" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7L8 5z"/>
+            </symbol>
+            <!-- 删除 -->
+            <symbol id="icon-trash" viewBox="0 0 24 24">
+                <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" fill="none" stroke="currentColor" stroke-width="2"/>
+            </symbol>
+            <!-- 骰子/随机 -->
+            <symbol id="icon-dice" viewBox="0 0 24 24">
+                <rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/>
+                <circle cx="8" cy="8" r="1.5"/>
+                <circle cx="16" cy="8" r="1.5"/>
+                <circle cx="12" cy="12" r="1.5"/>
+                <circle cx="8" cy="16" r="1.5"/>
+                <circle cx="16" cy="16" r="1.5"/>
+            </symbol>
+            <!-- 星星 -->
+            <symbol id="icon-star" viewBox="0 0 24 24">
+                <path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1 3-6z"/>
+            </symbol>
+            <!-- 皇冠/成功 -->
+            <symbol id="icon-crown" viewBox="0 0 24 24">
+                <path d="M3 18h18v2H3v-2z"/>
+                <path d="M3 18l3-12 6 6 6-6 3 12H3z" fill="none" stroke="currentColor" stroke-width="2"/>
+            </symbol>
+            <!-- 锁 -->
+            <symbol id="icon-lock" viewBox="0 0 24 24">
+                <rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" stroke-width="2"/>
+            </symbol>
+            <!-- 闪电/魔力 -->
+            <symbol id="icon-sparkle" viewBox="0 0 24 24">
+                <path d="M12 2l2 7h6l-5 4 2 7-5-4-5 4 2-7-5-4h6l2-7z"/>
+            </symbol>
+            <!-- 箭头右 -->
+            <symbol id="icon-arrow-right" viewBox="0 0 24 24">
+                <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </symbol>
+            <!-- 压缩 -->
+            <symbol id="icon-compress" viewBox="0 0 24 24">
+                <path d="M4 14h6v6M20 10h-6V4M4 14l6-6M14 4l6 6" stroke="currentColor" stroke-width="2" fill="none"/>
+            </symbol>
+            <!-- 字体 -->
+            <symbol id="icon-font" viewBox="0 0 24 24">
+                <path d="M4 7V4h16v3M9 20h6M12 4v16" stroke="currentColor" stroke-width="2" fill="none"/>
+            </symbol>
+            <!-- 温度计 -->
+            <symbol id="icon-thermometer" viewBox="0 0 24 24">
+                <path d="M12 9V2M12 9a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="M12 2a2 2 0 0 0-2 2v5.5a4 4 0 1 0 4 0V4a2 2 0 0 0-2-2z" fill="none" stroke="currentColor" stroke-width="2"/>
+            </symbol>
+            <!-- 书本 -->
+            <symbol id="icon-book" viewBox="0 0 24 24">
+                <path d="M4 4h6c1.1 0 2 .9 2 2v14c0-1.1-.9-2-2-2H4V4z" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="M20 4h-6c-1.1 0-2 .9-2 2v14c0-1.1.9-2 2-2h6V4z" fill="none" stroke="currentColor" stroke-width="2"/>
+            </symbol>
+            <!-- 月亮与星星 -->
+            <symbol id="icon-portal" viewBox="0 0 24 24">
+                <!-- 月亮 -->
+                <path class="moon" d="M16 4 A8 8 0 1 0 16 20 A6 6 0 1 1 16 4" fill="currentColor" />
+                <!-- 星星们 -->
+                <path class="star1" d="M19 6 L19.5 7.5 L21 7.5 L19.8 8.5 L20.2 10 L19 9 L17.8 10 L18.2 8.5 L17 7.5 L18.5 7.5 Z"
+                    fill="currentColor" />
+                <path class="star2"
+                    d="M21 12 L21.3 13 L22.5 13 L21.6 13.7 L21.9 14.8 L21 14.2 L20.1 14.8 L20.4 13.7 L19.5 13 L20.7 13 Z"
+                    fill="currentColor" />
+                <circle class="star3" cx="18" cy="16" r="0.8" fill="currentColor" />
+                <circle class="star4" cx="21" cy="18" r="0.6" fill="currentColor" />
+                <!-- 月亮纹理 -->
+                <circle cx="9" cy="10" r="1" fill="currentColor" opacity="0.3" />
+                <circle cx="7" cy="14" r="0.6" fill="currentColor" opacity="0.2" />
+                <circle cx="11" cy="15" r="0.8" fill="currentColor" opacity="0.25" />
+            </symbol>
+
+            <!-- 信息 -->
+            <symbol id="icon-info" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="M12 16v-4M12 8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </symbol>
+        </defs>
+    </svg>
+
+    <div class="game-container">
+        <!-- 角落星星月亮装饰 -->
+        <div class="corner-star top-left"></div>
+        <div class="corner-star top-right"></div>
+        <div class="corner-moon" style="bottom: 25px; left: 25px;"></div>
+        <div class="corner-star bottom-right"></div>
+        <!-- ==================== 首页 ==================== -->
+        <div id="homePage" class="page active">
+            <div class="game-logo">
+                <svg><use href="#icon-portal"/></svg>
+            </div>
+            <h1 class="game-title">快穿攻略指南</h1>
+            <p class="game-subtitle">ERTA CONQUEST GUIDE</p>
+
+            <div class="divider">
+                <span class="divider-line"></span>
+                <svg><use href="#icon-star"/></svg>
+                <span class="divider-line"></span>
+            </div>
+
+            <div class="home-buttons">
+                <button class="btn btn-primary" onclick="showPage('setupPage')">
+                    <svg><use href="#icon-star"/></svg>
+                    开始游戏
+                </button>
+                <button class="btn btn-secondary" onclick="loadGame()">
+                    <svg><use href="#icon-book"/></svg>
+                    继续游戏
+                </button>
+                <button class="btn btn-secondary" onclick="openModal('settingsModal')">
+                    <svg><use href="#icon-settings"/></svg>
+                    设置
+                </button>
+                <button class="btn btn-secondary" onclick="clearAllData()" style="border-color: var(--danger); color: var(--danger);">
+                    <svg>
+                        <use href="#icon-trash" />
+                    </svg>
+                    清除所有数据
+                </button>
+
+            </div>
+
+            <span class="version">v1.0</span>
+        </div>
+
+        <!-- ==================== 设定页 ==================== -->
+        <div id="setupPage" class="page">
+            <div class="page-header">
+                <button class="back-btn" onclick="showPage('homePage')">
+                    <svg><use href="#icon-back"/></svg>
+                </button>
+                <h2 class="page-title">YOUR PROFILE</h2>
+            </div>
+
+            <div class="setup-section">
+                <div class="section-title">
+                    <svg><use href="#icon-user"/></svg>
+                    姓名
+                </div>
+                <input type="text" class="text-input" id="playerName" placeholder="输入你的名字...">
+            </div>
+
+            <div class="setup-section">
+                <div class="section-title">
+                    <svg><use href="#icon-info"/></svg>
+                    年龄
+                </div>
+                <input type="text" class="text-input" id="playerAge" placeholder="如：24岁">
+            </div>
+
+            <div class="setup-section">
+                <div class="section-title">
+                    <svg><use href="#icon-star"/></svg>
+                    外貌
+                </div>
+                <textarea class="setting-textarea" id="playerAppearance" placeholder="描述你的外貌特征..."></textarea>
+            </div>
+           <div class="setup-section">
+                <div class="section-title">
+                    <svg><use href="#icon-heart"/></svg>
+                    性格
+                </div>
+                <textarea class="setting-textarea" id="playerPersonality" placeholder="描述你的性格特点..."></textarea>
+            </div>
+
+            <!-- 自定义开局 -->
+            <div class="setup-section">
+                <div class="section-title">
+                    <svg>
+                        <use href="#icon-star" />
+                    </svg>
+                    自定义开局（选填）
+                </div>
+                <textarea class="setting-textarea" id="customOpening"
+                    placeholder="告诉AI你想要什么样的开局，例如：&#10;&#10;• 想玩古风仙侠世界&#10;• 攻略对象要有病娇和高冷的&#10;• 想要虐恋情深的剧情&#10;• 我是被流放的公主&#10;• 想要末日废土背景&#10;&#10;写得越详细，AI生成得越符合你的口味~"></textarea>
+                <div class="setting-note">
+                    <svg>
+                        <use href="#icon-info" />
+                    </svg>
+                    不填则完全随机生成
+                </div>
+            </div>
+
+
+            <button class="random-btn" onclick="randomizePlayer()">
+                <svg><use href="#icon-dice"/></svg>
+                随机生成人设
+            </button>
+
+            <div class="setting-note">
+                <svg><use href="#icon-info"/></svg>
+                不填写的项目将随机生成
+            </div>
+
+            <div class="start-btn-container">
+                <button class="btn btn-primary" onclick="startGame()">
+                    <svg><use href="#icon-portal"/></svg>
+                    开始穿越
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== 游戏页 ==================== -->
+        <div id="gamePage" class="page">
+            <!-- 顶栏 -->
+            <div class="game-header">
+                <div class="world-info">
+                    <svg><use href="#icon-world"/></svg>
+                    <span class="world-title" id="worldTitle">世界 1</span>
+                </div>
+                
+                
+                <!-- 下一世界按钮（默认隐藏） -->
+                <button class="icon-btn" id="nextWorldBtn"
+                    style="display:flex; background: linear-gradient(135deg, var(--purple-light), var(--blue-light)); border: none;"
+
+                    onclick="confirmNextWorld()" title="进入下一世界">
+                    <svg style="fill: var(--nebula-dark);">
+                        <use href="#icon-arrow-right" />
+                    </svg>
+                </button>
+                <div class="header-buttons">
+                    <button class="icon-btn" onclick="openModal('saveModal')" title="存档">
+                        <svg><use href="#icon-save"/></svg>
+                    </button>
+                    <button class="icon-btn" onclick="openModal('settingsModal')" title="设置">
+                        <svg><use href="#icon-settings"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 剧情区域 -->
+            <div class="story-area" id="storyArea">
+                <div class="story-content" id="storyContent">
+                    <p>正在生成剧情...</p>
+                </div>
+            </div>
+
+            <!-- 工具条 -->
+            <div class="toolbar">
+                <button class="tool-btn" onclick="regenerateStory()">
+                    <svg><use href="#icon-refresh"/></svg>
+                    重新生成
+                </button>
+                <button class="tool-btn" onclick="continueStory()">
+                    <svg><use href="#icon-play"/></svg>
+                    继续
+                </button>
+                <button class="tool-btn" onclick="deleteLastMessage()">
+                    <svg><use href="#icon-trash"/></svg>
+                    删除
+                </button>
+            </div>
+
+
+            <!-- 分割线 -->
+            <div class="choices-divider">
+                <span class="choices-divider-line"></span>
+                <svg style="width:14px;height:14px;fill:var(--caramel)"><use href="#icon-star"/></svg>
+                <span class="choices-divider-line"></span>
+            </div>
+
+            <!-- 选项区域 -->
+            <div class="choices-area" id="choicesArea">
+                <div class="choices-title">
+                    <svg><use href="#icon-star"/></svg>
+                    你的选择
+                    <svg><use href="#icon-star"/></svg>
+                </div>
+                <div id="choiceButtons">
+                    <!-- 动态生成 -->
+                </div>
+                <div class="custom-input-area">
+                    <input type="text" class="custom-input" id="customAction" placeholder="输入自定义行动...">
+                    <button class="send-btn" onclick="sendCustomAction()">
+                        <svg><use href="#icon-send"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bottom-nav">
+                <button class="nav-btn" onclick="openModal('worldModal')">
+                    <svg>
+                        <use href="#icon-world" />
+                    </svg>
+                    <span>世界</span>
+                </button>
+                <button class="nav-btn" onclick="openModal('targetModal')">
+                    <svg>
+                        <use href="#icon-heart" />
+                    </svg>
+                    <span>攻略</span>
+                </button>
+                <!-- 🆕 新增回顾按钮 -->
+                <button class="nav-btn" onclick="openModal('reviewModal')">
+                    <svg>
+                        <use href="#icon-book" />
+                    </svg>
+                    <span>回顾</span>
+                </button>
+                <button class="nav-btn" onclick="openModal('systemModal')">
+                    <svg>
+                        <use href="#icon-system" />
+                    </svg>
+                    <span>系统</span>
+                </button>
+            </div>
+
+        </div>
+
+        <!-- ==================== 结算页 ==================== -->
+        <div id="resultPage" class="page">
+            <div class="result-card">
+                <div class="result-icon">
+                    <svg><use href="#icon-crown"/></svg>
+                </div>
+                <h2 class="result-title">CONQUEST COMPLETE</h2>
+                
+                <div class="result-info">
+                    <div class="result-info-item">
+                        <span class="result-info-label">世界</span>
+                        <span class="result-info-value" id="resultWorld">古言·侯府深宅</span>
+                    </div>
+                    <div class="result-info-item">
+                        <span class="result-info-label">攻略对象</span>
+                        <span class="result-info-value" id="resultTarget">沈砚卿</span>
+                    </div>
+                    <div class="result-info-item">
+                        <span class="result-info-label">最终好感</span>
+                        <span class="result-info-value" id="resultFavor">100</span>
+                    </div>
+                </div>
+
+                <div class="result-buttons">
+                    <button class="btn btn-primary" onclick="nextWorld()">
+                        <svg><use href="#icon-portal"/></svg>
+                        进入下一世界
+                    </button>
+                    <button class="btn btn-secondary" onclick="showPage('homePage')">
+                        <svg><use href="#icon-back"/></svg>
+                        返回首页
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 弹窗们 ==================== -->
+    
+
+
+    <!-- 世界信息弹窗 -->
+    <div class="modal-overlay" id="worldModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <svg><use href="#icon-world"/></svg>
+                    世界信息
+                </div>
+                <button class="modal-close" onclick="closeModal('worldModal')">
+                    <svg><use href="#icon-close"/></svg>
+                </button>
+            </div>
+            <div class="modal-content">
+                <div class="world-card">
+                    <div class="world-card-title">
+                        <svg><use href="#icon-book"/></svg>
+                        <span id="worldTypeName">古言世界</span>
+                    </div>
+                    <div class="world-card-content" id="worldDescription">
+                        侯府深宅，权力纠葛。你需要在这复杂的局势中找到生存之道，并完成攻略任务。
+                    </div>
+                </div>
+
+                <div class="identity-card">
+                    <div class="identity-avatar">
+                        <svg><use href="#icon-user"/></svg>
+                    </div>
+                    <div class="identity-name" id="identityName">林枝</div>
+                    <div class="identity-role" id="identityRole">侯府新进丫鬟</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 攻略对象弹窗 -->
+    <div class="modal-overlay" id="targetModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <svg><use href="#icon-heart"/></svg>
+                    攻略
+                </div>
+                <button class="modal-close" onclick="closeModal('targetModal')">
+                    <svg><use href="#icon-close"/></svg>
+                </button>
+            </div>
+            <div class="modal-content" id="targetList">
+                <!-- 动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 系统对话弹窗 -->
+    <div class="modal-overlay" id="systemModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <svg><use href="#icon-system"/></svg>
+                    系统
+                </div>
+                <button class="modal-close" onclick="closeModal('systemModal')">
+                    <svg><use href="#icon-close"/></svg>
+                </button>
+            </div>
+            <div class="modal-content">
+                <div class="system-chat-area" id="systemChatArea">
+                    <!-- 动态生成 -->
+                </div>
+                <div class="system-input-area">
+                    <input type="text" class="custom-input" id="systemInput" placeholder="向系统提问...">
+                    <button class="send-btn" onclick="sendSystemMessage()">
+                        <svg><use href="#icon-send"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 存档弹窗 -->
+    <div class="modal-overlay" id="saveModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <svg><use href="#icon-save"/></svg>
+                    SAVE/LOAD
+                </div>
+                <button class="modal-close" onclick="closeModal('saveModal')">
+                    <svg><use href="#icon-close"/></svg>
+                </button>
+            </div>
+            <div class="modal-content" id="saveSlots">
+                <!-- 动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 🆕 回顾弹窗 -->
+    <div class="modal-overlay" id="reviewModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <svg>
+                        <use href="#icon-book" />
+                    </svg>
+                    剧情回顾
+                </div>
+                <button class="modal-close" onclick="closeModal('reviewModal')">
+                    <svg>
+                        <use href="#icon-close" />
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-content" id="reviewContent" style="max-height:65vh;">
+                <p style="color:rgba(255,255,255,0.5);text-align:center;padding:30px;">暂无剧情记录</p>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 设置弹窗 -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <svg>
+                        <use href="#icon-settings" />
+                    </svg>
+                    设置
+                </div>
+                <button class="modal-close" onclick="closeModal('settingsModal')">
+                    <svg>
+                        <use href="#icon-close" />
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-content">
+                <!-- 去首页设置API -->
+                <div class="setting-group"
+                    style="background: linear-gradient(135deg, rgba(224, 195, 252, 0.15), rgba(182, 226, 243, 0.15)); border-radius: 15px; padding: 15px; text-align: center; margin-bottom: 20px;">
+                    <div style="font-size: 14px; color: var(--starlight); margin-bottom: 10px;">🔑 API 统一在首页设置</div>
+                    <button class="btn btn-primary" onclick="window.location.href='../index.html#settings'"
+                        style="width: auto; padding: 10px 20px; margin: 0 auto; display: flex;">
+                        <svg>
+                            <use href="#icon-settings" />
+                        </svg>
+                        去首页设置 API
+                    </button>
+                </div>
+
+    
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <svg>
+                            <use href="#icon-thermometer" />
+                        </svg>
+                        温度 (创造性)
+                    </label>
+                    <div class="setting-slider-container">
+                        <input type="range" class="setting-slider" id="temperatureSlider" min="0" max="100" value="80"
+                            oninput="updateTemperature()">
+                        <span class="setting-slider-value" id="temperatureValue">0.80</span>
+                    </div>
+                </div>
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <svg>
+                            <use href="#icon-font" />
+                        </svg>
+                        字体大小
+                    </label>
+                    <div class="setting-slider-container">
+                        <input type="range" class="setting-slider" id="fontSizeSlider" min="12" max="20" value="15"
+                            oninput="updateFontSize()">
+                        <span class="setting-slider-value" id="fontSizeValue">15px</span>
+                    </div>
+                </div>
+
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <svg>
+                            <use href="#icon-star" />
+                        </svg>
+                        流星效果
+                    </label>
+                    <div class="setting-slider-container">
+                        <span style="color: rgba(255,255,255,0.6); font-size: 12px;">关闭</span>
+                        <label class="switch">
+                            <input type="checkbox" id="meteorSwitch" checked onchange="toggleMeteor()">
+                            <span class="switch-slider"></span>
+                        </label>
+                        <span style="color: rgba(255,255,255,0.6); font-size: 12px;">开启</span>
+                    </div>
+                </div>
+
+                <!-- 在流星效果设置后面添加 -->
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <svg>
+                            <use href="#icon-compress" />
+                        </svg>
+                        上下文管理
+                    </label>
+                    <div
+                        style="background: rgba(255, 255, 255, 0.05); border-radius: 12px; padding: 15px; border: 1px dashed rgba(255, 255, 255, 0.2);">
+                        <div style="font-size: 12px; color: rgba(255, 255, 255, 0.6); margin-bottom: 10px;">
+                            当前Token：<span id="tokenInSettings" style="color: var(--purple-light); font-weight: 600;">0</span> / 4000
+                        </div>
+                        <button class="btn btn-secondary" onclick="compressFromSettings()" style="width: 100%;">
+                            <svg>
+                                <use href="#icon-compress" />
+                            </svg>
+                            压缩对话历史
+                        </button>
+                        <div class="setting-note" style="margin-top: 8px;">
+                            <svg>
+                                <use href="#icon-info" />
+                            </svg>
+                            超过200条对话会自动压缩
+                        </div>
+                    </div>
+                </div>
+                
+                
+
+
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <svg>
+                            <use href="#icon-sparkle" />
+                        </svg>
+                        自定义写作风格
+                    </label>
+                    <textarea class="setting-textarea" id="customStyle" placeholder="在这里填入自定义的写作风格指令..."></textarea>
+                    <div class="setting-note">保存后需要重新开始游戏才能生效</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="saveSettings()">
+                    <svg>
+                        <use href="#icon-save" />
+                    </svg>
+                    保存设置
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 加载动画 -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text" id="loadingText">正在生成剧情...</div>
+    </div>
+
+    <script>
+        // ==================== 防抖锁 ====================
+            let isProcessing = false;
+            let isChoosing = false;
+
+        // 在 script 开头添加
+            function displayError(error, context = '') {
+                console.error(`❌ ${context}错误:`, error);
+
+                let errorMessage = '【系统错误】';
+                let errorDetail = '';
+
+                // 判断错误类型
+                if (error.message) {
+                    if (error.message.includes('API key')) {
+                        errorMessage = '【API密钥错误】';
+                        errorDetail = 'API密钥无效或未设置，请在首页检查设置';
+                    } else if (error.message.includes('quota') || error.message.includes('限额')) {
+                        errorMessage = '【配额不足】';
+                        errorDetail = '账户余额不足或超出速率限制';
+                    } else if (error.message.includes('network') || error.message.includes('fetch')) {
+                        errorMessage = '【网络错误】';
+                        errorDetail = '无法连接AI服务，请检查网络';
+                    } else if (error.message.includes('timeout')) {
+                        errorMessage = '【超时】';
+                        errorDetail = 'AI响应超时，请重试';
+                    } else if (error.message.includes('JSON')) {
+                        errorMessage = '【数据解析失败】';
+                        errorDetail = 'AI返回的数据格式错误';
+                    } else {
+                        errorMessage = '【未知错误】';
+                        errorDetail = error.message;
+                    }
+                } else {
+                    errorDetail = String(error);
+                }
+
+                // 显示到剧情区
+                const storyContent = document.getElementById('storyContent');
+                const errorDiv = document.createElement('div');
+                errorDiv.innerHTML = `
+        <div class="story-content">
+            <div class="system-msg" style="background: rgba(255, 139, 167, 0.15); border-color: var(--danger); color: var(--danger);">
+                <strong>${errorMessage}</strong><br>
+                <span style="font-size: 13px; opacity: 0.8;">${errorDetail}</span>
+                ${context ? `<br><small style="opacity: 0.6;">位置: ${context}</small>` : ''}
+            </div>
+        </div>
+    `;
+
+                // 根据设置决定是追加还是清空
+                if (displaySettings.keepOldContent) {
+                    storyContent.appendChild(errorDiv.firstElementChild);
+                } else {
+                    storyContent.innerHTML = errorDiv.innerHTML;
+                }
+
+                // 控制台输出完整错误
+                console.error('完整错误信息:', error);
+            }
+
+        // ==================== 游戏状态 ====================
+        // ==================== 🔥 打字机缓冲系统 ====================
+            const TypewriterBuffer = {
+                queue: '',
+                displayed: '',
+                isTyping: false,
+                timer: null,
+                speed: 25,  // 快穿剧情较长，速度稍快
+                onComplete: null,
+
+                push(newText) {
+                    if (!newText) return;
+
+                    if (newText.length > this.queue.length + this.displayed.length) {
+                        const newPart = newText.substring(this.displayed.length + this.queue.length);
+                        this.queue += newPart;
+                    } else {
+                        this.queue = newText.substring(this.displayed.length);
+                    }
+
+                    if (!this.isTyping) {
+                        this.start();
+                    }
+                },
+
+                start() {
+                    if (this.isTyping) return;
+                    this.isTyping = true;
+
+                    this.timer = setInterval(() => {
+                        if (this.queue.length === 0) {
+                            this.pause();
+                            if (this.onComplete) {
+                                this.onComplete();
+                                this.onComplete = null;
+                            }
+                            return;
+                        }
+
+                        const char = this.queue[0];
+                        this.queue = this.queue.substring(1);
+                        this.displayed += char;
+
+                        this.render();
+
+                    }, this.speed);
+                },
+
+                pause() {
+                    this.isTyping = false;
+                    if (this.timer) {
+                        clearInterval(this.timer);
+                        this.timer = null;
+                    }
+                },
+
+                stop() {
+                    this.pause();
+                    this.queue = '';
+                    this.displayed = '';
+                    this.onComplete = null;
+                },
+
+                flush() {
+                    this.displayed += this.queue;
+                    this.queue = '';
+                    this.pause();
+                    this.render();
+                    if (this.onComplete) {
+                        this.onComplete();
+                        this.onComplete = null;
+                    }
+                },
+
+                isFinished() {
+                    return this.queue.length === 0 && !this.isTyping;
+                },
+
+                render() {
+                    const contentEl = document.getElementById('streamingContent');
+                    if (!contentEl) return;
+
+                    const formatted = formatStory(this.displayed);
+                    contentEl.innerHTML = formatted + '<span class="typing-cursor" style="color:var(--purple-light);animation:blink 0.8s infinite;">|</span>';
+
+                    const storyArea = document.getElementById('storyArea');
+                    if (storyArea) {
+                        storyArea.scrollTop = storyArea.scrollHeight;
+                    }
+                }
+            };
+
+            // 光标闪烁动画（添加到 <style> 中，或在这里用JS添加）
+            if (!document.querySelector('#typing-cursor-style')) {
+                const style = document.createElement('style');
+                style.id = 'typing-cursor-style';
+                style.textContent = `
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+    `;
+                document.head.appendChild(style);
+            }
+
+            // ==================== 游戏状态 ====================
+    // ==================== 🔥 流式显示辅助函数 ====================
+
+    // 提取story字段（状态机）
+    function extractStoryStreaming(text) {
+        const storyKeyMatch = /"story"\s*:\s*"/;
+        const match = text.match(storyKeyMatch);
+        if (!match) return null;
+
+        const startIndex = match.index + match[0].length;
+        let i = startIndex;
+        let inEscape = false;
+        let result = '';
+
+        while (i < text.length) {
+            const char = text[i];
+
+            if (inEscape) {
+                switch (char) {
+                    case 'n': result += '\n'; break;
+                    case '"': result += '"'; break;
+                    case '\\': result += '\\'; break;
+                    case 't': result += '\t'; break;
+                    case 'r': result += '\r'; break;
+                    default: result += char;
+                }
+                inEscape = false;
+            } else {
+                if (char === '\\') {
+                    inEscape = true;
+                } else if (char === '"') {
+                    return result;
+                } else {
+                    result += char;
+                }
+            }
+            i++;
+        }
+
+        return result;
+    }
+
+    function createStreamingCard() {
+            TypewriterBuffer.stop();
+
+            const storyArea = document.getElementById('storyArea');
+            storyArea.onclick = function () {
+                if (TypewriterBuffer.isTyping) {
+                    TypewriterBuffer.flush();
+                }
+            };
+
+            const storyContent = document.getElementById('storyContent');
+
+            storyContent.innerHTML = ''; // 🆕 每次生成新剧情前清屏
+
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = 'streamingContent';
+            loadingDiv.innerHTML = `
+        <div class="story-waiting">
+            <div class="waiting-stars">
+                <div class="waiting-star"></div>
+                <div class="waiting-star"></div>
+                <div class="waiting-star"></div>
+            </div>
+            <div class="waiting-text">AI正在构思剧情...</div>
+            <div class="waiting-timer">已等待 <span id="waitingSeconds">0</span> 秒</div>
+        </div>
+    `;
+
+            storyContent.appendChild(loadingDiv);
+
+            storyArea.scrollTop = storyArea.scrollHeight;
+
+            let seconds = 0;
+            const timer = setInterval(() => {
+                seconds++;
+                const el = document.getElementById('waitingSeconds');
+                if (el) {
+                    el.textContent = seconds;
+                } else {
+                    clearInterval(timer);
+                }
+            }, 1000);
+        }
+
+    // ==================== 🔥 强力状态机解析器 ====================
+    // 对每个字段单独用状态机提取，不依赖JSON.parse
+    function robustParseResponse(rawText) {
+        if (!rawText) return null;
+
+        const result = {};
+        let hasAnyField = false;
+
+        // 1. 提取 story（字符串）
+        const story = extractStringField(rawText, 'story');
+        if (story && story.length > 10) {
+            result.story = story;
+            hasAnyField = true;
+        }
+
+        // 2. 提取 choices（字符串数组）
+        const choices = extractStringArrayField(rawText, 'choices');
+        if (choices && choices.length > 0) {
+            result.choices = choices;
+        }
+
+        // 3. 提取 favorChanges（对象数组）
+        const favorChanges = extractFavorChanges(rawText);
+        if (favorChanges && favorChanges.length > 0) {
+            result.favorChanges = favorChanges;
+        }
+
+        // 4. 提取 systemMessage / systemComment（字符串）
+        const sysMsg = extractStringField(rawText, 'systemMessage')
+            || extractStringField(rawText, 'systemComment');
+        if (sysMsg) {
+            result.systemMessage = sysMsg;
+        }
+
+        // 5. 提取 world（对象）—— 开局时用
+        const world = extractObjectField(rawText, 'world');
+        if (world) result.world = world;
+
+        // 6. 提取 system（对象）—— 系统性格
+        const system = extractObjectField(rawText, 'system');
+        if (system) result.system = system;
+
+        // 7. 提取 targets（对象数组）—— 攻略对象
+        const targets = extractTargets(rawText);
+        if (targets && targets.length > 0) result.targets = targets;
+
+        return hasAnyField ? result : null;
+    }
+
+    // ---- 状态机：提取JSON字符串字段值 ----
+    function extractStringField(text, fieldName) {
+        // 匹配 "fieldName" : "..."
+        const pattern = new RegExp(`"${fieldName}"\\s*:\\s*"`);
+        const match = text.match(pattern);
+        if (!match) return null;
+
+        const startIndex = match.index + match[0].length;
+        let result = '';
+        let inEscape = false;
+
+        for (let i = startIndex; i < text.length; i++) {
+            const ch = text[i];
+            if (inEscape) {
+                switch (ch) {
+                    case 'n': result += '\n'; break;
+                    case '"': result += '"'; break;
+                    case '\\': result += '\\'; break;
+                    case 't': result += '\t'; break;
+                    case 'r': result += '\r'; break;
+                    case '/': result += '/'; break;
+                    default: result += ch;
+                }
+                inEscape = false;
+            } else if (ch === '\\') {
+                inEscape = true;
+            } else if (ch === '"') {
+                // 字符串结束
+                return result;
+            } else {
+                result += ch;
+            }
+        }
+        // 没找到结束引号（截断了），返回已提取的部分
+        return result.length > 0 ? result : null;
+    }
+
+    // ---- 状态机：提取字符串数组 ----
+    function extractStringArrayField(text, fieldName) {
+        const pattern = new RegExp(`"${fieldName}"\\s*:\\s*\\[`);
+        const match = text.match(pattern);
+        if (!match) return null;
+
+        const startIndex = match.index + match[0].length;
+        const items = [];
+        let i = startIndex;
+        let inString = false;
+        let inEscape = false;
+        let current = '';
+
+        while (i < text.length) {
+            const ch = text[i];
+
+            if (inEscape) {
+                switch (ch) {
+                    case 'n': current += '\n'; break;
+                    case '"': current += '"'; break;
+                    case '\\': current += '\\'; break;
+                    default: current += ch;
+                }
+                inEscape = false;
+                i++;
+                continue;
+            }
+
+            if (ch === '\\' && inString) {
+                inEscape = true;
+                i++;
+                continue;
+            }
+
+            if (ch === '"') {
+                if (!inString) {
+                    inString = true;
+                    current = '';
+                } else {
+                    inString = false;
+                    items.push(current);
+                    current = '';
+                }
+                i++;
+                continue;
+            }
+
+            if (!inString && ch === ']') break; // 数组结束
+
+            if (inString) {
+                current += ch;
+            }
+            i++;
+        }
+
+        // 如果截断了，正在收集的字符串也保留
+        if (inString && current.length > 0) {
+            items.push(current);
+        }
+
+        return items.length > 0 ? items : null;
+    }
+
+    // ---- 状态机：提取 favorChanges ----
+    function extractFavorChanges(text) {
+        const match = text.match(/"favorChanges"\s*:\s*\[/);
+        if (!match) return null;
+
+        const startIndex = match.index + match[0].length;
+        const changes = [];
+
+        let i = startIndex;
+        while (i < text.length) {
+            // 跳过空白和逗号
+            while (i < text.length && /[\s,]/.test(text[i])) i++;
+            if (i >= text.length || text[i] === ']') break;
+
+            if (text[i] === '{') {
+                // 解析一个对象
+                const obj = {};
+                i++; // 跳过 {
+
+                while (i < text.length && text[i] !== '}') {
+                    // 跳过空白和逗号
+                    while (i < text.length && /[\s,]/.test(text[i])) i++;
+                    if (text[i] === '}' || i >= text.length) break;
+
+                    // 读取key
+                    if (text[i] === '"') {
+                        const key = readJSONString(text, i);
+                        if (!key) break;
+                        i = key.endIndex;
+
+                        // 跳过 :
+                        while (i < text.length && /[\s:]/.test(text[i])) i++;
+
+                        // 读取value
+                        if (text[i] === '"') {
+                            const val = readJSONString(text, i);
+                            if (val) {
+                                obj[key.value] = val.value;
+                                i = val.endIndex;
+                            } else break;
+                        } else if (/[-\d]/.test(text[i])) {
+                            // 数字
+                            let numStr = '';
+                            while (i < text.length && /[-\d.]/.test(text[i])) {
+                                numStr += text[i];
+                                i++;
+                            }
+                            obj[key.value] = parseFloat(numStr) || 0;
+                        } else {
+                            i++;
+                        }
+                    } else {
+                        i++;
+                    }
+                }
+                if (text[i] === '}') i++; // 跳过 }
+
+                if (obj.name !== undefined && obj.change !== undefined) {
+                    changes.push({
+                        name: obj.name,
+                        change: typeof obj.change === 'number' ? obj.change : parseInt(obj.change) || 0,
+                        hint: obj.hint || ''
+                    });
+                }
+            } else {
+                i++;
+            }
+        }
+
+        return changes.length > 0 ? changes : null;
+    }
+
+    // ---- 辅助：读取JSON字符串（返回value和结束位置） ----
+    function readJSONString(text, startPos) {
+        if (text[startPos] !== '"') return null;
+
+        let i = startPos + 1;
+        let result = '';
+        let inEscape = false;
+
+        while (i < text.length) {
+            const ch = text[i];
+            if (inEscape) {
+                switch (ch) {
+                    case 'n': result += '\n'; break;
+                    case '"': result += '"'; break;
+                    case '\\': result += '\\'; break;
+                    default: result += ch;
+                }
+                inEscape = false;
+            } else if (ch === '\\') {
+                inEscape = true;
+            } else if (ch === '"') {
+                return { value: result, endIndex: i + 1 };
+            } else {
+                result += ch;
+            }
+            i++;
+        }
+        // 截断了
+        return result.length > 0 ? { value: result, endIndex: i } : null;
+    }
+
+    // ---- 提取简单对象字段（world, system等）----
+    function extractObjectField(text, fieldName) {
+        const pattern = new RegExp(`"${fieldName}"\\s*:\\s*\\{`);
+        const match = text.match(pattern);
+        if (!match) return null;
+
+        // 用状态机找到这个对象的范围
+        const startIndex = match.index + match[0].length - 1; // 从 { 开始
+        let depth = 0;
+        let inString = false;
+        let inEscape = false;
+        let endIndex = -1;
+
+        for (let i = startIndex; i < text.length; i++) {
+            const ch = text[i];
+            if (inEscape) { inEscape = false; continue; }
+            if (ch === '\\') { inEscape = true; continue; }
+            if (ch === '"') { inString = !inString; continue; }
+            if (inString) continue;
+            if (ch === '{') depth++;
+            if (ch === '}') {
+                depth--;
+                if (depth === 0) { endIndex = i; break; }
+            }
+        }
+
+        if (endIndex !== -1) {
+            const jsonStr = text.slice(startIndex, endIndex + 1);
+            try { return JSON.parse(jsonStr); } catch (e) { }
+
+            // JSON.parse失败，手工提取各字段
+            const obj = {};
+            const fieldPattern = /"(\w+)"\s*:\s*"([^"\\]*(?:\\.[^"\\]*)*)"/g;
+            let fm;
+            while ((fm = fieldPattern.exec(jsonStr)) !== null) {
+                obj[fm[1]] = fm[2].replace(/\\n/g, '\n').replace(/\\"/g, '"');
+            }
+            return Object.keys(obj).length > 0 ? obj : null;
+        }
+
+        // 截断了，尝试提取已有字段
+        const partial = text.slice(startIndex);
+        const obj = {};
+        const fieldPattern = /"(\w+)"\s*:\s*"([^"\\]*(?:\\.[^"\\]*)*)"/g;
+        let fm;
+        while ((fm = fieldPattern.exec(partial)) !== null) {
+            obj[fm[1]] = fm[2].replace(/\\n/g, '\n').replace(/\\"/g, '"');
+        }
+        return Object.keys(obj).length > 0 ? obj : null;
+    }
+
+    // ---- 提取 targets 数组 ----
+    function extractTargets(text) {
+        const match = text.match(/"targets"\s*:\s*\[/);
+        if (!match) return null;
+
+        const startIndex = match.index + match[0].length;
+        const targets = [];
+
+        // 找到每个 {...} 对象
+        let i = startIndex;
+        while (i < text.length) {
+            while (i < text.length && text[i] !== '{' && text[i] !== ']') i++;
+            if (i >= text.length || text[i] === ']') break;
+
+            // 找配对的 }
+            const objStart = i;
+            let depth = 0;
+            let inStr = false;
+            let esc = false;
+            let objEnd = -1;
+
+            for (let j = objStart; j < text.length; j++) {
+                if (esc) { esc = false; continue; }
+                if (text[j] === '\\') { esc = true; continue; }
+                if (text[j] === '"') { inStr = !inStr; continue; }
+                if (inStr) continue;
+                if (text[j] === '{') depth++;
+                if (text[j] === '}') { depth--; if (depth === 0) { objEnd = j; break; } }
+            }
+
+            if (objEnd !== -1) {
+                const objStr = text.slice(objStart, objEnd + 1);
+                try {
+                    const target = JSON.parse(objStr);
+                    if (target.name) {
+                        targets.push({
+                            name: target.name,
+                            identity: target.identity || '',
+                            description: target.description || '',
+                            favor: typeof target.favor === 'number' ? target.favor : parseInt(target.favor) || 0
+                        });
+                    }
+                } catch (e) {
+                    // JSON.parse失败，用正则提取
+                    const name = extractStringField(objStr, 'name');
+                    if (name) {
+                        targets.push({
+                            name: name,
+                            identity: extractStringField(objStr, 'identity') || '',
+                            description: extractStringField(objStr, 'description') || '',
+                            favor: parseInt(extractStringField(objStr, 'favor')) || 0
+                        });
+                    }
+                }
+                i = objEnd + 1;
+            } else {
+                // 截断了，尝试提取部分
+                const partial = text.slice(objStart);
+                const name = extractStringField(partial, 'name');
+                if (name) {
+                    targets.push({
+                        name: name,
+                        identity: extractStringField(partial, 'identity') || '',
+                        description: extractStringField(partial, 'description') || '',
+                        favor: parseInt(extractStringField(partial, 'favor')) || 0
+                    });
+                }
+                break;
+            }
+        }
+
+        return targets.length > 0 ? targets : null;
+    }
+
+    // ==================== 🔧 公共好感度处理函数 ====================
+    function processFavorChanges(favorChanges) {
+        if (!favorChanges) return;
+
+        favorChanges.forEach(change => {
+            const target = gameState.targets.find(t => t.name === change.name || change.name.includes(t.name) || t.name.includes(change.name));
+            if (target) {
+                target.favor = Math.max(-100, Math.min(100, target.favor + change.change));
+
+                if (change.hint) {
+                    gameState.systemMessages.push({
+                        type: 'system',
+                        content: change.hint
+                    });
+                }
+
+                // ✅ 统一的征服检查
+                if (target.favor >= 100 && !target.conquered) {
+                    target.conquered = true;
+
+                    gameState.systemMessages.push({
+                        type: 'system',
+                        content: `叮~ 检测到【${target.name}】好感度已满！🎉\n\n你可以选择继续游玩本世界，或点击右上角【➤】按钮进入下一世界~`
+                    });
+
+                    showNextWorldButton();
+                }
+            }
+        });
+    }
+
+    // ✅ 读档/初始化时恢复按钮状态
+    function checkConquestStatus() {
+        const conqueredTarget = gameState.targets.find(t => t.conquered || t.favor >= 100);
+        if (conqueredTarget) {
+            conqueredTarget.conquered = true;
+            showNextWorldButton();
+        }
+    }
+
+    // 实时更新内容
+    function updateStreamingContent(fullText) {
+        const story = extractStoryStreaming(fullText);
+
+        if (story && story.length > 0) {
+            TypewriterBuffer.push(story);
+        }
+    }
+
+    // 完成流式
+    function finishStreamingCard(parsedData, onFinish) {
+        TypewriterBuffer.onComplete = () => {
+            completeStoryCard(parsedData);
+            if (onFinish) {
+                setTimeout(onFinish, 300);
+            }
+        };
+
+        if (TypewriterBuffer.isFinished()) {
+            completeStoryCard(parsedData);
+            if (onFinish) {
+                setTimeout(onFinish, 300);
+            }
+        }
+    }
+
+    // 完成卡片
+    function completeStoryCard(parsedData) {
+            const contentEl = document.getElementById('streamingContent');
+            if (!contentEl) return;
+
+            if (parsedData && parsedData.story) {
+                contentEl.innerHTML = formatStory(parsedData.story);
+                contentEl.removeAttribute('id');
+
+                // 🆕 记录到回顾历史
+                if (!gameState.storyHistory) gameState.storyHistory = [];
+                gameState.storyHistory.push({
+                    story: parsedData.story,
+                    world: gameState.world.name || gameState.world.type || `世界${gameState.currentWorld}`,
+                    time: new Date().toLocaleTimeString()
+                });
+            }
+        }
+
+
+
+        let gameState = {
+            // 玩家信息
+            player: {
+                name: '',
+                age: '',
+                appearance: '',
+                personality: ''
+            },
+            storySummary: {
+                keyPlots: [],      // 关键剧情
+                favorHistory: [],  // 好感变化记录
+                flags: {}          // 重要标记
+            },
+
+            customOpening: '',
+
+            // 当前世界
+            currentWorld: 1,
+            world: {
+                type: '',
+                name: '',
+                description: '',
+                playerIdentity: ''
+            },
+
+            // 攻略对象
+            targets: [],
+
+            // 系统对话记录
+            systemMessages: [],
+
+            // 对话历史
+            conversationHistory: [],
+            // 在 gameState 里加上
+            storyHistory: [],  // 🆕 剧情回顾记录
+
+
+            // Token计数
+            tokenCount: 0,
+            maxTokens: 4000,
+
+            // 生成状态
+            isGenerating: false
+        };
+
+        let apiSettings = {
+            url: 'https://api.openai.com/v1',
+            key: '',
+            model: 'gpt-4',
+            temperature: 0.85,
+            customStyle: ''
+        };
+
+        let displaySettings = {
+                fontSize: 15,
+                showMeteor: true
+            };
+
+    // 🆕 新增函数
+    function updateReviewModal() {
+        const reviewContent = document.getElementById('reviewContent');
+
+        if (!gameState.storyHistory || gameState.storyHistory.length === 0) {
+            reviewContent.innerHTML = '<p style="color:rgba(255,255,255,0.5);text-align:center;padding:30px;">暂无剧情记录</p>';
+            return;
+        }
+
+        reviewContent.innerHTML = gameState.storyHistory.map((item, index) => `
+        <div class="world-card" style="margin-bottom:12px;">
+            <div class="world-card-title">
+                <svg><use href="#icon-star"/></svg>
+                第 ${index + 1} 段
+                ${item.world ? '· ' + item.world : ''}
+            </div>
+            <div class="world-card-content" style="font-size:13px;line-height:1.8;max-height:200px;overflow-y:auto;">
+                ${formatStory(item.story)}
+            </div>
+            ${item.choice ? `<div style="margin-top:8px;font-size:11px;color:var(--blue-light);">▸ 选择：${item.choice}</div>` : ''}
+        </div>
+    `).join('');
+    }
+
+        // ==================== 页面控制 ====================
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+        }
+
+       
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function showLoading(show, text = '正在生成剧情...') {
+            const overlay = document.getElementById('loadingOverlay');
+            document.getElementById('loadingText').textContent = text;
+            if (show) {
+                overlay.classList.add('active');
+            } else {
+                overlay.classList.remove('active');
+            }
+        }
+
+        // 剧情区域加载状态
+        let loadingTimer = null;
+        let loadingSeconds = 0;
+
+        function showStoryLoading(show) {
+            const storyContent = document.getElementById('storyContent');
+            const choicesArea = document.getElementById('choicesArea');
+
+            if (show) {
+                gameState.isGenerating = true;
+                loadingSeconds = 0;
+
+                storyContent.innerHTML = `
+    <div class="story-loading">
+        <div class="story-loading-spinner"></div>
+        <div class="story-loading-text">正在生成剧情...</div>
+        <div class="story-loading-time">已等待 <span id="loadingSeconds">0</span> 秒</div>
+        <button class="cancel-btn" onclick="cancelGeneration()">取消生成</button>
+    </div>
+`;
+
+
+                choicesArea.classList.add('disabled');
+
+                loadingTimer = setInterval(() => {
+                    loadingSeconds++;
+                    const el = document.getElementById('loadingSeconds');
+                    if (el) el.textContent = loadingSeconds;
+                }, 1000);
+            } else {
+                gameState.isGenerating = false;
+                choicesArea.classList.remove('disabled');
+
+                if (loadingTimer) {
+                    clearInterval(loadingTimer);
+                    loadingTimer = null;
+                }
+            }
+        }
+
+        // ==================== 设置滑块 ====================
+        function updateTemperature() {
+            const value = document.getElementById('temperatureSlider').value / 100;
+            document.getElementById('temperatureValue').textContent = value.toFixed(2);
+            apiSettings.temperature = value;
+        }
+
+        function updateFontSize() {
+            const value = document.getElementById('fontSizeSlider').value;
+            document.getElementById('fontSizeValue').textContent = value + 'px';
+            displaySettings.fontSize = parseInt(value);
+            applyFontSize();
+        }
+
+        function applyFontSize() {
+            document.querySelector('.story-content').style.fontSize = displaySettings.fontSize + 'px';
+        }
+
+        // ==================== 随机生成玩家 ====================
+        function randomizePlayer() {
+                const names = [
+                    '林枝', '苏晚', '顾念', '沈鹿', '姜柠', '白露', '云栀', '许漾',
+                    '温岁', '谢拾', '裴灼', '宋时雨', '纪明珠', '傅言', '陆瑶', '叶声',
+                    '乔晚棠', '贺兰雪', '殷若', '楚辞', '闻人清', '祝卿安', '萧念', '黎浅',
+                    '江停', '柳扶风', '容与', '程织', '顾九', '宁初'
+                ];
+                const ages = ['18岁', '19岁', '20岁', '21岁', '22岁', '23岁', '24岁', '25岁', '26岁'];
+                const appearances = [
+                    '肉感微胖，偏可爱性感风',
+                    '清冷淡颜，气质出尘',
+                    '娇小可爱，软萌类型',
+                    '高挑冷艳，御姐气质',
+                    '温婉秀气，邻家女孩',
+                    '妩媚妖艳，风情万种',
+                    '少年感十足，清爽干净',
+                    '英气飒爽，帅气中性风',
+                    '柔弱纤细，楚楚可怜型',
+                    '甜酷混搭，辣妹风格',
+                    '古典美人，端庄大气',
+                    '精灵系长相，灵动俏皮',
+                    '冰山美人，拒人千里',
+                    '奶凶奶凶的，小狼狗型',
+                    '天然呆脸，无辜感满满',
+                    '骨相优越，高级厌世脸'
+                ];
+                const personalities = [
+                    '外热内冷，看似好相处实则有自己的坚持',
+                    '软萌可爱，实则腹黑，喜欢暗中观察',
+                    '高冷话少，但对在意的人很温柔',
+                    '大大咧咧，神经大条，但关键时刻很靠谱',
+                    '温柔体贴，善解人意，但有自己的底线',
+                    '毒舌傲娇，嘴硬心软',
+                    '社恐严重，但内心戏很丰富',
+                    '表面乖巧听话，实际反骨第一名',
+                    '疯批美人，情绪不稳定，时哭时笑',
+                    '老好人性格，不懂拒绝但内心很累',
+                    '理性冷静，逻辑怪，对感情迟钝',
+                    '野心勃勃，不甘平庸，什么都想赢',
+                    '懒散佛系，对什么都提不起兴趣',
+                    '话多嘴甜，社交牛，谁都能聊两句',
+                    '慢热闷骚，熟了之后判若两人',
+                    '中二少女，脑子里全是奇怪的幻想'
+                ];
+
+                document.getElementById('playerName').value = names[Math.floor(Math.random() * names.length)];
+                document.getElementById('playerAge').value = ages[Math.floor(Math.random() * ages.length)];
+                document.getElementById('playerAppearance').value = appearances[Math.floor(Math.random() * appearances.length)];
+                document.getElementById('playerPersonality').value = personalities[Math.floor(Math.random() * personalities.length)];
+            }
+
+
+        // ==================== 游戏核心逻辑 ====================
+        async function startGame() {
+                // 收集玩家信息
+                // 不填的项从随机池里取
+            const randomPick = arr => arr[Math.floor(Math.random() * arr.length)];
+            const randNames = [
+                '林枝', '苏晚', '顾念', '沈鹿', '姜柠', '白露', '云栀', '许漾',
+                '温岁', '谢拾', '裴灼', '宋时雨', '纪明珠', '傅言', '陆瑶', '叶声',
+                '乔晚棠', '贺兰雪', '殷若', '楚辞', '闻人清', '祝卿安', '萧念', '黎浅',
+                '江停', '柳扶风', '容与', '程织', '顾九', '宁初'
+            ];
+            const randAges = ['18岁', '19岁', '20岁', '21岁', '22岁', '23岁', '24岁', '25岁', '26岁'];
+            const randAppearances = [
+                '肉感微胖，偏可爱性感风', '清冷淡颜，气质出尘', '娇小可爱，软萌类型',
+                '高挑冷艳，御姐气质', '温婉秀气，邻家女孩', '妩媚妖艳，风情万种',
+                '少年感十足，清爽干净', '英气飒爽，帅气中性风', '柔弱纤细，楚楚可怜型',
+                '甜酷混搭，辣妹风格', '古典美人，端庄大气', '精灵系长相，灵动俏皮',
+                '冰山美人，拒人千里', '奶凶奶凶的，小狼狗型', '天然呆脸，无辜感满满',
+                '骨相优越，高级厌世脸'
+            ];
+            const randPersonalities = [
+                '外热内冷，看似好相处实则有自己的坚持', '软萌可爱，实则腹黑，喜欢暗中观察',
+                '高冷话少，但对在意的人很温柔', '大大咧咧，神经大条，但关键时刻很靠谱',
+                '温柔体贴，善解人意，但有自己的底线', '毒舌傲娇，嘴硬心软',
+                '社恐严重，但内心戏很丰富', '表面乖巧听话，实际反骨第一名',
+                '疯批美人，情绪不稳定，时哭时笑', '老好人性格，不懂拒绝但内心很累',
+                '理性冷静，逻辑怪，对感情迟钝', '野心勃勃，不甘平庸，什么都想赢',
+                '懒散佛系，对什么都提不起兴趣', '话多嘴甜，社交牛，谁都能聊两句',
+                '慢热闷骚，熟了之后判若两人', '中二少女，脑子里全是奇怪的幻想'
+            ];
+
+            gameState.player = {
+                name: document.getElementById('playerName').value || randomPick(randNames),
+                age: document.getElementById('playerAge').value || randomPick(randAges),
+                appearance: document.getElementById('playerAppearance').value || randomPick(randAppearances),
+                personality: document.getElementById('playerPersonality').value || randomPick(randPersonalities)
+            };
+
+
+                gameState.customOpening = document.getElementById('customOpening')?.value || '';
+
+                gameState.currentWorld = 1;
+                gameState.targets = [];
+                gameState.systemMessages = [];
+                gameState.conversationHistory = [];
+
+                showPage('gamePage');
+
+                // 构建传给后端的 gameState（开局）
+                const openingGameState = {
+                    player: gameState.player,
+                    currentWorld: gameState.currentWorld,
+                    world: gameState.world || {},
+                    targets: [],
+                    storySummary: { keyPlots: [], favorHistory: [], flags: {} },
+                    customOpening: gameState.customOpening,
+                    customStyle: apiSettings.customStyle || ''
+                };
+
+                try {
+                    document.getElementById('storyContent').innerHTML = '';
+                    createStreamingCard();
+                    let fullResponse = '';
+                    const response = await GameAPI.gameChat('kuaichuan', 'opening', openingGameState, {
+                        conversationHistory: [],
+                        userMessage: '',
+                        stream: true,
+                        temperature: apiSettings.temperature,
+                        antiRepeat: true,
+                        onChunk: (chunk) => {
+                            fullResponse = chunk;
+                            updateStreamingContent(chunk);
+                        }
+                    });
+                    fullResponse = response || fullResponse;
+                    const data = parseAIResponse(fullResponse);
+
+                    if (data) {
+                        // 更新世界信息
+                        if (data.world) {
+                            gameState.world = data.world;
+                            updateWorldTitle();
+                        }
+
+                        // 保存系统性格 + 显示开场白
+                        if (data.system) {
+                            gameState.systemPersonality = data.system;
+                            if (data.system.greeting) {
+                                gameState.systemMessages.push({
+                                    type: 'system',
+                                    content: data.system.greeting
+                                });
+                            }
+                        }
+
+                        // 更新攻略对象
+                        if (data.targets) {
+                            gameState.targets = data.targets;
+                        }
+
+                        // 系统消息
+                        if (data.systemMessage) {
+                            gameState.systemMessages.push({
+                                type: 'system',
+                                content: data.systemMessage
+                            });
+                        }
+
+                        finishStreamingCard(data, () => {
+                            displayChoices(data.choices || ['A. 继续', 'B. 观察周围', 'C. 保持沉默', 'D. 询问情况']);
+                        });
+
+                        addConversationHistory({
+                            role: 'assistant',
+                            content: fullResponse
+                        });
+                    } else {
+                        if (TypewriterBuffer.displayed.length > 20) {
+                            TypewriterBuffer.flush();
+                            completeStoryCard({ story: TypewriterBuffer.displayed });
+                        } else {
+                            finishStreamingCard({ story: fullResponse });
+                        }
+
+                        const rescuedFavor = extractFavorChanges(fullResponse);
+                        if (rescuedFavor && rescuedFavor.length > 0) {
+                            console.log('✅ 开局抢救到favorChanges:', rescuedFavor);
+                            processFavorChanges(rescuedFavor);
+                        }
+                        const rescuedTargets = extractTargets(fullResponse);
+                        if (rescuedTargets && rescuedTargets.length > 0) {
+                            console.log('✅ 开局抢救到targets:', rescuedTargets);
+                            gameState.targets = rescuedTargets;
+                        }
+                        const rescuedWorld = extractObjectField(fullResponse, 'world');
+                        if (rescuedWorld) {
+                            console.log('✅ 开局抢救到world:', rescuedWorld);
+                            gameState.world = rescuedWorld;
+                            updateWorldTitle();
+                        }
+                        const rescuedSystem = extractObjectField(fullResponse, 'system');
+                        if (rescuedSystem) {
+                            gameState.systemPersonality = rescuedSystem;
+                            if (rescuedSystem.greeting) {
+                                gameState.systemMessages.push({ type: 'system', content: rescuedSystem.greeting });
+                            }
+                        }
+                        const rescuedChoices = extractStringArrayField(fullResponse, 'choices');
+                        if (rescuedChoices && rescuedChoices.length > 0) {
+                            displayChoices(rescuedChoices);
+                        } else {
+                            displayChoices(['A. 继续', 'B. 观察周围', 'C. 保持沉默', 'D. 询问情况']);
+                        }
+                    }
+
+
+                } catch (error) {
+                    // 🆕 显示具体错误
+                    displayError(error, '游戏开局生成');
+                    displayChoices(['A. 重试', 'B. 返回首页']);
+                }
+
+               
+                applyFontSize();
+                updateTokenCount();
+            }
+
+
+
+        async function makeChoice(choiceIndex) {
+                if (isChoosing) {
+                    console.warn('⚠️ 请等待当前选项处理完成');
+                    return;
+                }
+                isChoosing = true;
+
+                try {
+                    const choices = document.querySelectorAll('.choice-btn');
+                    if (!choices[choiceIndex]) {
+                        console.error('选项按钮不存在');
+                        return;
+                    }
+
+                    const choiceText = choices[choiceIndex].querySelector('.choice-text').textContent;
+
+                    // 禁用所有选项按钮
+                    choices.forEach(btn => {
+                        btn.disabled = true;
+                        btn.style.opacity = '0.5';
+                        btn.style.pointerEvents = 'none';
+                    });
+
+                    await processAction(choiceText);
+
+                } catch (error) {
+                    console.error('makeChoice 错误:', error);
+                } finally {
+                    isChoosing = false;
+                }
+            }
+
+        async function sendCustomAction() {
+            const input = document.getElementById('customAction');
+            const action = input.value.trim();
+            if (!action) return;
+            input.value = '';
+            await processAction(action);
+        }
+
+        async function processAction(action) {
+                if (isProcessing) {
+                    console.warn('⚠️ 正在处理中，忽略重复调用');
+                    return;
+                }
+                isProcessing = true;
+
+                try {
+                    if (!GameVip.check()) {
+                        return;
+                    }
+
+                    createStreamingCard();
+
+                    // 🔥 不再在 callAI 之前加历史
+                    const response = await callAI(`玩家选择/行动：${action}`);
+                    const data = parseAIResponse(response);
+
+                    if (data) {
+                        if (data.favorChanges && data.favorChanges.length > 0) {
+                            processFavorChanges(data.favorChanges);
+                        } else {
+                            console.warn('⚠️ AI未返回favorChanges，好感度未更新');
+                        }
+
+
+                        if (data.systemMessage) {
+                            gameState.systemMessages.push({
+                                type: 'system',
+                                content: data.systemMessage
+                            });
+                        }
+
+                        
+                        finishStreamingCard(data, () => {
+                            displayChoices(data.choices || ['A. 继续', 'B. 观察', 'C. 沉默', 'D. 其他']);
+                        });
+
+                    } else {
+                        // story兜底
+                        if (TypewriterBuffer.displayed.length > 20) {
+                            TypewriterBuffer.flush();
+                            completeStoryCard({ story: TypewriterBuffer.displayed });
+                        } else {
+                            finishStreamingCard({ story: response });
+                        }
+
+                        // 🆕 额外抢救favor和choices
+                        const rescuedFavor = extractFavorChanges(response);
+                        if (rescuedFavor && rescuedFavor.length > 0) {
+                            console.log('✅ 额外抢救到favorChanges:', rescuedFavor);
+                            processFavorChanges(rescuedFavor);
+                        }
+
+                        const rescuedChoices = extractStringArrayField(response, 'choices');
+                        if (rescuedChoices && rescuedChoices.length > 0) {
+                            console.log('✅ 额外抢救到choices:', rescuedChoices);
+                            displayChoices(rescuedChoices);
+                        } else {
+                            displayChoices(['A. 继续', 'B. 观察', 'C. 沉默', 'D. 其他']);
+                        }
+                    }
+
+
+
+                    if (data && data.story) {
+                        const summary = `世界${gameState.currentWorld}：${action.substring(0, 15)}...`;
+                        if (!gameState.storySummary) {
+                            gameState.storySummary = { keyPlots: [], favorHistory: [], flags: {} };
+                        }
+                        gameState.storySummary.keyPlots.push(summary);
+                        if (gameState.storySummary.keyPlots.length > 8) {
+                            gameState.storySummary.keyPlots = gameState.storySummary.keyPlots.slice(-8);
+                        }
+                    }
+
+                    // 🔥 callAI 之后再加历史
+                    addConversationHistory({
+                        role: 'user',
+                        content: `玩家选择/行动：${action}`
+                    });
+                    addConversationHistory({
+                        role: 'assistant',
+                        content: response
+                    });
+
+                    // 🔥 自动存档
+                    autoSave();
+
+                    updateTokenCount();
+
+                } catch (error) {
+                    displayError(error, '行动处理');
+                    displayChoices(['A. 重试此次行动', 'B. 选择其他行动']);
+                } finally {
+                    isProcessing = false;
+                }
+            }
+
+
+
+    // 显示"下一世界"按钮
+    function showNextWorldButton() {
+        const btn = document.getElementById('nextWorldBtn');
+        if (btn) {
+            btn.style.display = 'flex';
+            // 添加闪烁提示动画
+            btn.style.animation = 'btn-glow 1.5s ease-in-out infinite';
+        }
+    }
+
+    // 隐藏"下一世界"按钮
+    function hideNextWorldButton() {
+        const btn = document.getElementById('nextWorldBtn');
+        if (btn) {
+            btn.style.display = 'none';
+            btn.style.animation = 'none';
+        }
+    }
+
+    // 确认进入下一世界
+    function confirmNextWorld() {
+        if (confirm('确定要进入下一个世界吗？\n\n当前世界的剧情将无法继续。')) {
+            hideNextWorldButton();
+
+            // 先跳转到结算页
+            const conqueredTarget = gameState.targets.find(t => t.conquered);
+            if (conqueredTarget) {
+                showConquestResult(conqueredTarget);
+            } else {
+                // 如果没找到，直接进入下一世界
+                nextWorld();
+            }
+        }
+    }
+
+        // 显示攻略成功结算
+        function showConquestResult(target) {
+            document.getElementById('resultWorld').textContent = gameState.world.name || gameState.world.type;
+            document.getElementById('resultTarget').textContent = target.name;
+            document.getElementById('resultFavor').textContent = target.favor;
+            showPage('resultPage');
+        }
+
+        // 进入下一世界
+        async function nextWorld() {
+                hideNextWorldButton();
+                gameState.currentWorld++;
+
+                // 清空旧世界的所有数据
+                gameState.targets = [];
+                gameState.systemMessages = [];
+                gameState.storySummary = { keyPlots: [], favorHistory: [], flags: {} };
+                gameState.world = {
+                    type: '',
+                    name: '',
+                    description: '',
+                    playerIdentity: ''
+                };
+                gameState.systemPersonality = null;
+
+                // 清空对话历史，开局由后端构建
+                gameState.conversationHistory = [];
+
+                showPage('gamePage');
+                document.getElementById('storyContent').innerHTML = '';
+
+                updateWorldTitle();
+
+                // 构建传给后端的 gameState（新世界开局）
+                const openingGameState = {
+                    player: gameState.player,
+                    currentWorld: gameState.currentWorld,
+                    world: gameState.world,
+                    targets: [],
+                    storySummary: { keyPlots: [], favorHistory: [], flags: {} },
+                    customOpening: gameState.customOpening || '',
+                    customStyle: apiSettings.customStyle || ''
+                };
+
+                try {
+                    createStreamingCard();
+                    let fullResponse = '';
+                    const response = await GameAPI.gameChat('kuaichuan', 'opening', openingGameState, {
+                        conversationHistory: [],
+                        userMessage: '',
+                        stream: true,
+                        temperature: apiSettings.temperature,
+                        antiRepeat: true,
+                        onChunk: (chunk) => {
+                            fullResponse = chunk;
+                            updateStreamingContent(chunk);
+                        }
+                    });
+                    fullResponse = response || fullResponse;
+                    const data = parseAIResponse(fullResponse);
+
+                    if (data) {
+                        // 更新世界信息
+                        if (data.world) {
+                            gameState.world = data.world;
+                        }
+
+                        // 更新攻略对象
+                        if (data.targets) {
+                            gameState.targets = data.targets;
+                        }
+
+                        // 更新系统性格
+                        if (data.system) {
+                            gameState.systemPersonality = data.system;
+                            if (data.system.greeting) {
+                                gameState.systemMessages.push({
+                                    type: 'system',
+                                    content: data.system.greeting
+                                });
+                            }
+                        }
+
+                        if (data.systemMessage) {
+                            gameState.systemMessages.push({
+                                type: 'system',
+                                content: data.systemMessage
+                            });
+                        }
+
+                        finishStreamingCard(data, () => {
+                            displayChoices(data.choices || ['A. 继续', 'B. 观察周围', 'C. 保持沉默', 'D. 询问情况']);
+                        });
+
+                        addConversationHistory({
+                            role: 'assistant',
+                            content: fullResponse
+                        });
+
+                        updateWorldTitle();
+
+                        console.log('新世界数据:', gameState.world);
+                        console.log('新攻略对象:', gameState.targets);
+                    } else {
+                        if (TypewriterBuffer.displayed.length > 20) {
+                            TypewriterBuffer.flush();
+                            completeStoryCard({ story: TypewriterBuffer.displayed });
+                        } else {
+                            finishStreamingCard({ story: fullResponse });
+                        }
+
+                        const rescuedFavor = extractFavorChanges(fullResponse);
+                        if (rescuedFavor && rescuedFavor.length > 0) {
+                            console.log('✅ 开局抢救到favorChanges:', rescuedFavor);
+                            processFavorChanges(rescuedFavor);
+                        }
+                        const rescuedTargets = extractTargets(fullResponse);
+                        if (rescuedTargets && rescuedTargets.length > 0) {
+                            console.log('✅ 开局抢救到targets:', rescuedTargets);
+                            gameState.targets = rescuedTargets;
+                        }
+                        const rescuedWorld = extractObjectField(fullResponse, 'world');
+                        if (rescuedWorld) {
+                            console.log('✅ 开局抢救到world:', rescuedWorld);
+                            gameState.world = rescuedWorld;
+                            updateWorldTitle();
+                        }
+                        const rescuedSystem = extractObjectField(fullResponse, 'system');
+                        if (rescuedSystem) {
+                            gameState.systemPersonality = rescuedSystem;
+                            if (rescuedSystem.greeting) {
+                                gameState.systemMessages.push({ type: 'system', content: rescuedSystem.greeting });
+                            }
+                        }
+                        const rescuedChoices = extractStringArrayField(fullResponse, 'choices');
+                        if (rescuedChoices && rescuedChoices.length > 0) {
+                            displayChoices(rescuedChoices);
+                        } else {
+                            displayChoices(['A. 继续', 'B. 观察周围', 'C. 保持沉默', 'D. 询问情况']);
+                        }
+                    }
+
+
+                } catch (error) {
+                    // 显示具体错误
+                    displayError(error, '新世界生成');
+                    displayChoices(['A. 重试', 'B. 返回首页']);
+                }
+
+               
+                updateTokenCount();
+            }
+
+
+        // ==================== 工具按钮 ====================
+        async function regenerateStory() {
+                if (gameState.conversationHistory.length < 2) return;
+
+                gameState.conversationHistory.pop();
+
+                document.getElementById('storyContent').innerHTML = '';
+                createStreamingCard();
+
+                try {
+                    const lastUserMessage = gameState.conversationHistory[gameState.conversationHistory.length - 1];
+                    const response = await callAI(lastUserMessage.content);
+                    const data = parseAIResponse(response);
+
+                    if (data) {
+                        if (data.favorChanges) {
+                            processFavorChanges(data.favorChanges);
+                        }
+
+                        finishStreamingCard(data, () => {
+                            displayChoices(data.choices || ['A. 继续', 'B. 观察', 'C. 沉默', 'D. 其他']);
+                        });
+                    } else {
+                        if (TypewriterBuffer.displayed.length > 20) {
+                            TypewriterBuffer.flush();
+                            completeStoryCard({ story: TypewriterBuffer.displayed });
+                        } else {
+                            finishStreamingCard({ story: response });
+                        }
+
+                        const rescuedFavor = extractFavorChanges(response);
+                        if (rescuedFavor && rescuedFavor.length > 0) {
+                            processFavorChanges(rescuedFavor);
+                        }
+                        const rescuedChoices = extractStringArrayField(response, 'choices');
+                        if (rescuedChoices && rescuedChoices.length > 0) {
+                            displayChoices(rescuedChoices);
+                        } else {
+                            displayChoices(['A. 继续', 'B. 观察', 'C. 沉默', 'D. 其他']);
+                        }
+                    }
+
+
+
+                    // 🔥 只加 assistant（user 消息还在历史里）
+                    addConversationHistory({
+                        role: 'assistant',
+                        content: response
+                    });
+                } catch (error) {
+                    displayError(error, '重新生成剧情');
+                    displayChoices(['A. 再试一次', 'B. 放弃重新生成']);
+                }
+
+                updateTokenCount();
+            }
+    // ==================== 自动存档 ====================
+    function autoSave() {
+        try {
+            const autoSaveData = {
+                world: gameState.currentWorld,
+                time: new Date().toLocaleString(),
+                state: JSON.stringify(gameState),
+                isAuto: true
+            };
+            localStorage.setItem('conquest_autoSave', JSON.stringify(autoSaveData));
+            console.log('💾 自动存档完成');
+        } catch (e) {
+            console.warn('自动存档失败:', e);
+            try {
+                const lightState = { ...gameState };
+                if (lightState.conversationHistory.length > 30) {
+                    lightState.conversationHistory = [
+                        lightState.conversationHistory[0],
+                        ...lightState.conversationHistory.slice(-20)
+                    ];
+                }
+                const lightData = {
+                    world: gameState.currentWorld,
+                    time: new Date().toLocaleString(),
+                    state: JSON.stringify(lightState),
+                    isAuto: true
+                };
+                localStorage.setItem('conquest_autoSave', JSON.stringify(lightData));
+                console.log('💾 轻量自动存档完成');
+            } catch (e2) {
+                console.error('自动存档彻底失败:', e2);
+            }
+        }
+    }
+
+    function loadAutoSave() {
+        const autoSave = localStorage.getItem('conquest_autoSave');
+        if (!autoSave) {
+            alert('自动存档不存在');
+            return;
+        }
+
+        const auto = JSON.parse(autoSave);
+        gameState = JSON.parse(auto.state);
+        closeModal('saveModal');
+        showPage('gamePage');
+        updateWorldTitle();
+        applyFontSize();
+        updateTokenCount();
+
+        const lastAI = gameState.conversationHistory.filter(m => m.role === 'assistant').pop();
+        if (lastAI) {
+            const data = parseAIResponse(lastAI.content);
+            if (data) {
+                displayStory(data.story || lastAI.content);
+                displayChoices(data.choices || ['A. 继续', 'B. 观察', 'C. 沉默', 'D. 其他']);
+            } else {
+                displayStory(lastAI.content);
+                displayChoices(['A. 继续', 'B. 观察', 'C. 沉默', 'D. 其他']);
+            }
+        }
+
+        checkConquestStatus();
+        alert('自动存档读取成功！');
+    }
+
+    function deleteAutoSave() {
+        if (!confirm('确定删除自动存档？')) return;
+        localStorage.removeItem('conquest_autoSave');
+        updateSaveModal();
+    }
+
+        async function continueStory() {
+                createStreamingCard();
+
+                try {
+                    const response = await callAI('继续剧情发展');
+                    const data = parseAIResponse(response);
+
+                    if (data) {
+                        if (data.favorChanges) {
+                            processFavorChanges(data.favorChanges);
+                        }
+
+                        finishStreamingCard(data, () => {
+                            if (data.choices) {
+                                displayChoices(data.choices);
+                            }
+                        });
+                    } else {
+                        if (TypewriterBuffer.displayed.length > 20) {
+                            TypewriterBuffer.flush();
+                            completeStoryCard({ story: TypewriterBuffer.displayed });
+                        } else {
+                            finishStreamingCard({ story: response });
+                        }
+
+                        const rescuedFavor = extractFavorChanges(response);
+                        if (rescuedFavor && rescuedFavor.length > 0) {
+                            processFavorChanges(rescuedFavor);
+                        }
+                        const rescuedChoices = extractStringArrayField(response, 'choices');
+                        if (rescuedChoices && rescuedChoices.length > 0) {
+                            displayChoices(rescuedChoices);
+                        } else {
+                            displayChoices(['A. 继续', 'B. 观察', 'C. 沉默', 'D. 其他']);
+                        }
+                    }
+
+                    
+
+
+                    // 🔥 callAI 之后再加历史
+                    addConversationHistory({
+                        role: 'user',
+                        content: '继续剧情发展'
+                    });
+                    addConversationHistory({
+                        role: 'assistant',
+                        content: response
+                    });
+
+                    // 🔥 自动存档
+                    autoSave();
+
+                } catch (error) {
+                    displayError(error, '继续剧情');
+                }
+
+                updateTokenCount();
+            }
+
+
+    // 加在 script 开头
+    function showToast(message, duration = 2000) {
+        const toast = document.createElement('div');
+        toast.textContent = message;
+        toast.style.cssText = `
+        position: fixed;
+        bottom: 100px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(45, 27, 78, 0.95);
+        color: #E0C3FC;
+        padding: 10px 20px;
+        border-radius: 20px;
+        font-size: 13px;
+        z-index: 9999;
+        border: 1px solid rgba(224, 195, 252, 0.3);
+        box-shadow: 0 4px 15px rgba(224, 195, 252, 0.3);
+    `;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), duration);
+    }
+
+        function deleteLastMessage() {
+            if (gameState.conversationHistory.length <= 2) {
+                alert('已经是最开始了，无法删除');
+                return;
+            }
+
+            gameState.conversationHistory.pop();
+            gameState.conversationHistory.pop();
+
+            const lastAI = gameState.conversationHistory[gameState.conversationHistory.length - 1];
+            if (lastAI && lastAI.role === 'assistant') {
+                const data = parseAIResponse(lastAI.content);
+                if (data) {
+                    displayStory(data.story || lastAI.content);
+                    displayChoices(data.choices || ['A. 继续', 'B. 观察', 'C. 沉默', 'D. 其他']);
+                } else {
+                    displayStory(lastAI.content);
+                    displayChoices(['A. 继续', 'B. 观察', 'C. 沉默', 'D. 其他']);
+                }
+            }
+
+            updateTokenCount();
+        }
+
+        // ==================== 上下文压缩 ====================
+        async function compressContext() {
+                if (gameState.conversationHistory.length < 30) {
+                    showToast('对话还很短，暂时不需要压缩');
+                    return;
+                }
+
+                showToast('📦 正在后台压缩对话...');
+
+                const characters = gameState.targets.map(t => ({
+                    name: t.name,
+                    role: t.identity || '攻略对象'
+                }));
+                characters.unshift({ name: gameState.player.name, role: '玩家/穿越者' });
+
+                try {
+                    const systemMsg = gameState.conversationHistory[0];
+                    const allMsgs = gameState.conversationHistory.slice(1);
+
+                    const storyHistory = allMsgs.map((msg, i) => ({
+                        day: Math.floor(i / 2) + 1,
+                        summary: msg.content.substring(0, 200),
+                        story: msg.content
+                    }));
+
+                    const result = await GameAPI.compressSmart(storyHistory, {
+                        gameName: '快穿攻略',
+                        characters: characters,
+                        gameContext: `当前世界：${gameState.world.name || gameState.world.type}，玩家身份：${gameState.world.playerIdentity}`,
+                        maxLength: 1500,
+                        keepRecent: 50
+                    });
+
+                    if (result) {
+                        const recentMsgs = gameState.conversationHistory.slice(-50);
+                        gameState.conversationHistory = [
+                            systemMsg,
+                            {
+                                role: 'assistant',
+                                content: `【剧情回顾】${result.compressed[0].summary}\n\n当前世界：${gameState.world.name || gameState.world.type}`
+                            },
+                            ...recentMsgs
+                        ];
+
+                        gameState.storySummary.keyPlots = [result.compressed[0].summary.substring(0, 200)];
+
+                        updateTokenCount();
+                        showToast('✅ AI智能压缩完成！');
+                    } else {
+                        showToast('暂时不需要压缩');
+                    }
+                } catch (error) {
+                    console.error('压缩失败:', error);
+
+                    const systemMsg = gameState.conversationHistory[0];
+                    const recentMsgs = gameState.conversationHistory.slice(-50);
+                    gameState.conversationHistory = [systemMsg, ...recentMsgs];
+                    updateTokenCount();
+
+                    showToast('⚠️ 已简单裁剪对话');
+                }
+            }
+
+
+    // 🆕 添加对话历史（自动检查压缩）
+    function addConversationHistory(message) {
+            gameState.conversationHistory.push(message);
+
+            // 🔥 200条才自动压缩（之前是20条）
+            if (gameState.conversationHistory.length > 200 && !gameState._isCompressing) {
+                gameState._isCompressing = true;
+                console.log('📦 对话超过200条，自动压缩');
+                compressContext().finally(() => {
+                    gameState._isCompressing = false;
+                });
+            }
+        }
+
+
+        
+        // ==================== AI调用 ====================
+            async function callAI(userMessage, isCompression = false) {
+                    // 构建传给后端的 gameState
+                    const chatGameState = {
+                        player: gameState.player,
+                        currentWorld: gameState.currentWorld,
+                        world: gameState.world,
+                        targets: (gameState.targets || []).map(t => ({
+                            name: t.name,
+                            identity: t.identity,
+                            description: t.description,
+                            favor: t.favor
+                        })),
+                        storySummary: gameState.storySummary || { keyPlots: [], favorHistory: [], flags: {} },
+                        customOpening: gameState.customOpening,
+                        customStyle: apiSettings.customStyle || ''
+                    };
+
+                    try {
+                        if (isCompression) {
+                            // 简单非流式调用（系统聊天等）
+                            const content = await GameAPI.gameChat('kuaichuan', 'story', chatGameState, {
+                                conversationHistory: [],
+                                userMessage: userMessage,
+                                stream: false,
+                                temperature: apiSettings.temperature,
+                                antiRepeat: true
+                            });
+                            return content;
+                        }
+
+                        let fullResponse = '';
+
+                        const response = await GameAPI.gameChat('kuaichuan', 'story', chatGameState, {
+                            conversationHistory: gameState.conversationHistory,
+                            userMessage: userMessage,
+                            stream: true,
+                            temperature: apiSettings.temperature,
+                            antiRepeat: true,
+                            onChunk: (chunk) => {
+                                fullResponse = chunk;
+                                updateStreamingContent(chunk);
+                            }
+                        });
+
+                        fullResponse = response || fullResponse;
+                        return fullResponse;
+
+                    } catch (error) {
+                        console.error('AI调用失败:', error);
+                        GameAPI.handleError(error);
+                        throw error;
+                    }
+                }
+
+
+        // ==================== JSON安全解析（状态机版本） ====================
+            function safeJSONParse(str) {
+                if (!str || typeof str !== 'string') return null;
+                try {
+                    let s = String(str).trim();
+
+                    // 1) 去掉 ```json / ``` 包裹
+                    if (s.startsWith('```')) {
+                        s = s.replace(/^```json/i, '').replace(/^```/, '').trim();
+                    }
+                    if (s.endsWith('```')) {
+                        s = s.slice(0, -3).trim();
+                    }
+
+                    // 2) 直接尝试解析
+                    const tryParse = (text) => {
+                        if (!text) return null;
+                        try { return JSON.parse(text); } catch { return null; }
+                    };
+
+                    let result = tryParse(s);
+                    if (result) return result;
+
+                    // 3) 状态机提取第一个完整 {...}
+                    const firstBrace = s.indexOf('{');
+                    if (firstBrace !== -1) {
+                        let depth = 0;
+                        let inString = false;
+                        let escapeNext = false;
+                        let endIndex = -1;
+
+                        for (let i = firstBrace; i < s.length; i++) {
+                            const ch = s[i];
+                            if (escapeNext) { escapeNext = false; continue; }
+                            if (ch === '\\') { escapeNext = true; continue; }
+                            if (ch === '"') { inString = !inString; }
+                            if (inString) continue;
+                            if (ch === '{') depth++;
+                            if (ch === '}') {
+                                depth--;
+                                if (depth === 0) { endIndex = i; break; }
+                            }
+                        }
+
+                        if (endIndex !== -1) {
+                            const jsonSlice = s.slice(firstBrace, endIndex + 1);
+                            result = tryParse(jsonSlice);
+                            if (result) return result;
+                        }
+                    }
+
+                    // 4) 修复常见错误
+                    const fixJsonErrors = (text) => {
+                        let fixed = text;
+                        fixed = fixed.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]+/g, ' ');
+                        fixed = fixed.replace(/,(\s*[}\]])/g, '$1');
+                        fixed = fixed.replace(/([{[])\s*,/g, '$1');
+                        fixed = fixed.replace(/,+/g, ',');
+                        return fixed;
+                    };
+
+                    result = tryParse(fixJsonErrors(s));
+                    if (result) return result;
+
+                    // 5) 最后尝试
+                    const jsonStart = s.indexOf('{');
+                    const jsonEnd = s.lastIndexOf('}');
+                    if (jsonStart !== -1 && jsonEnd !== -1 && jsonEnd > jsonStart) {
+                        let jsonCandidate = s.slice(jsonStart, jsonEnd + 1);
+                        jsonCandidate = jsonCandidate.replace(/,(\s*[}\]])/g, '$1');
+                        result = tryParse(jsonCandidate);
+                        if (result) return result;
+                    }
+
+                    return null;
+                } catch (e) {
+                    console.error('JSON解析失败', e);
+                    return null;
+                }
+            }
+
+
+        function parseAIResponse(response) {
+                // 先尝试标准JSON解析
+                const result = safeJSONParse(response);
+                if (result && result.story) return result;
+
+                // JSON解析失败，用强力状态机逐字段提取
+                console.warn('⚠️ JSON.parse失败，启用状态机逐字段提取');
+                const robust = robustParseResponse(response);
+                if (robust) {
+                    console.log('✅ 状态机抢救成功:', Object.keys(robust));
+                    return robust;
+                }
+
+                console.error('❌ 状态机也无法提取，返回null');
+                return null;
+            }
+
+
+        // ==================== 显示函数 ====================
+        function displayStory(story) {
+            const storyContent = document.getElementById('storyContent');
+            storyContent.innerHTML = formatStory(story);
+
+            const storyArea = document.getElementById('storyArea');
+            storyArea.scrollTop = 0;
+        }
+
+        function formatStory(text) {
+            if (!text) return '';
+
+            return text
+                .split('\n')
+                .filter(p => p.trim())
+                .map(p => {
+                    // 检测对话
+                    if (p.trim().startsWith('"') || p.trim().startsWith('"') || p.trim().startsWith('「')) {
+                        return `<p class="dialogue">${p}</p>`;
+                    }
+                    // 检测系统消息
+                    if (p.includes('【系统】') || p.includes('[系统]')) {
+                        return `<div class="system-msg">${p.replace(/【系统】|\[系统\]/g, '')}</div>`;
+                    }
+                    return `<p>${p}</p>`;
+                })
+                .join('');
+        }
+
+        function displayChoices(choices) {
+                const choiceButtons = document.getElementById('choiceButtons');
+
+                // 先移除所有旧按钮的点击事件
+                const oldButtons = choiceButtons.querySelectorAll('.choice-btn');
+                oldButtons.forEach(btn => {
+                    btn.onclick = null;
+                    btn.disabled = true;
+                });
+
+                choiceButtons.innerHTML = '';
+
+                const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+                choices.forEach((choice, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'choice-btn';
+
+                    // 处理选项文本（去掉开头的字母标记）
+                    let choiceText = choice;
+                    if (/^[A-F][.、:：]\s*/.test(choice)) {
+                        choiceText = choice.replace(/^[A-F][.、:：]\s*/, '');
+                    }
+
+                    btn.innerHTML = `
+            <span class="choice-letter">${letters[index]}</span>
+            <span class="choice-text">${choiceText}</span>
+        `;
+                    btn.onclick = () => makeChoice(index);
+                    choiceButtons.appendChild(btn);
+                });
+            }
+
+        function updateWorldTitle() {
+            const worldTitle = document.getElementById('worldTitle');
+            worldTitle.textContent = `WORLD ${gameState.currentWorld}`;
+        }
+
+        // ==================== 弹窗更新函数 ====================
+        function updateWorldModal() {
+            document.getElementById('worldTypeName').textContent = gameState.world.type || '未知世界';
+            document.getElementById('worldDescription').textContent = gameState.world.description || '正在探索中...';
+            document.getElementById('identityName').textContent = gameState.player.name;
+            document.getElementById('identityRole').textContent = gameState.world.playerIdentity || '身份未知';
+        }
+
+        function updateTargetModal() {
+            const targetList = document.getElementById('targetList');
+
+            if (gameState.targets.length === 0) {
+                targetList.innerHTML = '<p style="color:var(--brown-light);text-align:center;padding:30px;">暂无攻略对象信息</p>';
+                return;
+            }
+
+            targetList.innerHTML = gameState.targets.map(target => {
+                // 好感度等级
+                let level = '警惕';
+                let levelColor = 'var(--danger)';
+                if (target.favor >= 80) {
+                    level = '沉沦';
+                    levelColor = 'var(--gold)';
+                } else if (target.favor >= 60) {
+                    level = '心动';
+                    levelColor = 'var(--caramel)';
+                } else if (target.favor >= 40) {
+                    level = '暧昧';
+                    levelColor = 'var(--caramel)';
+                } else if (target.favor >= 20) {
+                    level = '好感';
+                    levelColor = 'var(--success)';
+                } else if (target.favor >= 0) {
+                    level = '中立';
+                    levelColor = 'var(--cream-dark)';
+                } else if (target.favor >= -30) {
+                    level = '冷淡';
+                    levelColor = 'var(--brown-light)';
+                } else if (target.favor >= -60) {
+                    level = '厌恶';
+                    levelColor = 'var(--danger)';
+                }
+
+                // 进度条位置（-100到100映射到0到100%）
+                const barPercent = (target.favor + 100) / 2;
+
+                return `
+                    <div class="target-card">
+                        <div class="target-header">
+                            <div class="target-avatar">
+                                <svg><use href="#icon-user"/></svg>
+                            </div>
+                            <div class="target-info">
+                                <div class="target-name">${target.name}</div>
+                                <div class="target-role">${target.identity || '身份不明'}</div>
+                            </div>
+                            <div class="target-favor">
+                                <div class="target-favor-value">${target.favor}</div>
+                                <div class="target-favor-label">FAVOR</div>
+                            </div>
+                        </div>
+                        <div class="target-bar">
+                            <div class="target-bar-center"></div>
+                            <div class="target-bar-fill" style="width: ${barPercent}%"></div>
+                        </div>
+                        <div class="target-level" style="color: ${levelColor}">${level}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateSystemModal() {
+            const chatArea = document.getElementById('systemChatArea');
+
+            if (gameState.systemMessages.length === 0) {
+                chatArea.innerHTML = `
+                    <div class="system-message">
+                        <div class="system-message-header">
+                            <div class="system-message-icon">
+                                <svg><use href="#icon-system"/></svg>
+                            </div>
+                            <span class="system-message-label">SYSTEM</span>
+                        </div>
+                        <div class="system-message-content">
+                            嗨，宿主~有什么想问的吗？
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            chatArea.innerHTML = gameState.systemMessages.map(msg => {
+                if (msg.type === 'user') {
+                    return `
+                        <div class="system-message user-message">
+                            <div class="system-message-content">${msg.content}</div>
+                        </div>
+                    `;
+                } else {
+                    return `
+                        <div class="system-message">
+                            <div class="system-message-header">
+                                <div class="system-message-icon">
+                                    <svg><use href="#icon-system"/></svg>
+                                </div>
+                                <span class="system-message-label">SYSTEM</span>
+                            </div>
+                            <div class="system-message-content">${msg.content}</div>
+                        </div>
+                    `;
+                }
+            }).join('');
+
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        async function sendSystemMessage() {
+                const input = document.getElementById('systemInput');
+                const message = input.value.trim();
+                if (!message) return;
+
+                input.value = '';
+
+                gameState.systemMessages.push({
+                    type: 'user',
+                    content: message
+                });
+
+                updateSystemModal();
+
+                // 🆕 先显示"正在输入"
+                const typingMsg = {
+                    type: 'system',
+                    content: '<span style="opacity:0.5;">正在思考...</span>',
+                    isTyping: true
+                };
+                gameState.systemMessages.push(typingMsg);
+                updateSystemModal();
+
+                try {
+                    const sysInfo = gameState.systemPersonality || {};
+                    const personalityHint = sysInfo.personality
+                        ? `你是一个【${sysInfo.personality}】性格的系统，${sysInfo.description || ''}`
+                        : '你是攻略系统';
+
+                    const response = await callAI(`${personalityHint}
+
+玩家向你提问："${message}"
+
+要求：
+1. 用你的性格风格回复
+2. 不能直接告诉攻略对象的喜好，只能给模糊暗示
+3. 把回复拆成2-4条短消息，每条不超过30字
+4. 用 | 分隔每条消息
+5. 像朋友聊天一样自然，不要一次说太多
+
+示例格式：
+啊？你问这个？|让我想想...|那家伙就是个别扭的主|自己悟吧~`, true);
+
+                    // 🆕 移除"正在输入"
+                    const typingIndex = gameState.systemMessages.indexOf(typingMsg);
+                    if (typingIndex !== -1) {
+                        gameState.systemMessages.splice(typingIndex, 1);
+                    }
+
+                    // 🆕 按 | 拆分成多条消息，逐条添加
+                    const replies = response
+                        .replace(/```[\s\S]*?```/g, '') // 去掉代码块
+                        .split('|')
+                        .map(s => s.trim())
+                        .filter(s => s.length > 0);
+
+                    if (replies.length > 0) {
+                        // 逐条延迟显示
+                        for (let i = 0; i < replies.length; i++) {
+                            await new Promise(resolve => setTimeout(resolve, i === 0 ? 0 : 400));
+                            gameState.systemMessages.push({
+                                type: 'system',
+                                content: replies[i]
+                            });
+                            updateSystemModal();
+                        }
+                    } else {
+                        // 没有 | 分隔符，按换行拆
+                        const lines = response.split('\n').map(s => s.trim()).filter(s => s.length > 0);
+                        for (let i = 0; i < lines.length; i++) {
+                            await new Promise(resolve => setTimeout(resolve, i === 0 ? 0 : 400));
+                            gameState.systemMessages.push({
+                                type: 'system',
+                                content: lines[i]
+                            });
+                            updateSystemModal();
+                        }
+                    }
+
+                } catch (error) {
+                    // 移除"正在输入"
+                    const typingIndex = gameState.systemMessages.indexOf(typingMsg);
+                    if (typingIndex !== -1) {
+                        gameState.systemMessages.splice(typingIndex, 1);
+                    }
+
+                    console.error('系统对话失败:', error);
+                    gameState.systemMessages.push({
+                        type: 'system',
+                        content: '❌ 出了点问题...'
+                    });
+                    await new Promise(resolve => setTimeout(resolve, 300));
+                    gameState.systemMessages.push({
+                        type: 'system',
+                        content: '换个问题试试吧~'
+                    });
+                    updateSystemModal();
+                }
+            }
+
+
+
+        function updateSaveModal() {
+                const saves = JSON.parse(localStorage.getItem('conquestSaves') || '[]');
+                let slotsHtml = '';
+
+                // 🔥 自动存档显示在最上面
+                const autoSave = localStorage.getItem('conquest_autoSave');
+                if (autoSave) {
+                    const auto = JSON.parse(autoSave);
+                    slotsHtml += `
+            <div class="save-slot" style="border: 1px solid var(--purple-light); background: rgba(224, 195, 252, 0.1);">
+                <div class="save-slot-icon" style="background: linear-gradient(135deg, var(--purple-light), var(--blue-light)); border-color: transparent;">
+                    <svg style="fill: var(--nebula-dark);"><use href="#icon-save"/></svg>
+                </div>
+                <div class="save-slot-info">
+                    <div class="save-slot-title" style="color: var(--purple-light);">💾 自动存档</div>
+                    <div class="save-slot-time">世界${auto.world} · ${auto.time}</div>
+                </div>
+                <div class="save-slot-actions">
+                    <button class="save-action-btn" onclick="loadAutoSave()">读取</button>
+                    <button class="save-action-btn" onclick="deleteAutoSave()">删除</button>
+                </div>
+            </div>
+        `;
+                }
+
+                for (let i = 0; i < 5; i++) {
+                    const save = saves[i];
+                    if (save) {
+                        slotsHtml += `
+                <div class="save-slot">
+                    <div class="save-slot-icon">
+                        <svg><use href="#icon-save"/></svg>
+                    </div>
+                    <div class="save-slot-info">
+                        <div class="save-slot-title">存档 ${i + 1}</div>
+                        <div class="save-slot-time">世界${save.world} · ${save.time}</div>
+                    </div>
+                    <div class="save-slot-actions">
+                        <button class="save-action-btn" onclick="loadSlot(${i})">读取</button>
+                        <button class="save-action-btn" onclick="saveSlot(${i})">覆盖</button>
+                    </div>
+                </div>
+            `;
+                    } else {
+                        slotsHtml += `
+                <div class="save-slot" onclick="saveSlot(${i})">
+                    <div class="save-slot-icon">
+                        <svg><use href="#icon-save"/></svg>
+                    </div>
+                    <div class="save-slot-info">
+                        <div class="save-slot-title">存档 ${i + 1}</div>
+                        <div class="save-slot-time save-slot-empty">空</div>
+                    </div>
+                </div>
+            `;
+                    }
+                }
+
+                document.getElementById('saveSlots').innerHTML = slotsHtml;
+            }
+
+
+        // ==================== 存档系统 ====================
+        function saveSlot(slotIndex) {
+            const saves = JSON.parse(localStorage.getItem('conquestSaves') || '[]');
+            saves[slotIndex] = {
+                world: gameState.currentWorld,
+                time: new Date().toLocaleString(),
+                state: JSON.stringify(gameState)
+            };
+            localStorage.setItem('conquestSaves', JSON.stringify(saves));
+            updateSaveModal();
+            alert('保存成功！');
+        }
+
+        function loadSlot(slotIndex) {
+            const saves = JSON.parse(localStorage.getItem('conquestSaves') || '[]');
+            const save = saves[slotIndex];
+            if (save) {
+                gameState = JSON.parse(save.state);
+                closeModal('saveModal');
+                showPage('gamePage');
+                updateWorldTitle();
+                applyFontSize();
+                updateTokenCount();
+
+                const lastAI = gameState.conversationHistory.filter(m => m.role === 'assistant').pop();
+                if (lastAI) {
+                    const data = parseAIResponse(lastAI.content);
+                    if (data) {
+                        displayStory(data.story || lastAI.content);
+                        displayChoices(data.choices || ['A. 继续', 'B. 观察', 'C. 沉默', 'D. 其他']);
+                    } else {
+                        displayStory(lastAI.content);
+                        displayChoices(['A. 继续', 'B. 观察', 'C. 沉默', 'D. 其他']);
+                    }
+                }
+
+                checkConquestStatus();
+
+                alert('读取成功！');
+            }
+        }
+
+        function loadGame() {
+                const autoSave = localStorage.getItem('conquest_autoSave');
+                const saves = JSON.parse(localStorage.getItem('conquestSaves') || '[]');
+                const hasAnySave = autoSave || saves.some(s => s !== null && s !== undefined);
+
+                if (hasAnySave) {
+                    openModal('saveModal');
+                } else {
+                    alert('暂无存档');
+                }
+            }
+
+
+        // ==================== 设置保存 ====================
+        function saveSettings() {
+                // 只保存游戏特有的设置（API设置在首页统一管理）
+                apiSettings.customStyle = document.getElementById('customStyle').value || '';
+                displaySettings.showMeteor = document.getElementById('meteorSwitch').checked; 
+
+                localStorage.setItem('conquestGameSettings', JSON.stringify({
+                    temperature: apiSettings.temperature,
+                    customStyle: apiSettings.customStyle
+                }));
+                localStorage.setItem('conquestDisplaySettings', JSON.stringify(displaySettings));
+
+                closeModal('settingsModal');
+                alert('设置已保存！');
+            }
+
+        function loadSettings() {
+                // 加载游戏特有的设置
+                const savedGame = localStorage.getItem('conquestGameSettings');
+                if (savedGame) {
+                    const settings = JSON.parse(savedGame);
+                    apiSettings.temperature = settings.temperature || 0.80;
+                    apiSettings.customStyle = settings.customStyle || '';
+
+                    document.getElementById('temperatureSlider').value = apiSettings.temperature * 100;
+                    document.getElementById('temperatureValue').textContent = apiSettings.temperature.toFixed(2);
+                    document.getElementById('customStyle').value = apiSettings.customStyle;
+                }
+
+                // 加载显示设置
+                const savedDisplay = localStorage.getItem('conquestDisplaySettings');
+                if (savedDisplay) {
+                    displaySettings = JSON.parse(savedDisplay);
+                    document.getElementById('fontSizeSlider').value = displaySettings.fontSize || 15;
+                    document.getElementById('fontSizeValue').textContent = (displaySettings.fontSize || 15) + 'px';
+                }
+
+                document.getElementById('meteorSwitch').checked = displaySettings.showMeteor !== false;
+                toggleMeteor();
+            }
+
+
+        // ==================== 初始化 ====================
+        document.addEventListener('DOMContentLoaded', function () {
+            // 初始化VIP验证（使用通用模块）
+            GameVip.init({
+                gameId: 'kuaichuan',
+                maxFree: 5
+            });
+
+         
+            loadSettings();
+
+            // 监听Enter键发送
+            document.getElementById('customAction').addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') {
+                    sendCustomAction();
+                }
+            });
+
+            document.getElementById('systemInput').addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') {
+                    sendSystemMessage();
+                }
+            });
+
+            // 点击弹窗外部关闭
+            document.querySelectorAll('.modal-overlay').forEach(overlay => {
+                overlay.addEventListener('click', function (e) {
+                    if (e.target === this) {
+                        this.classList.remove('active');
+                    }
+                });
+            });
+        });
+
+        function clearAllData() {
+                if (!confirm('确定要清除所有数据吗？\n\n这将删除：\n• 所有存档\n• 游戏设置\n• 显示设置\n\n此操作不可恢复！')) {
+                    return;
+                }
+
+                localStorage.removeItem('conquestSaves');
+                localStorage.removeItem('conquestGameSettings');
+                localStorage.removeItem('conquestDisplaySettings');
+                localStorage.removeItem('conquest_autoSave');
+
+                alert('✅ 所有数据已清除！页面将刷新。');
+                location.reload();
+            }
+
+            // 流星开关
+                function toggleMeteor() {
+                    const show = document.getElementById('meteorSwitch').checked;
+                    displaySettings.showMeteor = show;
+
+                    const meteors = document.querySelectorAll('.shooting-star');
+                    meteors.forEach(m => {
+                        m.style.display = show ? 'block' : 'none';
+                    });
+                }
+    function cancelGeneration() {
+            // 直接停止显示加载状态
+      
+
+            // 恢复之前的剧情
+            const lastAI = gameState.conversationHistory.filter(m => m.role === 'assistant').pop();
+
+            if (lastAI) {
+                const data = parseAIResponse(lastAI.content);
+                if (data) {
+                    displayStory(data.story || lastAI.content);
+                    displayChoices(data.choices || ['A. 重新生成']);
+                } else {
+                    displayStory(lastAI.content);
+                    displayChoices(['A. 重新生成']);
+                }
+            } else {
+                document.getElementById('storyContent').innerHTML = `
+            <p style="text-align: center; color: var(--purple-light);">已取消生成</p>
+        `;
+                displayChoices(['A. 重新开始', 'B. 返回首页']);
+            }
+
+            // 删除刚才加的用户消息
+            if (gameState.conversationHistory.length > 0) {
+                const last = gameState.conversationHistory[gameState.conversationHistory.length - 1];
+                if (last.role === 'user') {
+                    gameState.conversationHistory.pop();
+                }
+            }
+        }
+    // 添加这些函数到 script 部分
+
+  
+    // 修改 updateTokenCount 函数，同时更新顶栏
+    function updateTokenCount() {
+            let totalChars = 0;
+            gameState.conversationHistory.forEach(msg => {
+                totalChars += msg.content.length;
+            });
+            gameState.tokenCount = Math.round(totalChars / 1.5);
+        }
+    // 从设置压缩
+        async function compressFromSettings() {
+            closeModal('settingsModal');
+            await compressContext();
+            // 压缩完后重新打开设置，可选
+            // openModal('settingsModal');
+        }
+
+        // 修改 openModal 函数，添加设置弹窗打开时更新Token显示
+        function openModal(modalId) {
+            if (modalId === 'reviewModal') updateReviewModal();
+
+                document.getElementById(modalId).classList.add('active');
+                if (modalId === 'targetModal') updateTargetModal();
+                if (modalId === 'saveModal') updateSaveModal();
+                if (modalId === 'systemModal') updateSystemModal();
+                if (modalId === 'worldModal') updateWorldModal();
+                if (modalId === 'settingsModal') {
+                    const tokenEl = document.getElementById('tokenInSettings');
+                    if (tokenEl) {
+                        updateTokenCount(); // 先更新计数
+                        const current = gameState.tokenCount > 1000
+                            ? (gameState.tokenCount / 1000).toFixed(1) + 'k'
+                            : gameState.tokenCount;
+                        tokenEl.textContent = current;
+                    }
+                }
+            }
+
+
+
+    </script>
+</body>
+
+</html>
+
+
+
+            
+

@@ -1,0 +1,3918 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>自由剧本 - 纸鸢物语</title>
+    <script src="js/game-common.js"></script>
+    <style>
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            color: #2d3748;
+            height: 100vh;
+            overflow: hidden;
+            background: #1a1a2e;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* ===== 全局特效 ===== */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: repeating-linear-gradient(0deg, transparent 0px, transparent 2px, rgba(0, 0, 0, 0.03) 2px, rgba(0, 0, 0, 0.03) 4px);
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .dot-texture {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: radial-gradient(circle, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 8px 8px;
+            pointer-events: none;
+            z-index: 9998;
+        }
+
+        .pixel-stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            z-index: 9997;
+        }
+
+        .pstar {
+            position: absolute;
+            font-size: 8px;
+            color: #fff2b2;
+            animation: pstarBlink 3s infinite;
+            opacity: 0;
+        }
+
+        .pstar:nth-child(1) {
+            top: 10%;
+            left: 8%;
+            animation-delay: 0s
+        }
+
+        .pstar:nth-child(2) {
+            top: 30%;
+            left: 90%;
+            animation-delay: .8s
+        }
+
+        .pstar:nth-child(3) {
+            top: 55%;
+            left: 5%;
+            animation-delay: 1.6s
+        }
+
+        .pstar:nth-child(4) {
+            top: 75%;
+            left: 85%;
+            animation-delay: 2.4s
+        }
+
+        .pstar:nth-child(5) {
+            top: 20%;
+            left: 60%;
+            animation-delay: .4s
+        }
+
+        @keyframes pstarBlink {
+
+            0%,
+            100% {
+                opacity: 0;
+                transform: scale(.5)
+            }
+
+            20% {
+                opacity: .8;
+                transform: scale(1.2)
+            }
+
+            40% {
+                opacity: 0;
+                transform: scale(.5)
+            }
+        }
+
+        /* ===== 页面容器 ===== */
+        .page {
+            display: none;
+            width: 100%;
+            max-width: 500px;
+            height: 100vh;
+            flex-direction: column;
+        }
+
+        .page.active {
+            display: flex;
+        }
+
+        /* ===== 像素进度条 ===== */
+        .pixel-progress {
+            height: 14px;
+            background: #2d3748;
+            border: 2px solid #546e7a;
+            border-top-color: #3a4a5a;
+            border-left-color: #3a4a5a;
+            border-bottom-color: #8a9aaa;
+            border-right-color: #8a9aaa;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pixel-progress-fill {
+            height: 100%;
+            background: repeating-linear-gradient(-45deg, #ffc8dd 0px, #ffc8dd 4px, #ffb0c8 4px, #ffb0c8 8px);
+            transition: width .8s ease;
+            box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .15);
+        }
+
+        .pixel-progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            background: linear-gradient(180deg, rgba(255, 255, 255, .3) 0%, transparent 60%);
+        }
+
+        .progress-label {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            font-size: 7px;
+            color: white;
+            text-shadow: 1px 1px 0 rgba(0, 0, 0, .5);
+            z-index: 3;
+            white-space: nowrap;
+        }
+
+        /* ===== 像素按钮 ===== */
+        .pixel-btn {
+            padding: 12px 24px;
+            border: 3px solid #ffc8dd;
+            border-top-color: #ffe0ee;
+            border-left-color: #ffe0ee;
+            border-bottom-color: #a07888;
+            border-right-color: #a07888;
+            background: linear-gradient(180deg, #ffd8e8, #ffc8dd);
+            font-family: 'Press Start 2P', cursive;
+            font-size: 10px;
+            color: #6a3050;
+            cursor: pointer;
+            text-shadow: 1px 1px 0 rgba(255, 255, 255, .5);
+            box-shadow: 2px 2px 0 rgba(0, 0, 0, .2);
+            image-rendering: pixelated;
+            transition: all .05s;
+        }
+
+        .pixel-btn:active {
+            border-top-color: #a07888;
+            border-left-color: #a07888;
+            border-bottom-color: #ffe0ee;
+            border-right-color: #ffe0ee;
+            transform: translate(2px, 2px);
+            box-shadow: none;
+        }
+
+        .pixel-btn.blue {
+            border-color: #a2d2ff;
+            border-top-color: #c8e6ff;
+            border-left-color: #c8e6ff;
+            border-bottom-color: #6090b0;
+            border-right-color: #6090b0;
+            background: linear-gradient(180deg, #b8dcff, #a2d2ff);
+            color: #2a4a6a;
+        }
+
+        .pixel-btn.big {
+            width: 100%;
+            text-align: center;
+            padding: 14px;
+            font-size: 11px;
+        }
+
+        .pixel-btn:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+        }
+
+        /* ===== 像素标签 ===== */
+        .pixel-tag {
+            display: inline-block;
+            font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            font-size: 13px;
+            padding: 1px 8px;
+            border: 1px solid;
+            image-rendering: pixelated;
+        }
+
+        .pixel-tag.pink {
+            background: #ffc8dd;
+            color: #8b4060;
+            border-color: #e0a0b8
+        }
+
+        .pixel-tag.blue {
+            background: #a2d2ff;
+            color: #3060a0;
+            border-color: #80b0e0
+        }
+
+        .pixel-tag.yellow {
+            background: #fff2b2;
+            color: #8b7a30;
+            border-color: #e0d090
+        }
+
+        .pixel-tag.green {
+            background: #b8e8c8;
+            color: #3a7050;
+            border-color: #90c8a0
+        }
+
+        .pixel-tag.red {
+            background: #ffb8b8;
+            color: #8b4040;
+            border-color: #e0a0a0
+        }
+
+        .pixel-tag.purple {
+            background: #d8b8ff;
+            color: #5a3080;
+            border-color: #b898e0
+        }
+
+        /* ============================================ */
+        /*            设 置 页 面                       */
+        /* ============================================ */
+        .setup-page {
+            background: #d8e8f8;
+            overflow-y: auto;
+            scrollbar-width: none;
+        }
+
+        .setup-page::-webkit-scrollbar {
+            display: none
+        }
+
+        .setup-inner {
+            max-width: 460px;
+            margin: 0 auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .setup-hero {
+            background: linear-gradient(135deg, #ffc8dd 0%, #a2d2ff 50%, #fff2b2 100%);
+            border: 3px solid #a2d2ff;
+            border-top-color: #c8e6ff;
+            border-left-color: #c8e6ff;
+            border-bottom-color: #546e7a;
+            border-right-color: #546e7a;
+            padding: 24px 20px;
+            text-align: center;
+            box-shadow: 3px 3px 0 rgba(0, 0, 0, .15);
+            position: relative;
+        }
+
+        .setup-hero::before,
+        .setup-hero::after {
+            content: '★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★';
+            position: absolute;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 5px;
+            color: rgba(255, 255, 255, .5);
+            letter-spacing: 6px;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .setup-hero::before {
+            top: 4px
+        }
+
+        .setup-hero::after {
+            bottom: 4px
+        }
+
+        .setup-hero-icon {
+            font-size: 48px;
+            display: block;
+            margin-bottom: 10px;
+            animation: spriteFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes spriteFloat {
+
+            0%,
+            100% {
+                transform: translateY(0)
+            }
+
+            50% {
+                transform: translateY(-6px)
+            }
+        }
+
+        .setup-hero-title {
+            font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            font-size: 24px;
+            color: #2d3748;
+            margin-bottom: 6px;
+            text-shadow: 1px 1px 0 rgba(255, 255, 255, .6);
+        }
+
+        .setup-hero-sub {
+            font-family: 'VT323', monospace;
+            font-size: 16px;
+            color: #546e7a;
+        }
+
+        /* 示例折叠 */
+        .examples-accordion {
+            background: white;
+            border: 3px solid #a2d2ff;
+            border-top-color: #c8e6ff;
+            border-left-color: #c8e6ff;
+            border-bottom-color: #546e7a;
+            border-right-color: #546e7a;
+            box-shadow: 3px 3px 0 rgba(0, 0, 0, .12);
+        }
+
+        .examples-header {
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            background: linear-gradient(180deg, #e8f4ff, #d8e8f8);
+            font-family: 'ZCOOL KuaiLe', cursive;
+            font-size: 15px;
+            color: #2d3748;
+            border-bottom: 1px solid rgba(0, 0, 0, .05);
+        }
+
+        .examples-header:active {
+            transform: translate(1px, 1px)
+        }
+
+        .examples-arrow {
+            font-family: 'VT323', monospace;
+            font-size: 18px;
+            color: #a2d2ff;
+            transition: transform .2s;
+        }
+
+        .examples-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height .3s ease;
+            background: white;
+        }
+
+        .examples-body.open {
+            max-height: 400px;
+        }
+
+        .examples-header.open .examples-arrow {
+            transform: rotate(180deg);
+        }
+
+        .example-row {
+            padding: 10px 14px;
+            border-bottom: 1px solid #e8f0f8;
+            font-family: 'VT323', monospace;
+            font-size: 16px;
+            color: #546e7a;
+            line-height: 1.5;
+            cursor: pointer;
+        }
+
+        .example-row:last-child {
+            border-bottom: none
+        }
+
+        .example-row:active {
+            background: #f0f4ff
+        }
+
+        /* 输入区 */
+        .setup-input-card {
+            background: white;
+            border: 3px solid #ffc8dd;
+            border-top-color: #ffe0ee;
+            border-left-color: #ffe0ee;
+            border-bottom-color: #a07888;
+            border-right-color: #a07888;
+            padding: 14px;
+            box-shadow: 3px 3px 0 rgba(0, 0, 0, .12);
+        }
+
+        .setup-input-label {
+            font-family: 'ZCOOL KuaiLe', cursive;
+            font-size: 15px;
+            color: #8b4060;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .pixel-textarea {
+            width: 100%;
+            min-height: 140px;
+            background: #f8f4ff;
+            border: 2px solid #c8d8e8;
+            border-top-color: #a0b0c0;
+            border-left-color: #a0b0c0;
+            border-bottom-color: #e8f0f8;
+            border-right-color: #e8f0f8;
+            padding: 12px;
+            font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            font-size: 16px;
+            color: #2d3748;
+            line-height: 1.6;
+            resize: vertical;
+            outline: none;
+        }
+
+        .pixel-textarea::placeholder {
+            color: #a0b0c0
+        }
+
+        .pixel-textarea:focus {
+            border-color: #ffc8dd;
+            background: #fff
+        }
+
+        .setup-tip {
+            font-family: 'VT323', monospace;
+            font-size: 15px;
+            color: #8b7a30;
+            text-align: center;
+            padding: 8px;
+            background: #fff8e0;
+            border: 2px solid #e0d090;
+        }
+
+        .setup-back {
+            display: block;
+            text-align: center;
+            font-family: 'ZCOOL KuaiLe', cursive;
+            font-size: 14px;
+            color: #546e7a;
+            text-decoration: none;
+            padding: 12px;
+            background: #e8f0f8;
+            border: 2px solid #c8d8e8;
+            border-top-color: #d8e8f8;
+            border-left-color: #d8e8f8;
+            border-bottom-color: #a0b0c0;
+            border-right-color: #a0b0c0;
+        }
+
+        .setup-back:active {
+            transform: translate(1px, 1px)
+        }
+
+        /* 写作风格输入 */
+        .setup-style-card {
+            background: white;
+            border: 3px solid #a2d2ff;
+            border-top-color: #c8e6ff;
+            border-left-color: #c8e6ff;
+            border-bottom-color: #546e7a;
+            border-right-color: #546e7a;
+            padding: 14px;
+            box-shadow: 3px 3px 0 rgba(0, 0, 0, .12);
+        }
+
+        .style-textarea {
+            width: 100%;
+            min-height: 60px;
+            background: #f0f8ff;
+            border: 2px solid #c8d8e8;
+            border-top-color: #a0b0c0;
+            border-left-color: #a0b0c0;
+            border-bottom-color: #e8f0f8;
+            border-right-color: #e8f0f8;
+            padding: 10px;
+            font-family: 'VT323', 'ZCOOL KuaiLe', monospace;
+            font-size: 15px;
+            color: #2d3748;
+            line-height: 1.5;
+            resize: vertical;
+            outline: none;
+        }
+
+        .style-textarea::placeholder {
+            color: #b0c0d0
+        }
+
+        .style-textarea:focus {
+            border-color: #a2d2ff
+        }
+
+        /* ============================================ */
+        /*            游 戏 主 界 面                    */
+        /* ============================================ */
+        .game-page {
+            background: #d8e8f8;
+            position: relative;
+        }
+
+        /* 顶部 HUD */
+        .game-hud {
+            background: #2d3748;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 3px solid #1a2530;
+            position: relative;
+            flex-shrink: 0;
+            z-index: 10;
+        }
+
+        .game-hud::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: repeating-linear-gradient(90deg, #ffc8dd 0px, #ffc8dd 4px, transparent 4px, transparent 8px);
+        }
+
+        .hud-stats {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex: 1;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .hud-stats::-webkit-scrollbar {
+            display: none
+        }
+
+        .hud-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(0, 0, 0, .25);
+            padding: 4px 10px;
+            border: 1px solid rgba(162, 210, 255, .2);
+            white-space: nowrap;
+        }
+
+        .hud-icon {
+            width: 16px;
+            height: 16px;
+        }
+
+        .hud-icon svg {
+            width: 100%;
+            height: 100%;
+            fill: #ffc8dd;
+        }
+
+        .hud-value {
+            font-family: 'VT323', monospace;
+            font-size: 16px;
+            color: #ffc8dd;
+            font-weight: bold;
+        }
+
+        .hud-label {
+            font-family: 'VT323', monospace;
+            font-size: 12px;
+            color: #8a9aaa;
+            margin-left: 2px;
+        }
+
+        .hud-buttons {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+            margin-left: 8px;
+        }
+
+        .hud-btn {
+            width: 32px;
+            height: 32px;
+            background: rgba(255, 255, 255, .1);
+            border: 1px solid rgba(255, 255, 255, .2);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all .1s;
+        }
+
+        .hud-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: #ccc;
+        }
+
+        .hud-btn:hover {
+            border-color: #ffc8dd;
+            background: rgba(255, 200, 221, .15);
+        }
+
+        .hud-btn:hover svg {
+            fill: #ffc8dd;
+        }
+
+        .hud-btn:active {
+            transform: translate(1px, 1px);
+        }
+
+        .module-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.module-header-text {
+    font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    font-size: 14px;
+    color: #2d3748;
+}
+.pin-btn {
+    width: 24px;
+    height: 24px;
+    background: transparent;
+    border: 1px solid rgba(0,0,0,.1);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all .1s;
+}
+.pin-btn svg {
+    width: 14px;
+    height: 14px;
+    fill: #b0c0d0;
+    transition: all .2s;
+}
+.pin-btn.pinned {
+    background: #ffc8dd;
+    border-color: #e0a0b8;
+}
+.pin-btn.pinned svg {
+    fill: #6a3050;
+}
+.pin-btn:hover {
+    border-color: #ffc8dd;
+}
+.pin-btn:active {
+    transform: translate(1px, 1px);
+}
+.pinned-divider {
+    font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    font-size: 12px;
+    color: #a0b0c0;
+    text-align: center;
+    padding: 4px 0;
+    position: relative;
+}
+.pinned-divider::before,
+.pinned-divider::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 30%;
+    height: 1px;
+    background: repeating-linear-gradient(90deg, #c8d8e8 0px, #c8d8e8 4px, transparent 4px, transparent 8px);
+}
+.pinned-divider::before { left: 5%; }
+.pinned-divider::after { right: 5%; }
+
+
+        /* Tab容器 */
+        .tab-container {
+            flex: 1;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tab-content {
+            display: none;
+            flex: 1;
+            overflow: hidden;
+            flex-direction: column;
+        }
+
+        .tab-content.active {
+            display: flex;
+        }
+
+        /* ===== 剧情 Tab ===== */
+        .story-scroll {
+            flex: 1;
+            overflow-y: auto;
+            scrollbar-width: none;
+            padding: 12px;
+        }
+
+        .story-scroll::-webkit-scrollbar {
+            display: none
+        }
+
+        .story-text-box {
+            background: white;
+            border: 3px solid #a2d2ff;
+            border-top-color: #c8e6ff;
+            border-left-color: #c8e6ff;
+            border-bottom-color: #546e7a;
+            border-right-color: #546e7a;
+            box-shadow: 3px 3px 0 rgba(0, 0, 0, .12);
+            min-height: 120px;
+        }
+
+        .story-text-titlebar {
+            background: linear-gradient(90deg, #2d3748, #3d4f68, #2d3748);
+            padding: 5px 12px;
+            border-bottom: 2px solid #546e7a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .story-text-titlebar svg {
+            width: 14px;
+            height: 14px;
+            fill: #a2d2ff;
+        }
+
+        .story-text-titlebar-text {
+            font-family: 'ZCOOL KuaiLe', cursive;
+            font-size: 13px;
+            color: #a2d2ff;
+        }
+
+        .story-text-inner {
+            padding: 16px;
+            font-family: 'VT323', 'ZCOOL KuaiLe', monospace;
+            font-size: 18px;
+            line-height: 1.9;
+            color: #2d3748;
+            animation: pixelFade .4s steps(6);
+        }
+
+        .story-text-inner p {
+            margin-bottom: 12px;
+            text-indent: 2em;
+        }
+
+        .story-text-inner .dialogue {
+            color: #8b4060;
+            text-indent: 0;
+            padding-left: 12px;
+            border-left: 3px solid #ffc8dd;
+            margin: 10px 0;
+        }
+
+        @keyframes pixelFade {
+            0% {
+                opacity: 0
+            }
+
+            100% {
+                opacity: 1
+            }
+        }
+
+        @keyframes blink {
+
+            0%,
+            50% {
+                opacity: 1
+            }
+
+            51%,
+            100% {
+                opacity: 0
+            }
+        }
+
+        /* 加载态 */
+        .story-loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 50px 20px;
+            gap: 14px;
+        }
+
+        .loading-sprite {
+            font-size: 36px;
+            animation: spriteFloat 2s ease-in-out infinite;
+        }
+
+        .loading-text-pixel {
+            font-family: 'ZCOOL KuaiLe', cursive;
+            font-size: 15px;
+            color: #a2d2ff;
+            animation: blinkAnim 1.5s infinite;
+        }
+
+        @keyframes blinkAnim {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .4
+            }
+        }
+
+        .loading-timer {
+            font-family: 'VT323', monospace;
+            font-size: 14px;
+            color: #8a9aaa;
+        }
+
+        .loading-timer span {
+            color: #ffc8dd;
+            font-weight: bold;
+        }
+
+        /* 工具栏 */
+        .toolbar {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-top: 1px solid rgba(0, 0, 0, .06);
+        }
+
+        .tool-btn {
+            background: rgba(0, 0, 0, .04);
+            border: 1px solid #c8d8e8;
+            border-top-color: #d8e8f8;
+            border-left-color: #d8e8f8;
+            border-bottom-color: #a0b0c0;
+            border-right-color: #a0b0c0;
+            padding: 5px 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-family: 'VT323', monospace;
+            font-size: 14px;
+            color: #546e7a;
+            transition: all .1s;
+        }
+
+        .tool-btn svg {
+            width: 13px;
+            height: 13px;
+            fill: #546e7a;
+        }
+
+        .tool-btn:hover {
+            background: #ffc8dd;
+            color: #6a3050;
+            border-color: #e0a0b8;
+        }
+
+        .tool-btn:hover svg {
+            fill: #6a3050;
+        }
+
+        .tool-btn:active {
+            transform: translate(1px, 1px);
+        }
+
+        /* 底部控制区 */
+        .game-controls {
+            flex-shrink: 0;
+            background: #e0ecf8;
+            border-top: 3px solid #546e7a;
+            position: relative;
+        }
+
+        .game-controls::before {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: repeating-linear-gradient(90deg, #fff2b2 0px, #fff2b2 4px, transparent 4px, transparent 8px);
+        }
+
+        /* 选项列表 */
+        .choice-list {
+            max-height: 35vh;
+            overflow-y: auto;
+            scrollbar-width: none;
+            padding: 8px 12px 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .choice-list::-webkit-scrollbar {
+            display: none
+        }
+
+        .choice-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            background: white;
+            border: 2px solid #a2d2ff;
+            border-top-color: #c8e6ff;
+            border-left-color: #c8e6ff;
+            border-bottom-color: #546e7a;
+            border-right-color: #546e7a;
+            padding: 10px 12px;
+            cursor: pointer;
+            transition: all .1s;
+            animation: choiceAppear .3s steps(5) backwards;
+        }
+
+        .choice-card:nth-child(1) {
+            animation-delay: .05s
+        }
+
+        .choice-card:nth-child(2) {
+            animation-delay: .12s
+        }
+
+        .choice-card:nth-child(3) {
+            animation-delay: .19s
+        }
+
+        .choice-card:nth-child(4) {
+            animation-delay: .26s
+        }
+
+        .choice-card:nth-child(5) {
+            animation-delay: .33s
+        }
+
+        @keyframes choiceAppear {
+            from {
+                opacity: 0;
+                transform: translateY(8px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .choice-card:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: 3px 3px 0 #546e7a;
+        }
+
+        .choice-card:active {
+            transform: translate(1px, 1px);
+            box-shadow: none;
+            border-top-color: #546e7a;
+            border-left-color: #546e7a;
+            border-bottom-color: #c8e6ff;
+            border-right-color: #c8e6ff;
+            background: #f0f8ff;
+        }
+
+        .choice-id {
+            width: 24px;
+            height: 24px;
+            background: #ffc8dd;
+            border: 2px solid #e0a0b8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 8px;
+            color: #6a3050;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .choice-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .choice-text {
+            font-family: 'VT323', 'ZCOOL KuaiLe', monospace;
+            font-size: 16px;
+            line-height: 1.5;
+            color: #2d3748;
+        }
+
+        .choice-tag-wrap {
+            margin-top: 4px;
+        }
+
+        /* 自由输入 */
+        .input-area {
+            display: flex;
+            gap: 8px;
+            padding: 8px 12px 12px;
+            border-top: 1px solid rgba(0, 0, 0, .06);
+        }
+
+        .pixel-input {
+            flex: 1;
+            background: white;
+            border: 2px solid #c8d8e8;
+            border-top-color: #a0b0c0;
+            border-left-color: #a0b0c0;
+            border-bottom-color: #e8f0f8;
+            border-right-color: #e8f0f8;
+            padding: 10px 12px;
+            font-family: 'VT323', 'ZCOOL KuaiLe', monospace;
+            font-size: 16px;
+            color: #2d3748;
+            outline: none;
+        }
+
+        .pixel-input:focus {
+            border-color: #ffc8dd
+        }
+
+        .pixel-input::placeholder {
+            color: #b0c0d0
+        }
+
+        .pixel-input:disabled {
+            opacity: .5
+        }
+
+        .send-btn {
+            width: 42px;
+            background: linear-gradient(180deg, #ffd8e8, #ffc8dd);
+            border: 2px solid #ffc8dd;
+            border-top-color: #ffe0ee;
+            border-left-color: #ffe0ee;
+            border-bottom-color: #a07888;
+            border-right-color: #a07888;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 2px 2px 0 rgba(0, 0, 0, .15);
+        }
+
+        .send-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: #6a3050;
+        }
+
+        .send-btn:active {
+            border-top-color: #a07888;
+            border-left-color: #a07888;
+            border-bottom-color: #ffe0ee;
+            border-right-color: #ffe0ee;
+            transform: translate(1px, 1px);
+            box-shadow: none;
+        }
+
+        .send-btn:disabled {
+            opacity: .4;
+            cursor: not-allowed
+        }
+
+        /* ===== 面板通用 ===== */
+        .panel-scroll {
+            flex: 1;
+            overflow-y: auto;
+            scrollbar-width: none;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .panel-scroll::-webkit-scrollbar {
+            display: none
+        }
+
+        /* ===== 人物 Tab ===== */
+        .player-card {
+            background: white;
+            border: 3px solid #ffc8dd;
+            border-top-color: #ffe0ee;
+            border-left-color: #ffe0ee;
+            border-bottom-color: #a07888;
+            border-right-color: #a07888;
+            box-shadow: 3px 3px 0 rgba(0, 0, 0, .12);
+        }
+
+        .player-card-header {
+            background: linear-gradient(135deg, #ffc8dd 0%, #a2d2ff 100%);
+            padding: 10px 14px;
+            border-bottom: 2px solid #a07888;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .player-card-header svg {
+            width: 18px;
+            height: 18px;
+            fill: #2d3748;
+        }
+
+        .player-card-header-text {
+            font-family: 'ZCOOL KuaiLe', cursive;
+            font-size: 15px;
+            color: #2d3748;
+        }
+
+        .player-stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            padding: 10px;
+        }
+
+        .player-stat-item {
+            background: #f8f4ff;
+            border: 2px solid #e0d8f0;
+            border-top-color: #d0c8e0;
+            border-left-color: #d0c8e0;
+            border-bottom-color: #f0e8ff;
+            border-right-color: #f0e8ff;
+            padding: 8px 10px;
+        }
+
+        .player-stat-label {
+            font-family: 'VT323', monospace;
+            font-size: 13px;
+            color: #8b7a9a;
+        }
+
+        .player-stat-value {
+            font-family: 'VT323', monospace;
+            font-size: 18px;
+            color: #2d3748;
+            font-weight: bold;
+        }
+
+        .section-title {
+            font-family: 'ZCOOL KuaiLe', cursive;
+            font-size: 14px;
+            color: #546e7a;
+            padding: 4px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title svg {
+            width: 16px;
+            height: 16px;
+            fill: #546e7a;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 2px;
+            background: repeating-linear-gradient(90deg, #c8d8e8 0px, #c8d8e8 4px, transparent 4px, transparent 8px);
+        }
+
+        /* NPC列表 */
+        .npc-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .npc-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            background: white;
+            border: 2px solid #a2d2ff;
+            border-top-color: #c8e6ff;
+            border-left-color: #c8e6ff;
+            border-bottom-color: #546e7a;
+            border-right-color: #546e7a;
+            cursor: pointer;
+            transition: all .1s;
+        }
+
+        .npc-card:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: 2px 2px 0 #546e7a;
+        }
+
+        .npc-card:active {
+            transform: translate(1px, 1px);
+            box-shadow: none;
+        }
+
+        .npc-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .npc-name-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .npc-name {
+            font-family: 'ZCOOL KuaiLe', cursive;
+            font-size: 16px;
+            color: #2d3748;
+        }
+
+        .npc-title {
+            font-family: 'VT323', monospace;
+            font-size: 14px;
+            color: #8a9aaa;
+            margin-top: 2px;
+        }
+
+        .npc-favor-mini {
+            font-size: 11px;
+            letter-spacing: 1px;
+            margin-top: 3px;
+            color: #ffc8dd;
+        }
+
+        .npc-arrow {
+            font-family: 'VT323', monospace;
+            font-size: 20px;
+            color: #a2d2ff;
+            flex-shrink: 0;
+        }
+
+        /* ===== 世界 Tab (6种模块) ===== */
+        .world-modules {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .world-module {
+            background: white;
+            border: 3px solid #a2d2ff;
+            border-top-color: #c8e6ff;
+            border-left-color: #c8e6ff;
+            border-bottom-color: #546e7a;
+            border-right-color: #546e7a;
+            box-shadow: 2px 2px 0 rgba(0, 0, 0, .1);
+        }
+
+       .module-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(180deg, #e8f4ff, #d8e8f8);
+    padding: 8px 12px;
+    border-bottom: 2px solid rgba(0, 0, 0, .06);
+}
+.module-header-text {
+    font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    font-size: 14px;
+    color: #2d3748;
+}
+
+
+        .module-body {
+            padding: 10px 12px;
+        }
+
+        .mod-text {
+            font-family: 'VT323', monospace;
+            font-size: 16px;
+            color: #546e7a;
+            line-height: 1.6;
+        }
+
+        .mod-list-item {
+            padding: 6px 0;
+            border-bottom: 1px solid #f0f4f8;
+            font-family: 'VT323', monospace;
+            font-size: 15px;
+            color: #546e7a;
+            display: flex;
+            gap: 6px;
+        }
+
+        .mod-list-item:last-child {
+            border-bottom: none
+        }
+
+        .mod-list-bullet {
+            color: #ffc8dd;
+            flex-shrink: 0
+        }
+
+        .mod-rank-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 0;
+            border-bottom: 1px solid #f0f4f8;
+            font-family: 'VT323', monospace;
+            font-size: 15px;
+            color: #546e7a;
+        }
+
+        .mod-rank-item:last-child {
+            border-bottom: none
+        }
+
+        .rank-badge {
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 8px;
+            flex-shrink: 0;
+            border: 1px solid;
+        }
+
+        .rank-badge.r1 {
+            background: #fff2b2;
+            color: #8b7a30;
+            border-color: #e0d090
+        }
+
+        .rank-badge.r2 {
+            background: #e0ecf8;
+            color: #546e7a;
+            border-color: #c8d8e8
+        }
+
+        .rank-badge.r3 {
+            background: #ffe0cc;
+            color: #8b6030;
+            border-color: #e0c0a0
+        }
+
+        .rank-badge.rn {
+            background: #f0f4f8;
+            color: #8a9aaa;
+            border-color: #d8e0e8
+        }
+
+        .mod-kv-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px 0;
+            border-bottom: 1px solid #f0f4f8;
+            font-family: 'VT323', monospace;
+            font-size: 16px;
+        }
+
+        .mod-kv-item:last-child {
+            border-bottom: none
+        }
+
+        .kv-key {
+            color: #8a9aaa
+        }
+
+        .kv-val {
+            color: #2d3748;
+            font-weight: bold
+        }
+
+        .mod-sub-card {
+            background: #f8f4ff;
+            border: 2px solid #e0d8f0;
+            border-top-color: #d0c8e0;
+            border-left-color: #d0c8e0;
+            border-bottom-color: #f0e8ff;
+            border-right-color: #f0e8ff;
+            padding: 8px 10px;
+            margin-bottom: 6px;
+        }
+
+        .mod-sub-card:last-child {
+            margin-bottom: 0
+        }
+
+        .sub-card-title {
+            font-family: 'ZCOOL KuaiLe', cursive;
+            font-size: 13px;
+            color: #5a3080;
+            margin-bottom: 4px;
+        }
+
+        .sub-card-content {
+            font-family: 'VT323', monospace;
+            font-size: 14px;
+            color: #546e7a;
+            line-height: 1.5;
+        }
+
+        .mod-comment-main {
+            background: #fff8f0;
+            border: 2px solid #ffe0cc;
+            border-top-color: #ffd0b0;
+            border-left-color: #ffd0b0;
+            border-bottom-color: #e0c0a0;
+            border-right-color: #e0c0a0;
+            padding: 10px;
+            margin-bottom: 8px;
+            font-family: 'VT323', monospace;
+            font-size: 16px;
+            color: #2d3748;
+            line-height: 1.5;
+        }
+
+        .mod-comment-item {
+            display: flex;
+            gap: 6px;
+            padding: 5px 0;
+            border-bottom: 1px solid #f0f4f8;
+            font-family: 'VT323', monospace;
+            font-size: 14px;
+            color: #546e7a;
+        }
+
+        .mod-comment-item:last-child {
+            border-bottom: none
+        }
+
+        .comment-name {
+            color: #a2d2ff;
+            font-weight: bold;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        /* ===== 背包 Tab ===== */
+        .bag-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+
+        .bag-item {
+    background: white;
+    border: 2px solid #a2d2ff;
+    border-top-color: #c8e6ff;
+    border-left-color: #c8e6ff;
+    border-bottom-color: #546e7a;
+    border-right-color: #546e7a;
+    padding: 10px 6px;
+    text-align: center;
+    cursor: pointer;
+    transition: all .1s;
+    overflow: hidden;
+    min-width: 0;
+}
+
+
+        .bag-item:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: 2px 2px 0 #546e7a;
+        }
+
+        .bag-item:active {
+            transform: translate(1px, 1px);
+            box-shadow: none;
+        }
+
+        .bag-item.r-精良 {
+            border-color: #80b0e0
+        }
+
+        .bag-item.r-珍稀 {
+            border-color: #b898e0
+        }
+
+        .bag-item.r-传说 {
+            border-color: #e0d090;
+            box-shadow: 0 0 8px rgba(255, 242, 178, .4);
+            animation: borderPulse 2s infinite
+        }
+
+        @keyframes borderPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 8px rgba(255, 242, 178, .3)
+            }
+
+            50% {
+                box-shadow: 0 0 14px rgba(255, 242, 178, .6)
+            }
+        }
+
+        .bag-icon {
+            font-size: 28px;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .bag-name {
+    font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    font-size: 13px;
+    color: #2d3748;
+    word-break: break-all;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.choice-toggle {
+    text-align: center;
+    padding: 6px;
+    cursor: pointer;
+    font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    font-size: 13px;
+    color: #a2d2ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    border-bottom: 1px solid rgba(0,0,0,.04);
+}
+.choice-toggle:active { opacity: .6; }
+.choice-toggle svg { width: 12px; height: 12px; fill: #a2d2ff; transition: transform .2s; }
+.choice-toggle.collapsed svg { transform: rotate(180deg); }
+.choice-list.collapsed {
+    max-height: 0 !important;
+    padding: 0 12px !important;
+    overflow: hidden;
+}
+
+/* ===== 题材库 ===== */
+.theme-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 8px 12px 4px;
+    border-bottom: 1px solid #e8f0f8;
+}
+.theme-tab {
+    padding: 4px 10px;
+    font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    font-size: 12px;
+    color: #546e7a;
+    background: #f0f4f8;
+    border: 1px solid #d8e0e8;
+    cursor: pointer;
+    transition: all .1s;
+    white-space: nowrap;
+}
+.theme-tab:active { transform: translate(1px,1px); }
+.theme-tab.active {
+    background: #ffc8dd;
+    color: #6a3050;
+    border-color: #e0a0b8;
+}
+.theme-list {
+    max-height: 280px;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+.theme-list::-webkit-scrollbar { display: none; }
+.theme-item {
+    padding: 10px 14px;
+    border-bottom: 1px solid #f0f4f8;
+    cursor: pointer;
+    transition: all .1s;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+}
+.theme-item:last-child { border-bottom: none; }
+.theme-item:hover { background: #f8f4ff; }
+.theme-item:active { background: #f0e8ff; }
+.theme-icon {
+    font-size: 22px;
+    flex-shrink: 0;
+    width: 32px;
+    text-align: center;
+    line-height: 1;
+    padding-top: 2px;
+}
+.theme-info { flex: 1; min-width: 0; }
+.theme-title {
+    font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    font-size: 14px;
+    color: #2d3748;
+    font-weight: 600;
+    margin-bottom: 3px;
+}
+.theme-desc {
+    font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    font-size: 12px;
+    color: #8a9aaa;
+    line-height: 1.4;
+}
+.theme-tags { margin-top: 4px; display: flex; gap: 4px; flex-wrap: wrap; }
+.theme-tag-mini {
+    font-size: 10px;
+    padding: 1px 5px;
+    background: #f0f4f8;
+    border: 1px solid #e0e8f0;
+    color: #8a9aaa;
+}
+.theme-hot {
+    font-size: 10px;
+    padding: 1px 5px;
+    background: #ffb8b8;
+    border: 1px solid #e0a0a0;
+    color: #8b4040;
+}
+
+        .bag-count {
+            font-family: 'VT323', monospace;
+            font-size: 14px;
+            color: #8a9aaa;
+            margin-top: 2px;
+        }
+
+        .bag-desc {
+            font-family: 'VT323', monospace;
+            font-size: 12px;
+            color: #a0b0c0;
+            margin-top: 3px;
+            line-height: 1.3;
+        }
+
+        /* ===== 空状态 ===== */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .empty-icon {
+            font-size: 36px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .empty-text {
+            font-family: 'VT323', 'ZCOOL KuaiLe', monospace;
+            font-size: 16px;
+            color: #a0b0c0;
+            line-height: 1.6;
+        }
+
+        .error-text {
+            font-family: 'VT323', monospace;
+            font-size: 16px;
+            color: #ff6b6b;
+            text-align: center;
+            padding: 20px;
+        }
+
+        /* ===== 底部导航 ===== */
+        .bottom-nav {
+            display: flex;
+            background: #2d3748;
+            border-top: 3px solid #1a2530;
+            position: relative;
+            flex-shrink: 0;
+            z-index: 10;
+        }
+
+        .bottom-nav::before {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: repeating-linear-gradient(90deg, #a2d2ff 0px, #a2d2ff 4px, transparent 4px, transparent 8px);
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px 4px 12px;
+            cursor: pointer;
+            transition: all .1s;
+            border-right: 1px solid rgba(255, 255, 255, .05);
+            position: relative;
+        }
+
+        .nav-item:last-child {
+            border-right: none
+        }
+
+        .nav-item.active {
+            background: rgba(162, 210, 255, .1)
+        }
+
+        .nav-item.active::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 20%;
+            right: 20%;
+            height: 2px;
+            background: #ffc8dd;
+            box-shadow: 0 0 6px rgba(255, 200, 221, .5);
+        }
+
+        .nav-item:active {
+            transform: scale(.95)
+        }
+
+        .nav-icon {
+            width: 22px;
+            height: 22px;
+            margin-bottom: 3px;
+        }
+
+        .nav-icon svg {
+            width: 100%;
+            height: 100%;
+            fill: #8a9aaa;
+            transition: all .2s;
+        }
+
+        .nav-item.active .nav-icon svg {
+            fill: #ffc8dd;
+        }
+
+        .nav-item:hover .nav-icon svg {
+            fill: #ffc8dd;
+        }
+
+        .nav-label {
+            font-family: 'VT323', monospace;
+            font-size: 12px;
+            color: #8a9aaa;
+        }
+
+        .nav-item.active .nav-label {
+            color: #ffc8dd;
+        }
+
+        /* ===== 弹窗 ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, .5);
+            z-index: 500;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+            animation: pixelFade .3s steps(5);
+        }
+
+        .pixel-modal {
+            background: #d8e8f8;
+            border: 4px solid #a2d2ff;
+            border-top-color: #c8e6ff;
+            border-left-color: #c8e6ff;
+            border-bottom-color: #546e7a;
+            border-right-color: #546e7a;
+            width: 100%;
+            max-width: 420px;
+            max-height: 80vh;
+            box-shadow: 6px 6px 0 rgba(0, 0, 0, .3);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-titlebar {
+            background: linear-gradient(90deg, #2d3748, #3d4f68, #2d3748);
+            padding: 6px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #546e7a;
+            flex-shrink: 0;
+        }
+
+        .modal-titlebar-text {
+            font-family: 'ZCOOL KuaiLe', cursive;
+            font-size: 14px;
+            color: #ffc8dd;
+        }
+
+        .modal-close-btn {
+            width: 20px;
+            height: 20px;
+            background: #c0c8d0;
+            border: 2px solid #e0e4e8;
+            border-bottom-color: #808890;
+            border-right-color: #808890;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            cursor: pointer;
+            font-family: 'VT323', monospace;
+            color: #2d3748;
+        }
+
+        .modal-close-btn:active {
+            border-top-color: #808890;
+            border-left-color: #808890;
+            border-bottom-color: #e0e4e8;
+            border-right-color: #e0e4e8;
+            transform: translate(1px, 1px);
+        }
+
+        .modal-body {
+            overflow-y: auto;
+            scrollbar-width: none;
+            padding: 12px;
+            flex: 1;
+        }
+
+        .modal-body::-webkit-scrollbar {
+            display: none
+        }
+
+        .modal-footer {
+            padding: 10px 12px;
+            border-top: 2px solid rgba(0, 0, 0, .06);
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .modal-detail-inner {
+            background: white;
+            border: 2px solid #c8d8e8;
+            border-top-color: #a0b0c0;
+            border-left-color: #a0b0c0;
+            border-bottom-color: #e8f0f8;
+            border-right-color: #e8f0f8;
+            padding: 12px;
+        }
+
+        .modal-detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid #f0f4f8;
+            font-family: 'VT323', monospace;
+            font-size: 16px;
+        }
+
+        .modal-detail-row:last-child {
+            border-bottom: none
+        }
+
+        .modal-detail-key {
+            color: #8a9aaa
+        }
+
+        .modal-detail-val {
+            color: #2d3748;
+            font-weight: bold
+        }
+
+        .modal-favor-section {
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 2px dashed #e0ecf4;
+        }
+
+        .modal-favor-label {
+            font-family: 'ZCOOL KuaiLe', cursive;
+            font-size: 12px;
+            color: #8b4060;
+            margin-bottom: 6px;
+        }
+
+        /* 设置弹窗 */
+        .setting-group {
+            margin-bottom: 16px;
+        }
+
+        .setting-label {
+            font-family: 'ZCOOL KuaiLe', cursive;
+            font-size: 14px;
+            color: #2d3748;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .setting-label svg {
+            width: 16px;
+            height: 16px;
+            fill: #8b4060;
+        }
+
+        .setting-slider-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .setting-slider {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 8px;
+            background: rgba(0, 0, 0, .08);
+            border-radius: 4px;
+            outline: none;
+        }
+
+        .setting-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, #ffc8dd, #a2d2ff);
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid white;
+        }
+
+        .setting-slider-val {
+            min-width: 45px;
+            text-align: center;
+            font-family: 'VT323', monospace;
+            font-size: 15px;
+            color: #8b4060;
+            background: #f8f4ff;
+            padding: 4px 8px;
+            border: 1px solid #e0d8f0;
+        }
+
+        .setting-context-box {
+            background: #f0f4ff;
+            border: 2px dashed #c8d8e8;
+            padding: 12px;
+        }
+
+        .setting-context-info {
+            font-family: 'VT323', monospace;
+            font-size: 14px;
+            color: #546e7a;
+            margin-bottom: 8px;
+        }
+
+        .setting-context-info span {
+            color: #8b4060;
+            font-weight: bold;
+        }
+
+        /* 存档弹窗 */
+        .save-slot {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: white;
+            margin-bottom: 6px;
+            border: 2px solid #c8d8e8;
+            border-top-color: #d8e8f8;
+            border-left-color: #d8e8f8;
+            border-bottom-color: #a0b0c0;
+            border-right-color: #a0b0c0;
+            cursor: pointer;
+            transition: all .1s;
+        }
+
+        .save-slot:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: 2px 2px 0 #546e7a;
+        }
+
+        .save-slot-icon {
+            width: 36px;
+            height: 36px;
+            background: rgba(162, 210, 255, .15);
+            border: 1px solid #a2d2ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .save-slot-icon svg {
+            width: 18px;
+            height: 18px;
+            fill: #a2d2ff;
+        }
+
+        .save-slot-info {
+            flex: 1;
+        }
+
+        .save-slot-title {
+            font-family: 'ZCOOL KuaiLe', cursive;
+            font-size: 14px;
+            color: #2d3748;
+        }
+
+        .save-slot-time {
+            font-family: 'VT323', monospace;
+            font-size: 13px;
+            color: #8a9aaa;
+        }
+
+        .save-slot-actions {
+            display: flex;
+            gap: 4px;
+        }
+
+        .save-action-btn {
+            background: #e8f0f8;
+            border: 1px solid #c8d8e8;
+            padding: 4px 10px;
+            font-family: 'VT323', monospace;
+            font-size: 13px;
+            color: #546e7a;
+            cursor: pointer;
+        }
+
+        .save-action-btn:hover {
+            background: #ffc8dd;
+            color: #6a3050;
+            border-color: #e0a0b8;
+        }
+
+        /* 回顾弹窗 */
+        .review-item {
+            background: white;
+            border: 2px solid #e0ecf8;
+            padding: 12px;
+            margin-bottom: 8px;
+        }
+
+        .review-item-header {
+            font-family: 'ZCOOL KuaiLe', cursive;
+            font-size: 13px;
+            color: #8b4060;
+            margin-bottom: 6px;
+        }
+
+        .review-item-body {
+            font-family: 'VT323', monospace;
+            font-size: 14px;
+            color: #546e7a;
+            line-height: 1.6;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        /* 滚动条 */
+        ::-webkit-scrollbar {
+            width: 5px
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, .03)
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #ffc8dd, #a2d2ff);
+            border-radius: 3px
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- 全局特效 -->
+    <div class="scanlines"></div>
+    <div class="dot-texture"></div>
+    <div class="pixel-stars">
+        <span class="pstar">✦</span><span class="pstar">✦</span><span class="pstar">✦</span>
+        <span class="pstar">✦</span><span class="pstar">✦</span>
+    </div>
+
+    <!-- SVG图标定义 -->
+    <svg style="display:none">
+        <defs>
+            <symbol id="ico-pin" viewBox="0 0 24 24">
+                <path d="M16 4l4 4-5 5 3 6-3-3-4 4-1-1 1-5-5-5 2-2 5 1z" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linejoin="round" />
+                <path d="M4 20l5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </symbol>
+
+            <symbol id="ico-book" viewBox="0 0 24 24">
+                <path d="M4 4h6c1.1 0 2 .9 2 2v14c0-1.1-.9-2-2-2H4V4z" fill="none" stroke="currentColor"
+                    stroke-width="2" />
+                <path d="M20 4h-6c-1.1 0-2 .9-2 2v14c0-1.1.9-2 2-2h6V4z" fill="none" stroke="currentColor"
+                    stroke-width="2" />
+            </symbol>
+            <symbol id="ico-users" viewBox="0 0 24 24">
+                <circle cx="9" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2" />
+                <path d="M2 21v-2c0-2.2 1.8-4 4-4h6c2.2 0 4 1.8 4 4v2" fill="none" stroke="currentColor"
+                    stroke-width="2" />
+                <circle cx="19" cy="7" r="3" fill="none" stroke="currentColor" stroke-width="1.5" />
+                <path d="M19 15c1.7 0 3 1.3 3 3v3" fill="none" stroke="currentColor" stroke-width="1.5" />
+            </symbol>
+            <symbol id="ico-globe" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" />
+                <path d="M3 12h18M12 3c-2 2-3 5-3 9s1 7 3 9c2-2 3-5 3-9s-1-7-3-9" fill="none" stroke="currentColor"
+                    stroke-width="2" />
+            </symbol>
+            <symbol id="ico-bag" viewBox="0 0 24 24">
+                <rect x="3" y="8" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2" />
+                <path d="M8 8V6a4 4 0 0 1 8 0v2" fill="none" stroke="currentColor" stroke-width="2" />
+            </symbol>
+            <symbol id="ico-send" viewBox="0 0 24 24">
+                <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" fill="currentColor" />
+            </symbol>
+            <symbol id="ico-refresh" viewBox="0 0 24 24">
+                <path d="M3 12a9 9 0 0 1 15-6.7V2M21 12a9 9 0 0 1-15 6.7V22" fill="none" stroke="currentColor"
+                    stroke-width="2" />
+                <path d="M18 5.3l-1.5 4H21M6 18.7l1.5-4H3" fill="none" stroke="currentColor" stroke-width="2" />
+            </symbol>
+            <symbol id="ico-play" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7L8 5z" fill="currentColor" />
+            </symbol>
+            <symbol id="ico-trash" viewBox="0 0 24 24">
+                <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" fill="none" stroke="currentColor"
+                    stroke-width="2" />
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" fill="none" stroke="currentColor"
+                    stroke-width="2" />
+            </symbol>
+            <symbol id="ico-save" viewBox="0 0 24 24">
+                <rect x="4" y="3" width="16" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2" />
+                <path d="M8 3v6h8V3" fill="none" stroke="currentColor" stroke-width="2" />
+                <rect x="8" y="12" width="8" height="5" rx="1" fill="currentColor" />
+            </symbol>
+            <symbol id="ico-settings" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2" />
+                <path
+                    d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M16.9 16.9l2.1 2.1M4.9 19.1l2.1-2.1M16.9 7.1l2.1-2.1"
+                    stroke="currentColor" stroke-width="2" fill="none" />
+            </symbol>
+            <symbol id="ico-close" viewBox="0 0 24 24">
+                <path d="M6 6l12 12M6 18L18 6" stroke="currentColor" stroke-width="2" fill="none"
+                    stroke-linecap="round" />
+            </symbol>
+            <symbol id="ico-history" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" />
+                <path d="M12 7v5l3 3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" />
+            </symbol>
+            <symbol id="ico-compress" viewBox="0 0 24 24">
+                <path d="M4 14h6v6M20 10h-6V4M4 14l6-6M14 4l6 6" stroke="currentColor" stroke-width="2" fill="none" />
+            </symbol>
+            <symbol id="ico-font" viewBox="0 0 24 24">
+                <path d="M4 7V4h16v3M9 20h6M12 4v16" stroke="currentColor" stroke-width="2" fill="none" />
+            </symbol>
+            <symbol id="ico-temp" viewBox="0 0 24 24">
+                <path d="M12 2a2 2 0 0 0-2 2v8.5a4 4 0 1 0 4 0V4a2 2 0 0 0-2-2z" fill="none" stroke="currentColor"
+                    stroke-width="2" />
+                <circle cx="12" cy="16" r="2" fill="currentColor" />
+            </symbol>
+            <symbol id="ico-pen" viewBox="0 0 24 24">
+                <path d="M17 3l4 4L7 21H3v-4L17 3z" fill="none" stroke="currentColor" stroke-width="2" />
+            </symbol>
+            <symbol id="ico-star" viewBox="0 0 24 24">
+                <path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1 3-6z" fill="currentColor" />
+            </symbol>
+        </defs>
+    </svg>
+
+    <!-- ===== NPC详情弹窗 ===== -->
+    <div class="modal-overlay" id="npcModal">
+        <div class="pixel-modal">
+            <div class="modal-titlebar">
+                <span class="modal-titlebar-text" id="modalNpcTitle">角色详情</span>
+                <div class="modal-close-btn" onclick="closeModal('npcModal')">×</div>
+            </div>
+            <div class="modal-body">
+                <div class="modal-detail-inner" id="modalNpcContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 设置弹窗 ===== -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="pixel-modal">
+            <div class="modal-titlebar">
+                <span class="modal-titlebar-text">⚙ 设置</span>
+                <div class="modal-close-btn" onclick="closeModal('settingsModal')">×</div>
+            </div>
+            <div class="modal-body">
+                <div class="setting-group">
+                    <div class="setting-label"><svg>
+                            <use href="#ico-save" />
+                        </svg> 存档管理</div>
+                    <div class="setting-context-box" id="settingSaveSlots"></div>
+                </div>
+
+                <div class="setting-group">
+                    <div class="setting-label"><svg>
+                            <use href="#ico-temp" />
+                        </svg> 温度(创造性)</div>
+                    <div class="setting-slider-wrap">
+                        <input type="range" class="setting-slider" id="tempSlider" min="0" max="100" value="80"
+                            oninput="document.getElementById('tempVal').textContent=(this.value/100).toFixed(2)">
+                        <span class="setting-slider-val" id="tempVal">0.80</span>
+                    </div>
+                </div>
+                <div class="setting-group">
+                    <div class="setting-label"><svg>
+                            <use href="#ico-font" />
+                        </svg> 字体大小</div>
+                    <div class="setting-slider-wrap">
+                        <input type="range" class="setting-slider" id="fontSlider" min="14" max="24" value="18"
+                            oninput="document.getElementById('fontVal').textContent=this.value+'px'">
+                        <span class="setting-slider-val" id="fontVal">18px</span>
+                    </div>
+                </div>
+                <div class="examples-accordion">
+                    <div class="examples-header" onclick="toggleStyleCard(this)">
+                        <span>写作风格（选填，点击展开）</span>
+                        <span class="examples-arrow">▼</span>
+                    </div>
+                    <div class="examples-body" id="styleBody">
+                        <div style="padding:12px">
+                            <textarea class="style-textarea" id="settingStyle" placeholder="如：像网文一样写、多用对话、语气幽默、每段500字以上..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="setting-group">
+                    <div class="setting-label"><svg>
+                            <use href="#ico-compress" />
+                        </svg> 上下文管理</div>
+                    <div class="setting-context-box">
+                        <div class="setting-context-info">当前历史：<span id="settingMsgCount">0</span> 条消息</div>
+                        <button class="pixel-btn blue big" onclick="manualCompress()">📦 压缩对话历史</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="pixel-btn" onclick="saveGameSettings()">💾 保存设置</button>
+            </div>
+        </div>
+    </div>
+
+    
+
+    <!-- ============ 设置页面 ============ -->
+    <div class="page setup-page active" id="setupPage">
+        <div class="setup-inner">
+            <div class="setup-hero">
+                <div class="setup-hero-title">自由剧本</div>
+                <div class="setup-hero-sub">完全自由的AI游戏机 · 想玩什么就告诉AI</div>
+            </div>
+
+            <div class="examples-accordion">
+                <div class="examples-header" onclick="toggleExamples(this)">
+                    <span>题材库（点击浏览）</span>
+                    <span class="examples-arrow">▼</span>
+                </div>
+                <div class="examples-body" id="examplesBody">
+                    <div class="theme-tabs" id="themeTabs"></div>
+                    <div class="theme-list" id="themeList"></div>
+                </div>
+            </div>
+
+
+            <div class="setup-input-card">
+                <label class="setup-input-label">💭 告诉AI你想玩什么</label>
+                <textarea class="pixel-textarea" id="gamePrompt"
+                    placeholder="随便写！比如：&#10;• 我想玩修仙，我是被退婚的废材&#10;• 我想玩宫斗，我是刚入宫的答应&#10;• 我想玩末日生存，世界被丧尸占领&#10;想要什么剧情、金手指、CP线都可以写～"></textarea>
+            </div>
+
+            <div class="examples-accordion">
+                <div class="examples-header" onclick="toggleStyleSetup(this)">
+                    <span>写作风格（选填，点击展开）</span>
+                    <span class="examples-arrow">▼</span>
+                </div>
+                <div class="examples-body" id="styleSetupBody">
+                    <div style="padding:12px">
+                        <textarea class="style-textarea" id="setupStyle" placeholder="如：像网文一样写、多用对话、语气幽默、每段500字以上..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+
+            <button class="pixel-btn big" id="startBtn">开始游戏</button>
+            <button class="pixel-btn blue big" id="loadBtn" style="display:none" onclick="openLoadModal()">📂 读取存档</button>
+
+            <div class="setup-tip">💡 每次AI回复消耗1羽翎，自带API的玩家不消耗</div>
+            <a href="index.html" class="setup-back">← 返回主页</a>
+        </div>
+    </div>
+
+    <!-- ============ 游戏主界面 ============ -->
+    <div class="page game-page" id="gamePage">
+
+        <!-- 顶部 HUD -->
+        <header class="game-hud" id="gameHud">
+            <div class="hud-stats" id="hudStats">
+                <div class="hud-item">
+                    <span class="hud-value" style="color:#8a9aaa">loading...</span>
+                </div>
+            </div>
+            <div class="hud-buttons">
+                <button class="hud-btn" onclick="openSettingsModal()" title="settings">
+                    <svg>
+                        <use href="#ico-settings" />
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+
+        <!-- Tab 内容区 -->
+        <div class="tab-container">
+            <!-- 剧情 Tab -->
+            <div class="tab-content active" id="tabStory">
+                <div class="story-scroll" id="storyScroll">
+                    <div class="story-text-box">
+                        <div class="story-text-titlebar">
+                            <svg>
+                                <use href="#ico-book" />
+                            </svg>
+                            <span class="story-text-titlebar-text">剧情</span>
+                        </div>
+                        <div class="story-text-inner" id="storyText">
+                            <div class="story-loading">
+                                <div class="loading-sprite"
+                                    style="width:20px;height:20px;background:#ffc8dd;clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);animation:spriteFloat 2s ease-in-out infinite">
+                                </div>
+                                <span class="loading-text-pixel">世界正在生成...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 工具栏 -->
+                <div class="toolbar" id="toolbar">
+                    <button class="tool-btn" onclick="retryStory()">
+                        <svg>
+                            <use href="#ico-refresh" />
+                        </svg> 重试
+                    </button>
+                    <button class="tool-btn" onclick="continueStory()">
+                        <svg>
+                            <use href="#ico-play" />
+                        </svg> 继续
+                    </button>
+                    <button class="tool-btn" onclick="deleteLastTurn()">
+                        <svg>
+                            <use href="#ico-trash" />
+                        </svg> 撤回
+                    </button>
+                </div>
+
+                <section class="game-controls" id="gameControls">
+                    <div class="choice-toggle" id="choiceToggle" onclick="toggleChoices()" style="display:none">
+                        <span id="choiceToggleText">收起选项</span>
+                        <svg>
+                            <use href="#ico-compress" />
+                        </svg>
+                    </div>
+                    <div class="choice-list" id="choiceList"></div>
+                    <div class="input-area">
+                        <input type="text" class="pixel-input" id="userInput" placeholder="自由输入你的行动..." disabled>
+                        <button class="send-btn" id="sendBtn" disabled>
+                            <svg>
+                                <use href="#ico-send" />
+                            </svg>
+                        </button>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- 人物 Tab -->
+            <div class="tab-content" id="tabCharacters">
+                <div class="panel-scroll">
+                    <div class="player-card" id="playerSection" style="display:none">
+                        <div class="player-card-header">
+                            <svg>
+                                <use href="#ico-star" />
+                            </svg>
+                            <span class="player-card-header-text" id="playerTitle">我的状态</span>
+                        </div>
+                        <div class="player-stats-grid" id="playerStatsGrid"></div>
+                    </div>
+                    <div class="section-title" id="npcSectionTitle" style="display:none">
+                        <svg>
+                            <use href="#ico-users" />
+                        </svg> <span>角色</span>
+                    </div>
+                    <div class="npc-list" id="npcList">
+                        <div class="empty-state">
+                            <span class="empty-icon"></span>
+                            <div class="empty-text">暂未遇到任何角色<br>开始冒险后角色会出现在这里</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 世界 Tab -->
+            <div class="tab-content" id="tabWorld">
+                <div class="panel-scroll">
+                    <div class="world-modules" id="worldModules">
+                        <div class="empty-state">
+                            <span class="empty-icon"></span>
+                            <div class="empty-text">世界信息加载中...<br>AI会根据你的世界观生成专属面板</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 背包 Tab -->
+            <div class="tab-content" id="tabBag">
+                <div class="panel-scroll">
+                    <div class="bag-grid" id="bagGrid">
+                        <div class="empty-state" style="grid-column:1/-1">
+                            <span class="empty-icon"></span>
+                            <div class="empty-text">背包空空如也～<br>冒险中获得的物品会出现在这里</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- 回顾 Tab -->
+            <div class="tab-content" id="tabReview">
+                <div class="panel-scroll" id="reviewPanelContent">
+                    <div class="empty-state">
+                        <div class="empty-text">暂无剧情记录</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 底部导航 -->
+        <nav class="bottom-nav">
+            <div class="nav-item active" onclick="switchTab('story',this)">
+                <div class="nav-icon"><svg>
+                        <use href="#ico-book" />
+                    </svg></div>
+                <span class="nav-label">剧情</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('characters',this)">
+                <div class="nav-icon"><svg>
+                        <use href="#ico-users" />
+                    </svg></div>
+                <span class="nav-label">人物</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('world',this)">
+                <div class="nav-icon"><svg>
+                        <use href="#ico-globe" />
+                    </svg></div>
+                <span class="nav-label">世界</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('bag',this)">
+                <div class="nav-icon"><svg>
+                        <use href="#ico-bag" />
+                    </svg></div>
+                <span class="nav-label">背包</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('review',this)">
+                <div class="nav-icon"><svg>
+                        <use href="#ico-history" />
+                    </svg></div>
+                <span class="nav-label">回顾</span>
+            </div>
+        </nav>
+
+    </div>
+
+    <script>
+        // ========================================
+            //          题 材 库 数 据
+            //   未来加题材只需往数组里push对象即可
+            // ========================================
+            const THEME_LIBRARY = [
+                // ---- 修仙玄幻 ----
+                {
+                    category: '修仙玄幻',
+                    icon: '⚔️',
+                    title: '废材逆袭·退婚流',
+                    desc: '被退婚的废材，意外获得系统金手指，一路逆袭打脸',
+                    prompt: '我想玩修仙养成，被退婚的废材，开局有系统金手指',
+                    tags: ['系统', '逆袭', '爽文'],
+                    hot: true
+                },
+                {
+                    category: '修仙玄幻',
+                    icon: '🗡️',
+                    title: '宗门小弟·卧薪尝胆',
+                    desc: '宗门外门弟子，天赋平庸但意志坚定，苦修成圣',
+                    prompt: '我想玩修仙游戏，我是一个天赋平庸的外门弟子，没有金手指，靠毅力和智谋一步步成长',
+                    tags: ['慢热', '硬核', '成长']
+                },
+                {
+                    category: '修仙玄幻',
+                    icon: '🐉',
+                    title: '妖族觉醒·化形之路',
+                    desc: '你是一只修炼千年的妖兽，刚刚化为人形混入人界',
+                    prompt: '我想玩修仙游戏，我是一只刚化形的妖狐，混入人类修仙宗门，要隐藏身份修炼',
+                    tags: ['妖族', '隐藏身份', '剧情']
+                },
+
+                // ---- 宫斗权谋 ----
+                {
+                    category: '宫斗权谋',
+                    icon: '👑',
+                    title: '小答应·宫斗求生',
+                    desc: '刚入宫的小答应，目标活到最后成为皇后',
+                    prompt: '我想玩宫斗模拟器，刚入宫的小答应，目标成为皇后',
+                    tags: ['策略', '权谋', '后宫'],
+                    hot: true
+                },
+                {
+                    category: '宫斗权谋',
+                    icon: '🏯',
+                    title: '权臣之路·朝堂风云',
+                    desc: '落魄世家子弟入朝为官，在各派势力中周旋上位',
+                    prompt: '我想玩朝堂权谋游戏，我是落魄世家子弟刚中进士入朝为官，要在各派系斗争中往上爬',
+                    tags: ['权谋', '朝堂', '烧脑']
+                },
+
+                // ---- 末日生存 ----
+                {
+                    category: '末日生存',
+                    icon: '🧟',
+                    title: '丧尸围城·便利店开局',
+                    desc: '在便利店醒来，外面全是丧尸，你能活几天？',
+                    prompt: '我想玩末日生存，在便利店醒来，外面全是丧尸',
+                    tags: ['生存', '硬核', '恐怖'],
+                    hot: true
+                },
+                {
+                    category: '末日生存',
+                    icon: '☢️',
+                    title: '核冬天·地堡求生',
+                    desc: '核战后的地下掩体，资源有限，外面辐射致命',
+                    prompt: '我想玩末日生存，核战后我在一个地下掩体里醒来，物资只够7天，需要决定是守还是出去探索',
+                    tags: ['资源管理', '抉择', '废土']
+                },
+
+                // ---- 娱乐圈 ----
+                {
+                    category: '娱乐圈',
+                    icon: '💃',
+                    title: '女团选秀·逆风翻盘',
+                    desc: '被公司雪藏的练习生，想靠实力在选秀中翻红',
+                    prompt: '我想玩女团选秀，被公司雪藏的练习生，想靠实力翻红',
+                    tags: ['选秀', '热血', '成长']
+                },
+                {
+                    category: '娱乐圈',
+                    icon: '🎤',
+                    title: '黑红艺人·洗白上位',
+                    desc: '十八线黑红艺人，满身黑料但有实力，想洗白',
+                    prompt: '我想玩娱乐圈，十八线黑红艺人，想洗白上位',
+                    tags: ['策略', '舆论', '翻身'],
+                    hot: true
+                },
+                {
+                    category: '娱乐圈',
+                    icon: '🎬',
+                    title: '天才编剧·影视江湖',
+                    desc: '有才华的小编剧，被大导演看中卷入影视圈纷争',
+                    prompt: '我想玩娱乐圈游戏，我是一个有才华的小编剧，写的剧本被大导演看中，卷入影视圈的各种纷争',
+                    tags: ['剧情', '创作', '职场']
+                },
+
+                // ---- 无限流 ----
+                {
+                    category: '无限流',
+                    icon: '🎭',
+                    title: '恐怖副本·智商求生',
+                    desc: '被拉进诡异副本，要靠智商和勇气活下来',
+                    prompt: '我想玩无限流，被拉进恐怖副本，要靠智商活下来',
+                    tags: ['推理', '恐怖', '烧脑'],
+                    hot: true
+                },
+                {
+                    category: '无限流',
+                    icon: '🎪',
+                    title: '规则怪谈·诡异医院',
+                    desc: '你在一家医院醒来，墙上贴满了奇怪的规则',
+                    prompt: '我想玩规则怪谈游戏，我在一家诡异医院醒来，到处贴着奇怪的规则，违反规则就会死',
+                    tags: ['怪谈', '规则', '解谜']
+                },
+
+                // ---- 校园青春 ----
+                {
+                    category: '校园青春',
+                    icon: '🏫',
+                    title: '转校生·社团物语',
+                    desc: '高二转学到新学校，加入了一个快要废部的社团',
+                    prompt: '我想玩校园青春游戏，高二转学生，加入了一个只剩3人快被废部的社团，要在文化祭前拯救社团',
+                    tags: ['青春', '日常', '热血']
+                },
+                {
+                    category: '校园青春',
+                    icon: '📝',
+                    title: '高三冲刺·命运分岔',
+                    desc: '高三最后一年，学习、友情、暗恋交织的日常',
+                    prompt: '我想玩校园游戏，高三学生，成绩中等偏上，暗恋同桌，好朋友要出国，在学业和感情中做选择',
+                    tags: ['青春', '恋爱', '日常']
+                },
+
+                // ---- 商战职场 ----
+                {
+                    category: '商战职场',
+                    icon: '💼',
+                    title: '创业维艰·车库起步',
+                    desc: '互联网创业者，从车库开始，挑战行业巨头',
+                    prompt: '我想玩创业模拟游戏，我是一个刚辞职的程序员，有一个颠覆性的产品idea，从车库开始创业',
+                    tags: ['商战', '创业', '策略']
+                },
+                {
+                    category: '商战职场',
+                    icon: '🏢',
+                    title: '办公室政治·升职之路',
+                    desc: '一个大公司新人，在复杂的办公室关系中生存升职',
+                    prompt: '我想玩职场游戏，我是刚入职大公司的新人，部门里派系复杂，要在各种办公室政治中升职',
+                    tags: ['职场', '策略', '现实']
+                },
+
+                // ---- 历史架空 ----
+                {
+                    category: '历史架空',
+                    icon: '📜',
+                    title: '三国谋士·乱世生存',
+                    desc: '穿越到三国时代，作为无名谋士开始乱世求生',
+                    prompt: '我想玩三国游戏，我穿越成了一个无名谋士，开局在一个小县城，天下即将大乱',
+                    tags: ['三国', '策略', '穿越']
+                },
+
+                // ---- 奇幻冒险 ----
+                {
+                    category: '奇幻冒险',
+                    icon: '🧙',
+                    title: '魔法学院·新生入学',
+                    desc: '收到魔法学院的录取通知书，开始奇幻校园生活',
+                    prompt: '我想玩西方奇幻游戏，我是一个刚被魔法学院录取的平民新生，没有显赫家世，要靠自己在学院里站稳脚跟',
+                    tags: ['魔法', '学院', '冒险']
+                },
+
+                // ---- 悬疑推理 ----
+                {
+                    category: '悬疑推理',
+                    icon: '🔍',
+                    title: '连环案件·新手侦探',
+                    desc: '小镇发生离奇连环失踪案，你是唯一的侦探',
+                    prompt: '我想玩悬疑推理游戏，我是一个小镇上的新手私人侦探，镇上发生了连环失踪案，警察毫无头绪',
+                    tags: ['推理', '悬疑', '剧情'],
+                    hot: true
+                },
+
+                // ---- 恋爱模拟 ----
+                {
+                    category: '恋爱模拟',
+                    icon: '💕',
+                    title: '合租奇缘·都市爱情',
+                    desc: '因为租房意外和陌生人合租，都市爱情故事开始',
+                    prompt: '我想玩恋爱模拟游戏，因为租房出了问题不得不和一个陌生人合租，对方性格很难相处但其实外冷内热',
+                    tags: ['恋爱', '日常', '甜文']
+                },
+            ];
+
+            // 自动提取所有分类
+            function getThemeCategories() {
+                const cats = ['全部'];
+                THEME_LIBRARY.forEach(t => {
+                    if (!cats.includes(t.category)) cats.push(t.category);
+                });
+                return cats;
+            }
+
+        // ========================================
+        //              全局状态
+        // ========================================
+        let gameState = {
+                userPrompt: '',
+                customStyle: '',
+                systemPrompt: '',
+                conversationHistory: [],
+                allCharacters: {},
+                storyHistory: [],
+                temperature: 0.8,
+                fontSize: 18,
+                pinnedModules: {},  
+            };
+
+
+       let streamBuffer = '';
+        let isWaiting = false;
+
+        // ======= 打字机缓冲系统（从快穿移植） =======
+        const TypewriterBuffer = {
+            queue: '',
+            displayed: '',
+            isTyping: false,
+            timer: null,
+            speed: 15,
+            onComplete: null,
+
+            push(newText) {
+                if (!newText) return;
+                if (newText.length > this.queue.length + this.displayed.length) {
+                    var newPart = newText.substring(this.displayed.length + this.queue.length);
+                    this.queue += newPart;
+                } else {
+                    this.queue = newText.substring(this.displayed.length);
+                }
+                if (!this.isTyping) this.start();
+            },
+
+            start() {
+                if (this.isTyping) return;
+                this.isTyping = true;
+                var self = this;
+                this.timer = setInterval(function () {
+                    if (self.queue.length === 0) {
+                        self.pause();
+                        if (self.onComplete) {
+                            self.onComplete();
+                            self.onComplete = null;
+                        }
+                        return;
+                    }
+                    self.displayed += self.queue[0];
+                    self.queue = self.queue.substring(1);
+                    self.render();
+                }, this.speed);
+            },
+
+            pause() {
+                this.isTyping = false;
+                if (this.timer) { clearInterval(this.timer); this.timer = null; }
+            },
+
+            stop() {
+                this.pause();
+                this.queue = '';
+                this.displayed = '';
+                this.onComplete = null;
+            },
+
+            flush() {
+                this.displayed += this.queue;
+                this.queue = '';
+                this.pause();
+                this.render();
+                if (this.onComplete) { this.onComplete(); this.onComplete = null; }
+            },
+
+            isFinished() {
+                return this.queue.length === 0 && !this.isTyping;
+            },
+
+            render() {
+                var el = document.getElementById('storyText');
+                if (!el || this.displayed.length === 0) return;
+                el.innerHTML = formatStory(this.displayed) +
+                    '<span style="display:inline-block;animation:blink 1s step-end infinite;color:#ffc8dd;margin-left:2px">▌</span>';
+                var scroll = document.getElementById('storyScroll');
+                if (scroll) scroll.scrollTop = scroll.scrollHeight;
+            }
+        };
+
+
+
+        const MAX_HISTORY = 40;
+
+        
+
+        // ========================================
+        //          设置页交互
+        // ========================================
+        let currentThemeCategory = '全部';
+
+            function toggleExamples(h) {
+                const body = document.getElementById('examplesBody');
+                const wasOpen = body.classList.contains('open');
+                body.classList.toggle('open');
+                h.classList.toggle('open');
+                if (!wasOpen) renderThemeLibrary();
+            }
+
+            function renderThemeLibrary() {
+                const cats = getThemeCategories();
+                const tabsEl = document.getElementById('themeTabs');
+                tabsEl.innerHTML = cats.map(c =>
+                    '<div class="theme-tab' + (c === currentThemeCategory ? ' active' : '') + '" onclick="selectThemeCategory(\'' + c + '\')">' + c + '</div>'
+                ).join('');
+                renderThemeList();
+            }
+
+            function selectThemeCategory(cat) {
+                currentThemeCategory = cat;
+                renderThemeLibrary();
+            }
+
+            function renderThemeList() {
+                const listEl = document.getElementById('themeList');
+                const filtered = currentThemeCategory === '全部'
+                    ? THEME_LIBRARY
+                    : THEME_LIBRARY.filter(t => t.category === currentThemeCategory);
+
+                if (filtered.length === 0) {
+                    listEl.innerHTML = '<div style="padding:20px;text-align:center;color:#b0c0d0;font-size:13px">该分类暂无题材</div>';
+                    return;
+                }
+
+                listEl.innerHTML = filtered.map((t, i) => {
+                    const tagsHtml = (t.tags || []).map(tag => '<span class="theme-tag-mini">' + tag + '</span>').join('');
+                    const hotHtml = t.hot ? '<span class="theme-hot">🔥热门</span>' : '';
+                    return '<div class="theme-item" onclick="fillTheme(' + i + ',\'' + currentThemeCategory + '\')">'
+                        + '<div class="theme-icon">' + t.icon + '</div>'
+                        + '<div class="theme-info">'
+                        + '<div class="theme-title">' + t.title + '</div>'
+                        + '<div class="theme-desc">' + t.desc + '</div>'
+                        + '<div class="theme-tags">' + hotHtml + tagsHtml + '</div>'
+                        + '</div></div>';
+                }).join('');
+            }
+
+            function fillTheme(index, category) {
+                const filtered = category === '全部'
+                    ? THEME_LIBRARY
+                    : THEME_LIBRARY.filter(t => t.category === category);
+                if (filtered[index]) {
+                    document.getElementById('gamePrompt').value = filtered[index].prompt;
+                    // 自动收起题材库
+                    document.getElementById('examplesBody').classList.remove('open');
+                    document.querySelector('.examples-header').classList.remove('open');
+                }
+            }
+
+        // ========================================
+        //            开始游戏
+        // ========================================
+        window.addEventListener('DOMContentLoaded', function () {
+            loadGameSettings();
+            checkSaves(); 
+            document.getElementById('startBtn').addEventListener('click', function () {
+                const prompt = document.getElementById('gamePrompt').value.trim();
+                if (!prompt) { alert('请告诉AI你想玩什么游戏！'); return; }
+                gameState.userPrompt = prompt;
+                gameState.customStyle = document.getElementById('setupStyle').value.trim();
+                document.getElementById('setupPage').classList.remove('active');
+                document.getElementById('gamePage').classList.add('active');
+                initializeGame();
+            });
+            document.getElementById('userInput').addEventListener('keypress', function (e) { if (e.key === 'Enter') sendMessage(); });
+            document.getElementById('sendBtn').addEventListener('click', sendMessage);
+            
+        });
+
+        // ========================================
+        //           System Prompt
+        // ========================================
+        function initializeGame() {
+            gameState.systemPrompt = buildSystemPrompt();
+            gameState.conversationHistory = [{ role: 'system', content: gameState.systemPrompt }];
+            if (gameState.customStyle) {
+                gameState.conversationHistory.push(
+                    { role: 'user', content: '【写作风格要求】请在所有输出中遵循：\n' + gameState.customStyle + '\n\n回复"明白"确认。' },
+                    { role: 'assistant', content: '明白，我会遵循上述写作风格。' }
+                );
+            }
+            sendAIRequest('请开始游戏，描述开局场景。', true);
+        }
+
+        function buildSystemPrompt() {
+                return `你是一个高自由度的文字游戏AI引擎。
+
+玩家想玩的游戏：
+"${gameState.userPrompt}"
+
+${gameState.customStyle ? '【写作风格】\n' + gameState.customStyle + '\n' : ''}
+
+【核心规则】
+1. 根据玩家描述创造沉浸式游戏世界
+2. 每次回复必须是一个完整的JSON对象，不要包裹在代码块中
+3. 剧情要有画面感和代入感，像沉浸式小说段落，每次300-600字
+4. 每次提供3-5个有策略深度的选项
+5. 根据世界观在world中创造性设计信息模块
+
+【回复格式 - 纯JSON，不要用代码块包裹】
+{
+  "story": "在这里写剧情正文。用\\n换行。对话用「」包裹。每次300-600字。",
+  "hud": [{"label": "显示名", "value": "数值", "icon": "emoji"}],
+  "choices": [{"id": "A", "text": "详细选项描述", "tag": "标签"}],
+  "player": {
+    "name": "角色名",
+    "age": "年龄",
+    "identity": "身份",
+    "personality": "性格特点",
+    "title": "显示在卡片标题的称号",
+    "stats": [{"label": "属性名", "value": "属性值"}]
+  },
+  "characters": [{"name": "角色名", "title": "身份", "relation": "关系", "favorability": 50, "desc": "状态描述", "details": [{"key": "字段", "value": "值"}]}],
+  "world": [
+    {"type": "text", "title": "标题", "content": "内容"},
+    {"type": "list", "title": "标题", "items": ["条目"]},
+    {"type": "ranking", "title": "标题", "items": ["第一名"]},
+    {"type": "key_value", "title": "标题", "items": [{"key": "键", "value": "值"}]},
+    {"type": "cards", "title": "标题", "items": [{"icon": "emoji", "title": "子标题", "content": "内容"}]},
+    {"type": "comments", "title": "标题", "main": "主帖", "comments": [{"name": "评论者", "text": "内容"}]}
+  ],
+  "bag": [{"name": "物品名", "icon": "emoji", "count": 1, "desc": "描述", "rarity": "普通"}]
+}
+
+【player规则】player必须包含name/age/identity/personality四个固定字段，stats放其他动态属性
+【world动态模块】根据世界观自由组合text/list/ranking/key_value/cards/comments
+【characters的details】根据世界观设计字段
+【重要约束】hud最多4个,choices 3-5个,每次推进剧情,favorability 0-100,rarity可选普通/精良/珍稀/传说
+【格式约束】直接输出JSON，不要用\`\`\`json包裹，story字段中用\\n表示换行
+【输出顺序】story必须是JSON的第一个字段，先写完剧情再写其他数据`;
+            }
+
+
+        // ========================================
+        //     超强JSON容错解析系统（状态机）
+        // ========================================
+        function safeJSONParse(str) {
+            if (!str || typeof str !== 'string') return null;
+            try {
+                let s = str.trim();
+                if (s.startsWith('```')) s = s.replace(/^```json\s*/i, '').replace(/^```/, '').trim();
+                if (s.endsWith('```')) s = s.slice(0, -3).trim();
+                const tryP = t => { try { return JSON.parse(t); } catch { return null; } };
+                let r = tryP(s); if (r) return r;
+                // 状态机找第一个完整 {}
+                const fb = s.indexOf('{');
+                if (fb !== -1) {
+                    let depth = 0, inS = false, esc = false, end = -1;
+                    for (let i = fb; i < s.length; i++) {
+                        const c = s[i];
+                        if (esc) { esc = false; continue } if (c === '\\') { esc = true; continue }
+                        if (c === '"') { inS = !inS } if (inS) continue;
+                        if (c === '{') depth++; if (c === '}') { depth--; if (depth === 0) { end = i; break } }
+                    }
+                    if (end !== -1) { r = tryP(s.slice(fb, end + 1)); if (r) return r }
+                }
+                // 修复常见错误
+                let fx = s.replace(/[\u0000-\u001F]+/g, ' ').replace(/,(\s*[}\]])/g, '$1').replace(/,+/g, ',');
+                r = tryP(fx); if (r) return r;
+                const js = s.indexOf('{'), je = s.lastIndexOf('}');
+                if (js !== -1 && je > js) { r = tryP(s.slice(js, je + 1).replace(/,(\s*[}\]])/g, '$1')); if (r) return r }
+                return null;
+            } catch { return null; }
+        }
+
+        // 状态机提取字符串字段
+        function extractStr(text, field) {
+            const m = text.match(new RegExp(`"${field}"\\s*:\\s*"`));
+            if (!m) return null;
+            let r = '', esc = false;
+            for (let i = m.index + m[0].length; i < text.length; i++) {
+                const c = text[i];
+                if (esc) { switch (c) { case 'n': r += '\n'; break; case '"': r += '"'; break; case '\\': r += '\\'; break; default: r += c }esc = false }
+                else if (c === '\\') esc = true;
+                else if (c === '"') return r;
+                else r += c;
+            }
+            return r.length > 0 ? r : null;
+        }
+
+        // 状态机提取数组
+        function extractArr(text, field) {
+            const m = text.match(new RegExp(`"${field}"\\s*:\\s*\\[`));
+            if (!m) return null;
+            let i = m.index + m[0].length, items = [], inS = false, esc = false, cur = '';
+            while (i < text.length) {
+                const c = text[i];
+                if (esc) { switch (c) { case 'n': cur += '\n'; break; case '"': cur += '"'; break; default: cur += c }esc = false; i++; continue }
+                if (c === '\\' && inS) { esc = true; i++; continue }
+                if (c === '"') { if (!inS) { inS = true; cur = '' } else { inS = false; items.push(cur); cur = '' } i++; continue }
+                if (!inS && c === ']') break;
+                if (inS) cur += c; i++;
+            }
+            if (inS && cur.length > 0) items.push(cur);
+            return items.length > 0 ? items : null;
+        }
+
+        // 状态机提取对象
+        function extractObj(text, field) {
+            const m = text.match(new RegExp(`"${field}"\\s*:\\s*\\{`));
+            if (!m) return null;
+            const start = m.index + m[0].length - 1;
+            let depth = 0, inS = false, esc = false, end = -1;
+            for (let i = start; i < text.length; i++) {
+                const c = text[i];
+                if (esc) { esc = false; continue } if (c === '\\') { esc = true; continue }
+                if (c === '"') { inS = !inS; continue } if (inS) continue;
+                if (c === '{') depth++; if (c === '}') { depth--; if (depth === 0) { end = i; break } }
+            }
+            if (end !== -1) { try { return JSON.parse(text.slice(start, end + 1)) } catch { } }
+            // 手动提取
+            const partial = text.slice(start);
+            const obj = {}; const fp = /"(\w+)"\s*:\s*"([^"\\]*(?:\\.[^"\\]*)*)"/g; let fm;
+            while ((fm = fp.exec(partial)) !== null) obj[fm[1]] = fm[2].replace(/\\n/g, '\n').replace(/\\"/g, '"');
+            return Object.keys(obj).length > 0 ? obj : null;
+        }
+
+        // 状态机提取对象数组
+        function extractObjArr(text, field) {
+            const m = text.match(new RegExp(`"${field}"\\s*:\\s*\\[`));
+            if (!m) return null;
+            const result = [];
+            let i = m.index + m[0].length;
+            while (i < text.length) {
+                while (i < text.length && text[i] !== '{' && text[i] !== ']') i++;
+                if (i >= text.length || text[i] === ']') break;
+                const os = i; let depth = 0, inS = false, esc = false, oe = -1;
+                for (let j = os; j < text.length; j++) {
+                    if (esc) { esc = false; continue } if (text[j] === '\\') { esc = true; continue }
+                    if (text[j] === '"') { inS = !inS; continue } if (inS) continue;
+                    if (text[j] === '{') depth++; if (text[j] === '}') { depth--; if (depth === 0) { oe = j; break } }
+                }
+                if (oe !== -1) { try { result.push(JSON.parse(text.slice(os, oe + 1))) } catch { } i = oe + 1 } else break;
+            }
+            return result.length > 0 ? result : null;
+        }
+
+        // 强力状态机兜底
+        function robustParse(raw) {
+            if (!raw) return null;
+            const r = {}; let ok = false;
+            const story = extractStr(raw, 'story'); if (story) { r.story = story; ok = true; }
+            // 提取各字段
+            const hud = extractObjArr(raw, 'hud'); if (hud) r.hud = hud;
+            const choices = extractObjArr(raw, 'choices'); if (choices) r.choices = choices;
+            const player = extractObj(raw, 'player'); if (player) {
+                r.player = player;
+                if (!r.player.stats) r.player.stats = extractObjArr(raw, 'stats') || [];
+            }
+            const chars = extractObjArr(raw, 'characters'); if (chars) r.characters = chars;
+            const world = extractObjArr(raw, 'world'); if (world) r.world = world;
+            const bag = extractObjArr(raw, 'bag'); if (bag) r.bag = bag;
+            // story从JSON外面提取
+            if (Object.keys(r).length > 0) ok = true;
+            return ok ? r : null;
+        }
+
+        // 主解析函数
+        function parseAIResponse(reply) {
+                let data = null;
+                let storyText = '';
+
+                // 1. 先尝试直接解析纯JSON（新格式）
+                data = safeJSONParse(reply);
+
+                // 2. 如果失败，兼容旧的```json格式
+                if (!data) {
+                    const jsonMatch = reply.match(/```json\n?([\s\S]*?)\n?```/);
+                    if (jsonMatch) {
+                        data = safeJSONParse(jsonMatch[1]);
+                    }
+                }
+
+                // 3. 状态机兜底
+                if (!data) {
+                    console.warn('⚠️ JSON解析失败，启用状态机');
+                    data = robustParse(reply);
+                }
+
+                // 4. 提取剧情文本
+                if (data && data.story) {
+                    // 新格式：story在JSON里
+                    storyText = data.story;
+                } else {
+                    // 先用状态机提取story
+                    storyText = extractStr(reply, 'story') || '';
+                    // 如果还没有，去掉JSON部分再取纯文本
+                    if (!storyText) {
+                        storyText = reply.replace(/```json[\s\S]*?```/g, '').replace(/```[\s\S]*?```/g, '').replace(/\{[\s\S]*\}/g, '').trim();
+                    }
+                }
+
+
+                return { data, storyText };
+            }
+
+        // ========================================
+        //            AI 请求核心
+        // ========================================
+       async function sendAIRequest(userMessage, isInit = false) {
+            if (isWaiting) return;
+            setWaiting(true);
+            showStoryLoading();
+
+            // 重置
+            streamBuffer = '';
+            TypewriterBuffer.stop();
+
+            // 点击剧情区可跳过打字机
+            var storyScroll = document.getElementById('storyScroll');
+            storyScroll.onclick = function () {
+                if (TypewriterBuffer.isTyping) TypewriterBuffer.flush();
+            };
+
+            try {
+                let messages;
+                if (isInit) {
+                    messages = gameState.conversationHistory.concat([{ role: 'user', content: userMessage }]);
+                } else {
+                    const sys = gameState.conversationHistory[0];
+                    const recent = gameState.conversationHistory.slice(1).slice(-MAX_HISTORY);
+                    messages = [sys, ...recent, { role: 'user', content: userMessage }];
+                }
+
+                const options = {
+                    stream: true,
+                    temperature: gameState.temperature || 0.8,
+                    onChunk: function (chunk) { onStreamChunk(chunk); }
+                };
+
+                const response = await GameAPI.call(messages, options);
+                const { data, storyText } = parseAIResponse(response);
+
+                // 渲染非剧情部分
+                if (data) {
+                    if (data.hud) renderHUD(data.hud);
+                    if (data.choices) renderChoices(data.choices);
+                    if (data.player) renderPlayerStats(data.player);
+                    if (data.characters) mergeCharacters(data.characters);
+                    if (data.world) renderWorldModules(data.world);
+                    if (data.bag) renderBag(data.bag);
+                }
+
+                // ★ 剧情：推入打字机（补充流式期间可能遗漏的字符）
+                var finalStory = storyText || response;
+                TypewriterBuffer.push(finalStory);
+                TypewriterBuffer.onComplete = function () {
+                    // 打字机跑完 → 最终渲染（去掉光标）
+                    document.getElementById('storyText').innerHTML = formatStory(finalStory);
+                    storyScroll.onclick = null;
+                };
+                // 如果打字机已经跑完了（文本很短），直接最终渲染
+                if (TypewriterBuffer.isFinished()) {
+                    document.getElementById('storyText').innerHTML = formatStory(finalStory);
+                    storyScroll.onclick = null;
+                }
+
+                // 记录
+                gameState.storyHistory.push({ text: finalStory, time: new Date().toLocaleTimeString() });
+                if (gameState.storyHistory.length > 50) gameState.storyHistory = gameState.storyHistory.slice(-50);
+
+                // 兜底选项
+                if (!data || !data.choices) {
+                    const rescuedChoices = extractObjArr(response, 'choices') || extractArr(response, 'choices');
+                    if (rescuedChoices && rescuedChoices.length > 0) {
+                        renderChoices(rescuedChoices);
+                    } else {
+                        renderChoices([{ id: 'A', text: '继续探索' }, { id: 'B', text: '观察四周' }, { id: 'C', text: '等待观望' }]);
+                    }
+                }
+
+                // 存历史
+                gameState.conversationHistory.push(
+                    { role: 'user', content: userMessage },
+                    { role: 'assistant', content: response }
+                );
+              
+                autoSave();
+
+            } catch (error) {
+                TypewriterBuffer.stop();
+                showError(error.message);
+                console.error('请求出错:', error);
+            } finally {
+                setWaiting(false);
+            }
+        }
+
+
+
+
+        // ========================================
+        //          流式渲染
+        // ========================================
+        // 流式chunk只做进度提示，不做渲染
+            // 从流式JSON中实时提取story字段（状态机）
+                function extractStoryStreaming(text) {
+                    var match = text.match(/"story"\s*:\s*"/);
+                    if (!match) return null;
+                    var i = match.index + match[0].length;
+                    var inEscape = false;
+                    var result = '';
+                    while (i < text.length) {
+                        var ch = text[i];
+                        if (inEscape) {
+                            switch (ch) {
+                                case 'n': result += '\n'; break;
+                                case '"': result += '"'; break;
+                                case '\\': result += '\\'; break;
+                                case 't': result += '\t'; break;
+                                default: result += ch;
+                            }
+                            inEscape = false;
+                        } else if (ch === '\\') {
+                            inEscape = true;
+                        } else if (ch === '"') {
+                            return result;
+                        } else {
+                            result += ch;
+                        }
+                        i++;
+                    }
+                    return result.length > 0 ? result : null;
+                }
+
+                // 流式chunk到达 → 实时提取story → 推入打字机队列
+                function onStreamChunk(chunk) {
+                    streamBuffer = chunk;
+                    var story = extractStoryStreaming(streamBuffer);
+                    if (story && story.length > 0) {
+                        TypewriterBuffer.push(story);
+                    }
+                }
+
+
+
+       
+    function toggleStyleCard(h) {
+        document.getElementById('styleBody').classList.toggle('open');
+        h.classList.toggle('open');
+    }
+
+
+        // ========================================
+        //          剧情渲染
+        // ========================================
+       function renderStory(text) {
+            TypewriterBuffer.stop();
+            document.getElementById('storyText').innerHTML = formatStory(text);
+            document.getElementById('storyScroll').scrollTop = 0;
+        }
+
+
+
+        function formatStory(text) {
+            if (!text) return '';
+            return text.split('\n').filter(p => p.trim()).map(p => {
+                if (p.trim().startsWith('"') || p.trim().startsWith('"') || p.trim().startsWith('「'))
+                    return '<p class="dialogue">' + p + '</p>';
+                return '<p>' + p.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\*(.*?)\*/g, '<em>$1</em>') + '</p>';
+            }).join('');
+        }
+
+        function showStoryLoading() {
+            const flavors = ['命运的齿轮转动中...', '世界正在生成...', 'AI正在构思剧情...', '新篇章即将揭晓...'];
+            document.getElementById('storyText').innerHTML = `
+        <div class="story-loading">
+            <div class="loading-sprite" style="width:20px;height:20px;background:#ffc8dd;clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);animation:spriteFloat 2s ease-in-out infinite"></div>
+            <span class="loading-text-pixel">${flavors[Math.floor(Math.random() * flavors.length)]}</span>
+            <div class="loading-timer">已等待 <span id="waitSec">0</span> 秒</div>
+        </div>`;
+            document.getElementById('choiceList').innerHTML = '';
+            let sec = 0;
+            const t = setInterval(() => { sec++; const el = document.getElementById('waitSec'); if (el) el.textContent = sec; else clearInterval(t) }, 1000);
+        }
+
+        function showError(msg) {
+            document.getElementById('storyText').innerHTML = '<div class="error-text">' + msg + '<br>请稍后重试</div>';
+        }
+
+        // ========================================
+        //       工具栏：重试 / 继续 / 撤回
+        // ========================================
+        async function retryStory() {
+            if (isWaiting || gameState.conversationHistory.length < 3) return;
+            // 移除最后一轮
+            gameState.conversationHistory.pop(); // assistant
+            const lastUserMsg = gameState.conversationHistory.pop(); // user
+            if (lastUserMsg) {
+                sendAIRequest(lastUserMsg.content);
+            }
+        }
+
+        async function continueStory() {
+            if (isWaiting) return;
+            sendAIRequest('继续剧情发展');
+        }
+
+        function deleteLastTurn() {
+            if (gameState.conversationHistory.length < 3) { alert('已经是最开始了'); return; }
+            gameState.conversationHistory.pop();
+            gameState.conversationHistory.pop();
+            // 恢复上一条AI回复
+            const lastAI = [...gameState.conversationHistory].reverse().find(m => m.role === 'assistant');
+            if (lastAI) {
+                const { data, storyText } = parseAIResponse(lastAI.content);
+                if (storyText) renderStory(storyText);
+                if (data && data.choices) renderChoices(data.choices);
+                else renderChoices([{ id: 'A', text: '继续' }, { id: 'B', text: '观察' }, { id: 'C', text: '等待' }]);
+            }
+        }
+
+        // ========================================
+        //           HUD 渲染
+        // ========================================
+        function renderHUD(hudData) {
+                const el = document.getElementById('hudStats');
+                el.innerHTML = hudData.map(item => `
+        <div class="hud-item">
+            <span class="hud-value">${item.value}</span>
+            <span class="hud-label">${item.label}</span>
+        </div>`).join('');
+            }
+
+
+        
+
+        // ========================================
+        //         玩家状态
+        // ========================================
+       function renderPlayerStats(player) {
+            const sec = document.getElementById('playerSection');
+            const grid = document.getElementById('playerStatsGrid');
+            if (!player) { sec.style.display = 'none'; return; }
+            sec.style.display = 'block';
+            document.getElementById('playerTitle').textContent = player.title || '我的状态';
+
+            let html = '';
+
+            // 固定4个字段（始终显示）
+            const fixedFields = [
+                { label: '姓名', value: player.name || '未知' },
+                { label: '年龄', value: player.age || '未知' },
+                { label: '身份', value: player.identity || '未知' },
+                { label: '性格', value: player.personality || '未知' }
+            ];
+
+            html += fixedFields.map(s =>
+                '<div class="player-stat-item" style="border-color:#ffc8dd;border-top-color:#ffe0ee;border-left-color:#ffe0ee;border-bottom-color:#e0a0b8;border-right-color:#e0a0b8"><div class="player-stat-label">' + s.label + '</div><div class="player-stat-value">' + s.value + '</div></div>'
+            ).join('');
+
+            // 动态属性
+            if (player.stats && player.stats.length > 0) {
+                html += player.stats.map(s =>
+                    '<div class="player-stat-item"><div class="player-stat-label">' + s.label + '</div><div class="player-stat-value">' + s.value + '</div></div>'
+                ).join('');
+            }
+
+            grid.innerHTML = html;
+        }
+
+
+        // ========================================
+        //     NPC人物（累积 + 弹窗详情）
+        // ========================================
+        function mergeCharacters(chars) {
+            if (!chars || chars.length === 0) return;
+            chars.forEach(c => { gameState.allCharacters[c.name] = c; });
+            renderNpcList();
+        }
+
+        function renderNpcList() {
+            const chars = Object.values(gameState.allCharacters);
+            const list = document.getElementById('npcList');
+            const title = document.getElementById('npcSectionTitle');
+            if (chars.length === 0) {
+                title.style.display = 'none';
+                list.innerHTML = '<div class="empty-state"><span class="empty-icon"></span><div class="empty-text">暂未遇到任何角色</div></div>';
+                return;
+            }
+            title.style.display = 'flex';
+            list.innerHTML = chars.map(c => {
+                const fav = c.favorability ?? 0;
+                const hearts = '♥'.repeat(Math.round(fav / 20)) + '♡'.repeat(5 - Math.round(fav / 20));
+                const sn = c.name.replace(/'/g, "\\'");
+                return `<div class="npc-card" onclick="openNpcDetail('${sn}')">
+            <div class="npc-info">
+                <div class="npc-name-row">
+                    <span class="npc-name">${c.name}</span>
+                    ${c.relation ? '<span class="pixel-tag pink">' + c.relation + '</span>' : ''}
+                </div>
+                ${c.title ? '<div class="npc-title">' + c.title + '</div>' : ''}
+                <div class="npc-favor-mini">${hearts}</div>
+            </div>
+            <span class="npc-arrow">▶</span>
+        </div>`;
+            }).join('');
+        }
+
+        function openNpcDetail(name) {
+            const c = gameState.allCharacters[name];
+            if (!c) return;
+            document.getElementById('modalNpcTitle').textContent = c.name;
+            let html = '';
+            const base = [{ key: '身份', value: c.title || '-' }, { key: '关系', value: c.relation || '-' }];
+            if (c.desc) base.push({ key: '状态', value: c.desc });
+            html += base.map(f => '<div class="modal-detail-row"><span class="modal-detail-key">' + f.key + '</span><span class="modal-detail-val">' + f.value + '</span></div>').join('');
+            if (c.details && c.details.length > 0) {
+                html += c.details.map(d => '<div class="modal-detail-row"><span class="modal-detail-key">' + d.key + '</span><span class="modal-detail-val">' + d.value + '</span></div>').join('');
+            }
+            if (c.favorability !== undefined) {
+                html += '<div class="modal-favor-section"><div class="modal-favor-label">♥ 好感度 ' + c.favorability + '/100</div><div class="pixel-progress"><div class="pixel-progress-fill" style="width:' + c.favorability + '%"></div><span class="progress-label">' + c.favorability + ' / 100</span></div></div>';
+            }
+            document.getElementById('modalNpcContent').innerHTML = html;
+            document.getElementById('npcModal').classList.add('show');
+        }
+
+        // ========================================
+        //      世界面板（6种动态模块）
+        // ========================================
+        function renderWorldModules(modules) {
+                const ct = document.getElementById('worldModules');
+                const pinned = gameState.pinnedModules || {};
+                let finalModules = [];
+                let pinnedTitles = Object.keys(pinned);
+
+                pinnedTitles.forEach(title => {
+                    const fresh = (modules || []).find(m => m.title === title);
+                    if (fresh) {
+                        finalModules.push(fresh);
+                        pinned[title] = fresh;
+                    } else {
+                        finalModules.push(pinned[title]);
+                    }
+                });
+
+                let unpinnedModules = (modules || []).filter(m => !pinnedTitles.includes(m.title));
+
+                if (finalModules.length === 0 && unpinnedModules.length === 0) {
+                    ct.innerHTML = '<div class="empty-state"><div class="empty-text">暂无世界信息</div></div>';
+                    return;
+                }
+
+                let html = '';
+                finalModules.forEach(mod => { html += buildModuleHTML(mod, true); });
+                if (pinnedTitles.length > 0 && unpinnedModules.length > 0) {
+                    html += '<div class="pinned-divider">— 本回合信息 —</div>';
+                }
+                unpinnedModules.forEach(mod => { html += buildModuleHTML(mod, false); });
+
+                ct.innerHTML = html;
+                gameState.pinnedModules = pinned;
+            }
+
+            function buildModuleHTML(mod, isPinned) {
+                let inner = '';
+                switch (mod.type) {
+                    case 'text':
+                        inner = '<div class="mod-text">' + parseMarkdown(mod.content || '') + '</div>'; break;
+                    case 'list':
+                        inner = (mod.items || []).map(it => '<div class="mod-list-item"><span class="mod-list-bullet">▸</span>' + it + '</div>').join(''); break;
+                    case 'ranking':
+                        inner = (mod.items || []).map((it, i) => {
+                            let cls = 'rn'; if (i === 0) cls = 'r1'; else if (i === 1) cls = 'r2'; else if (i === 2) cls = 'r3';
+                            return '<div class="mod-rank-item"><span class="rank-badge ' + cls + '">' + (i + 1) + '</span><span>' + it + '</span></div>';
+                        }).join(''); break;
+                    case 'key_value':
+                        inner = (mod.items || []).map(kv => '<div class="mod-kv-item"><span class="kv-key">' + kv.key + '</span><span class="kv-val">' + kv.value + '</span></div>').join(''); break;
+                    case 'cards':
+                        inner = (mod.items || []).map(c => '<div class="mod-sub-card"><div class="sub-card-title">' + (c.icon || '') + ' ' + c.title + '</div><div class="sub-card-content">' + c.content + '</div></div>').join(''); break;
+                    case 'comments':
+                        if (mod.main) inner += '<div class="mod-comment-main">' + mod.main + '</div>';
+                        inner += (mod.comments || []).map(cm => '<div class="mod-comment-item"><span class="comment-name">' + cm.name + ':</span><span>' + cm.text + '</span></div>').join(''); break;
+                    default: inner = '<div class="mod-text">' + JSON.stringify(mod) + '</div>';
+                }
+                const safeTitle = (mod.title || '').replace(/'/g, "\\'");
+                const pinClass = isPinned ? ' pinned' : '';
+                return '<div class="world-module"><div class="module-header"><span class="module-header-text">' + (mod.title || '信息') + '</span><button class="pin-btn' + pinClass + '" onclick="togglePin(\'' + safeTitle + '\')" title="' + (isPinned ? '取消钉住' : '钉住') + '"><svg><use href="#ico-pin"/></svg></button></div><div class="module-body">' + inner + '</div></div>';
+            }
+
+            function togglePin(title) {
+                if (gameState.pinnedModules[title]) {
+                    delete gameState.pinnedModules[title];
+                } else {
+                    const modules = document.querySelectorAll('.world-module');
+                    modules.forEach(el => {
+                        const headerText = el.querySelector('.module-header-text');
+                        if (headerText && headerText.textContent === title) {
+                            const bodyHTML = el.querySelector('.module-body').innerHTML;
+                            // 从当前渲染中找到原始数据不太方便，直接标记为pinned
+                            // 需要从最后一次AI回复中提取
+                        }
+                    });
+                    // 简单做法：从最后一次AI回复里找
+                    const lastAI = [...gameState.conversationHistory].reverse().find(m => m.role === 'assistant');
+                    if (lastAI) {
+                        const { data } = parseAIResponse(lastAI.content);
+                        if (data && data.world) {
+                            const mod = data.world.find(m => m.title === title);
+                            if (mod) gameState.pinnedModules[title] = mod;
+                        }
+                    }
+                    // 也检查已有pinned里的
+                    if (!gameState.pinnedModules[title]) {
+                        // 从DOM里找不到原始数据，就不钉了
+                        return;
+                    }
+                }
+                // 重新渲染（用最后一次的world数据）
+                const lastAI = [...gameState.conversationHistory].reverse().find(m => m.role === 'assistant');
+                if (lastAI) {
+                    const { data } = parseAIResponse(lastAI.content);
+                    renderWorldModules(data ? data.world : []);
+                }
+            }
+
+
+        // ========================================
+        //          背包渲染
+        // ========================================
+        function renderBag(items) {
+                const grid = document.getElementById('bagGrid');
+                if (!items || items.length === 0) {
+                    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="empty-text">背包空空如也～</div></div>';
+                    return;
+                }
+                grid.innerHTML = items.map(item => {
+                    const r = item.rarity || '普通';
+                    const rc = r !== '普通' ? ' r-' + r : '';
+                    const rarityMap = { '精良': 'blue', '珍稀': 'purple', '传说': 'yellow' };
+                    const rt = r !== '普通' ? '<span class="pixel-tag ' + (rarityMap[r] || 'blue') + '">' + r + '</span>' : '';
+                    return '<div class="bag-item' + rc + '">'
+                        + '<div class="bag-name">' + item.name + '</div>'
+                        + (item.count ? '<div class="bag-count">x' + item.count + '</div>' : '')
+                        + (item.desc ? '<div class="bag-desc">' + item.desc + '</div>' : '')
+                        + rt
+                        + '</div>';
+                }).join('');
+            }
+
+
+        // ========================================
+        //            玩家操作
+        // ========================================
+        function sendMessage() {
+            if (isWaiting) return;
+            const input = document.getElementById('userInput');
+            const text = input.value.trim(); if (!text) return;
+            input.value = '';
+            sendAIRequest(text);
+        }
+        function selectChoice(text) { if (isWaiting) return; sendAIRequest(text); }
+
+        function setWaiting(w) {
+            isWaiting = w;
+            document.getElementById('userInput').disabled = w;
+            document.getElementById('sendBtn').disabled = w;
+            document.querySelectorAll('.choice-card').forEach(c => { c.style.pointerEvents = w ? 'none' : 'auto'; c.style.opacity = w ? '.5' : '1' });
+            document.querySelectorAll('.tool-btn').forEach(b => { b.style.pointerEvents = w ? 'none' : 'auto'; b.style.opacity = w ? '.5' : '1' });
+        }
+
+        // ========================================
+        //            Tab 切换
+        // ========================================
+        function switchTab(name, el) {
+                document.querySelectorAll('.nav-item').forEach(t => t.classList.remove('active'));
+                el.classList.add('active');
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                const map = { story: 'tabStory', characters: 'tabCharacters', world: 'tabWorld', bag: 'tabBag', review: 'tabReview' };
+                document.getElementById(map[name]).classList.add('active');
+                if (name === 'review') updateReviewPanel();
+            }
+    function updateReviewPanel() {
+        const ct = document.getElementById('reviewPanelContent');
+        if (!gameState.storyHistory || gameState.storyHistory.length === 0) {
+            ct.innerHTML = '<div class="empty-state"><div class="empty-text">暂无剧情记录<br>开始冒险后剧情会记录在这里</div></div>';
+            return;
+        }
+        ct.innerHTML = gameState.storyHistory.map((it, i) =>
+            '<div class="review-item"><div class="review-item-header">第 ' + (i + 1) + ' 段 · ' + it.time + '</div><div class="review-item-body">' + formatStory(it.text) + '</div></div>'
+        ).join('');
+    }
+
+
+        // ========================================
+        //         弹窗管理
+        // ========================================
+        function openModal(id) {
+                document.getElementById(id).classList.add('show');
+            }
+        function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+        function openSettingsModal() {
+                document.getElementById('settingMsgCount').textContent = gameState.conversationHistory.length;
+                document.getElementById('tempSlider').value = (gameState.temperature || 0.8) * 100;
+                document.getElementById('tempVal').textContent = (gameState.temperature || 0.8).toFixed(2);
+                document.getElementById('fontSlider').value = gameState.fontSize || 18;
+                document.getElementById('fontVal').textContent = (gameState.fontSize || 18) + 'px';
+                document.getElementById('settingStyle').value = gameState.customStyle || '';
+                updateSettingSaves(); // 加这行
+                openModal('settingsModal');
+            }
+
+    function updateSettingSaves() {
+        const ct = document.getElementById('settingSaveSlots');
+        const saves = JSON.parse(localStorage.getItem('freeScript_saves') || '[]');
+        let html = '';
+        // 自动存档
+        const auto = localStorage.getItem('freeScript_auto');
+        if (auto) {
+            const a = JSON.parse(auto);
+            html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #e0ecf8"><span style="font-size:14px;color:#8b4060">auto save - ' + a.time + '</span><button class="save-action-btn" onclick="loadAutoSave()">load</button></div>';
+        }
+        for (let i = 0; i < 3; i++) {
+            if (saves[i]) {
+                html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #e0ecf8"><span style="font-size:14px;color:#546e7a">slot ' + (i + 1) + ' - ' + saves[i].time + '</span><div style="display:flex;gap:4px"><button class="save-action-btn" onclick="loadSlot(' + i + ')">load</button><button class="save-action-btn" onclick="saveSlot(' + i + ')">save</button></div></div>';
+            } else {
+                html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #e0ecf8"><span style="font-size:14px;color:#b0c0d0">slot ' + (i + 1) + ' - empty</span><button class="save-action-btn" onclick="saveSlot(' + i + ')">save</button></div>';
+            }
+        }
+        ct.innerHTML = html;
+    }
+
+        // ========================================
+        //         存档系统
+        // ========================================
+        function autoSave() {
+            try {
+                localStorage.setItem('freeScript_auto', JSON.stringify({
+                    time: new Date().toLocaleString(),
+                    state: JSON.stringify(gameState)
+                }));
+            } catch (e) { console.warn('自动存档失败', e); }
+        }
+        function saveSlot(i) {
+            const saves = JSON.parse(localStorage.getItem('freeScript_saves') || '[]');
+            saves[i] = { time: new Date().toLocaleString(), state: JSON.stringify(gameState) };
+            localStorage.setItem('freeScript_saves', JSON.stringify(saves));
+            updateSettingSaves();
+
+        }
+        function loadSlot(i) {
+            const saves = JSON.parse(localStorage.getItem('freeScript_saves') || '[]');
+            if (!saves[i]) return;
+            gameState = JSON.parse(saves[i].state);
+            closeModal('settingsModal');
+            restoreGame();
+        }
+        function loadAutoSave() {
+            const auto = localStorage.getItem('freeScript_auto');
+            if (!auto) { alert('无自动存档'); return; }
+            gameState = JSON.parse(JSON.parse(auto).state);
+            closeModal('settingsModal');
+            restoreGame();
+        }
+        function restoreGame() {
+            document.getElementById('setupPage').classList.remove('active');
+            document.getElementById('gamePage').classList.add('active');
+            const lastAI = [...gameState.conversationHistory].reverse().find(m => m.role === 'assistant');
+            if (lastAI) {
+                const { data, storyText } = parseAIResponse(lastAI.content);
+                if (storyText) renderStory(storyText);
+                if (data) {
+                    if (data.hud) renderHUD(data.hud);
+                    if (data.choices) renderChoices(data.choices);
+                    if (data.player) renderPlayerStats(data.player);
+                    if (data.characters) mergeCharacters(data.characters);
+                    if (data.world) renderWorldModules(data.world);
+                    if (data.bag) renderBag(data.bag);
+                }
+                if (!data || !data.choices) renderChoices([{ id: 'A', text: '继续' }, { id: 'B', text: '观察' }, { id: 'C', text: '等待' }]);
+            }
+            applyFontSize();
+        }
+        
+       
+
+        // ========================================
+        //         设置保存/加载
+        // ========================================
+        function saveGameSettings() {
+            gameState.temperature = document.getElementById('tempSlider').value / 100;
+            gameState.fontSize = parseInt(document.getElementById('fontSlider').value);
+            gameState.customStyle = document.getElementById('settingStyle').value.trim();
+            localStorage.setItem('freeScript_settings', JSON.stringify({
+                temperature: gameState.temperature,
+                fontSize: gameState.fontSize,
+                customStyle: gameState.customStyle
+            }));
+            applyFontSize();
+            closeModal('settingsModal');
+        }
+        function loadGameSettings() {
+            const s = localStorage.getItem('freeScript_settings');
+            if (s) {
+                const d = JSON.parse(s);
+                gameState.temperature = d.temperature || 0.8;
+                gameState.fontSize = d.fontSize || 18;
+                gameState.customStyle = d.customStyle || '';
+            }
+        }
+        function checkSaves() {
+                const auto = localStorage.getItem('freeScript_auto');
+                const saves = JSON.parse(localStorage.getItem('freeScript_saves') || '[]');
+                if (auto || saves.some(s => s)) {
+                    document.getElementById('loadBtn').style.display = 'block';
+                }
+            }
+
+            function openLoadModal() {
+                let html = '';
+                const auto = localStorage.getItem('freeScript_auto');
+                if (auto) {
+                    const a = JSON.parse(auto);
+                    html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:white;margin-bottom:6px;border:2px solid #c8d8e8"><span style="font-size:14px;color:#8b4060">⚡ 自动存档 - ' + a.time + '</span><button class="pixel-btn" onclick="loadAutoSaveFromSetup()">读取</button></div>';
+                }
+                const saves = JSON.parse(localStorage.getItem('freeScript_saves') || '[]');
+                for (let i = 0; i < 3; i++) {
+                    if (saves[i]) {
+                        html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:white;margin-bottom:6px;border:2px solid #c8d8e8"><span style="font-size:14px;color:#546e7a">存档 ' + (i + 1) + ' - ' + saves[i].time + '</span><button class="pixel-btn" onclick="loadSlotFromSetup(' + i + ')">读取</button></div>';
+                    }
+                }
+                if (!html) { alert('没有存档'); return; }
+                // 简单用alert式弹窗
+                const overlay = document.createElement('div');
+                overlay.className = 'modal-overlay show';
+                overlay.id = 'loadModal';
+                overlay.innerHTML = '<div class="pixel-modal"><div class="modal-titlebar"><span class="modal-titlebar-text">📂 读取存档</span><div class="modal-close-btn" onclick="document.getElementById(\'loadModal\').remove()">×</div></div><div class="modal-body">' + html + '</div></div>';
+                document.body.appendChild(overlay);
+            }
+
+            function loadAutoSaveFromSetup() {
+                const auto = localStorage.getItem('freeScript_auto');
+                if (!auto) return;
+                gameState = JSON.parse(JSON.parse(auto).state);
+                const el = document.getElementById('loadModal');
+                if (el) el.remove();
+                restoreGame();
+            }
+
+            function loadSlotFromSetup(i) {
+                const saves = JSON.parse(localStorage.getItem('freeScript_saves') || '[]');
+                if (!saves[i]) return;
+                gameState = JSON.parse(saves[i].state);
+                const el = document.getElementById('loadModal');
+                if (el) el.remove();
+                restoreGame();
+            }
+
+        function applyFontSize() {
+            document.querySelectorAll('.story-text-inner').forEach(el => { el.style.fontSize = (gameState.fontSize || 18) + 'px' });
+        }
+
+        // ========================================
+        //         上下文压缩
+        // ========================================
+        async function manualCompress() {
+                var msgCount = gameState.conversationHistory.filter(function (m) { return m.role !== 'system'; }).length;
+                if (msgCount <= 10) {
+                    alert('对话只有 ' + msgCount + ' 条，不需要压缩（大于10条才有意义）');
+                    return;
+                }
+                if (!confirm('将用AI总结前面的剧情，只保留最近10条原文，确定吗？')) return;
+
+                var sys = gameState.conversationHistory[0];
+                var rest = gameState.conversationHistory.slice(1);
+                var keep = rest.slice(-10);
+                var removed = rest.slice(0, -10);
+
+                if (removed.length === 0) {
+                    alert('没有需要压缩的内容');
+                    return;
+                }
+
+                // 构造要总结的内容
+                var summaryContent = removed.map(function (m) {
+                    var role = m.role === 'user' ? '【玩家】' : '【AI】';
+                    // 截取前500字避免太长
+                    var text = m.content.length > 500 ? m.content.substring(0, 500) + '...' : m.content;
+                    return role + text;
+                }).join('\n\n');
+
+                // 显示loading
+                var btn = event.target;
+                var oldText = btn.textContent;
+                btn.textContent = '⏳ AI正在总结...';
+                btn.disabled = true;
+
+                try {
+                    var summaryMessages = [
+                        {
+                            role: 'system',
+                            content: '你是一个剧情总结助手。请用300-500字总结以下游戏对话的关键剧情、人物关系变化、重要事件和当前状态。保留所有重要细节，用简洁的叙述体写。不要用JSON格式，直接输出纯文本总结。'
+                        },
+                        {
+                            role: 'user',
+                            content: '请总结以下游戏对话：\n\n' + summaryContent
+                        }
+                    ];
+
+                    var summary = await GameAPI.call(summaryMessages, { temperature: 0.3 });
+
+                    // 组装新历史
+                    var summaryMsg = {
+                        role: 'system',
+                        content: '【前情摘要】以下是之前 ' + removed.length + ' 条对话的AI总结：\n\n' + summary + '\n\n请根据以上摘要和后续对话继续游戏，保持剧情连贯。'
+                    };
+
+                    gameState.conversationHistory = [sys, summaryMsg].concat(keep);
+
+                    document.getElementById('settingMsgCount').textContent = gameState.conversationHistory.length;
+                    alert('✅ 智能压缩完成！\n' + removed.length + ' 条旧对话已被AI总结为摘要\n当前：' + gameState.conversationHistory.length + ' 条');
+                    autoSave();
+
+                } catch (e) {
+                    alert('❌ AI总结失败：' + e.message + '\n请稍后重试');
+                    console.error('压缩失败:', e);
+                } finally {
+                    btn.textContent = oldText;
+                    btn.disabled = false;
+                }
+            }
+
+
+       function toggleStyleCard(h) {
+            document.getElementById('styleBody').classList.toggle('open');
+            h.classList.toggle('open');
+        }
+
+    function toggleChoices() {
+        const list = document.getElementById('choiceList');
+        const toggle = document.getElementById('choiceToggle');
+        const text = document.getElementById('choiceToggleText');
+        list.classList.toggle('collapsed');
+        toggle.classList.toggle('collapsed');
+        text.textContent = list.classList.contains('collapsed') ? '展开选项' : '收起选项';
+    }
+    function renderChoices(choices) {
+            const list = document.getElementById('choiceList');
+            const toggle = document.getElementById('choiceToggle');
+            if (!choices || choices.length === 0) {
+                list.innerHTML = '';
+                toggle.style.display = 'none';
+                return;
+            }
+            // ★ 默认折叠
+            list.classList.add('collapsed');
+            toggle.classList.add('collapsed');
+            document.getElementById('choiceToggleText').textContent = '展开选项';
+            toggle.style.display = 'flex';
+
+            list.innerHTML = choices.map((c, i) => {
+                const id = c.id || String.fromCharCode(65 + i);
+                const text = c.text || c;
+                const safeT = String(text).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                const tag = c.tag ? '<div class="choice-tag-wrap"><span class="pixel-tag pink">' + c.tag + '</span></div>' : '';
+                return '<div class="choice-card" onclick="selectChoice(\'' + safeT + '\')"><div class="choice-id">' + id + '</div><div class="choice-body"><div class="choice-text">' + text + '</div>' + tag + '</div></div>';
+            }).join('');
+        }
+
+
+
+        // ========================================
+        //           工具函数
+        // ========================================
+        function parseMarkdown(text) {
+            if (!text) return '';
+            return text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\*(.*?)\*/g, '<em>$1</em>').replace(/\n/g, '<br>');
+        }
+
+        function toggleStyleSetup(h) {
+                document.getElementById('styleSetupBody').classList.toggle('open');
+                h.classList.toggle('open');
+            }
+
+    </script>
+</body>
+
+</html>

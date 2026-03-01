@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🏮 通房丫鬟模拟器 - 游戏介绍</title>
+    <script src="../js/game-common.js"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --red-main: #D9534F;
+            --red-light: #F5E6E6;
+            --red-dark: #B8433F;
+            --gold: #C9A86C;
+            --gold-light: #E8D4A8;
+            --green-ink: #2F4F4F;
+            --green-light: #4A6B6B;
+            --white-jade: #F9F9F9;
+            --bg-cream: #FDF8F5;
+            --text-main: #3D3D3D;
+            --text-light: #6B6B6B;
+            --danger: #C41E3A;
+            --success: #2E8B57;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'ZCOOL XiaoWei', 'FangSong', serif;
+            background: linear-gradient(135deg, #2F4F4F 0%, #4A6B6B 40%, #3D3D3D 100%);
+            display: flex;
+            justify-content: center;
+            color: var(--text-main);
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(ellipse at 20% 30%, rgba(217, 83, 79, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 60%, rgba(201, 168, 108, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 80%, rgba(47, 79, 79, 0.1) 0%, transparent 40%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* 灯笼粒子 */
+        .lantern-particle {
+            position: fixed;
+            width: 12px;
+            height: 16px;
+            background: radial-gradient(ellipse, var(--red-main), var(--red-dark));
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            opacity: 0.6;
+            pointer-events: none;
+            z-index: 1000;
+            box-shadow: 0 0 10px rgba(217, 83, 79, 0.5), 0 0 20px rgba(217, 83, 79, 0.3);
+            animation: lantern-float 5s ease-in-out infinite;
+        }
+
+        .lantern-particle::after {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 6px;
+            height: 4px;
+            background: var(--gold);
+            border-radius: 2px;
+        }
+
+        @keyframes lantern-float {
+            0%, 100% {
+                transform: translateY(0) rotate(-5deg);
+                opacity: 0.4;
+            }
+            50% {
+                transform: translateY(-15px) rotate(5deg);
+                opacity: 0.8;
+            }
+        }
+
+        /* 花瓣飘落 */
+        .petal {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            background: linear-gradient(135deg, #FFB6C1, #FFC0CB);
+            border-radius: 50% 0 50% 50%;
+            opacity: 0.6;
+            pointer-events: none;
+            z-index: 999;
+            animation: petal-fall 8s linear infinite;
+        }
+
+        @keyframes petal-fall {
+            0% {
+                transform: translateY(-20px) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .window-container {
+            width: 100%;
+            max-width: 420px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--bg-cream) 0%, var(--white-jade) 50%, var(--red-light) 100%);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            z-index: 1;
+            box-shadow: 0 0 30px rgba(217, 83, 79, 0.2), 0 0 60px rgba(201, 168, 108, 0.15);
+        }
+
+        @media (min-width: 500px) {
+            .window-container {
+                border-radius: 30px;
+                height: 96vh;
+                margin: 2vh 0;
+                border: 3px solid var(--green-ink);
+            }
+        }
+
+        /* 顶部导航 */
+        .top-bar {
+            background: linear-gradient(135deg, var(--green-ink), var(--green-light));
+            color: var(--white-jade);
+            padding: 14px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+            border-bottom: 2px solid var(--gold);
+        }
+
+        .back-btn {
+            font-size: 18px;
+            cursor: pointer;
+            padding: 5px;
+            opacity: 0.9;
+        }
+
+        .top-title {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 18px;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .float-icon {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* 内容区域 */
+        .content-area {
+            padding: 18px;
+            padding-bottom: 100px;
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .content-area::-webkit-scrollbar {
+            width: 6px;
+        }
+        .content-area::-webkit-scrollbar-track {
+            background: rgba(47, 79, 79, 0.05);
+        }
+        .content-area::-webkit-scrollbar-thumb {
+            background: linear-gradient(var(--red-main), var(--gold));
+            border-radius: 3px;
+        }
+
+        /* 头图区域 */
+        .hero-section {
+            background: linear-gradient(135deg, var(--white-jade) 0%, var(--red-light) 100%);
+            border: 2px solid var(--green-ink);
+            border-radius: 20px;
+            padding: 30px 20px;
+            text-align: center;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 20px rgba(47, 79, 79, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '❀';
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            font-size: 16px;
+            color: var(--red-main);
+            opacity: 0.4;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .hero-section::after {
+            content: '❀';
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            font-size: 16px;
+            color: var(--red-main);
+            opacity: 0.4;
+            animation: float 4s ease-in-out infinite reverse;
+        }
+
+        .game-icon {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: float-glow 4s ease-in-out infinite;
+        }
+
+        .game-icon svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        @keyframes float-glow {
+            0%, 100% {
+                transform: translateY(0);
+                filter: drop-shadow(0 0 10px rgba(217, 83, 79, 0.4));
+            }
+            50% {
+                transform: translateY(-8px);
+                filter: drop-shadow(0 0 20px rgba(217, 83, 79, 0.6));
+            }
+        }
+
+        .game-title {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 32px;
+            color: var(--green-ink);
+            margin-bottom: 8px;
+            letter-spacing: 4px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .game-subtitle {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-bottom: 16px;
+            line-height: 1.8;
+            letter-spacing: 2px;
+        }
+
+        .tag-row {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .tag-item {
+            font-size: 11px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            background: rgba(217, 83, 79, 0.1);
+            border: 1px solid var(--red-main);
+            color: var(--red-main);
+        }
+
+        .tag-item:nth-child(odd) { transform: rotate(-2deg); }
+        .tag-item:nth-child(even) { transform: rotate(2deg); }
+
+        .price-tag {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--red-main), var(--red-dark));
+            color: var(--white-jade);
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 15px;
+            font-weight: 500;
+            box-shadow: 0 4px 15px rgba(217, 83, 79, 0.4);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+
+        /* 通用卡片 */
+        .card {
+            background: var(--white-jade);
+            border: 1px solid var(--green-ink);
+            border-radius: 15px;
+            padding: 18px;
+            margin-bottom: 16px;
+            position: relative;
+            box-shadow: 0 2px 10px rgba(47, 79, 79, 0.08);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--red-main), var(--gold), var(--red-main));
+            border-radius: 15px 15px 0 0;
+        }
+
+        .card-title {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 18px;
+            color: var(--green-ink);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed rgba(47, 79, 79, 0.2);
+        }
+
+        .card-content {
+            font-size: 14px;
+            color: var(--text-main);
+            line-height: 1.9;
+        }
+
+        .card-content b {
+            color: var(--red-main);
+        }
+
+        /* 出身网格 */
+        .origin-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .origin-card {
+            background: linear-gradient(135deg, var(--white-jade), var(--red-light));
+            border: 1px solid var(--green-ink);
+            border-radius: 12px;
+            padding: 14px 10px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .origin-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(217, 83, 79, 0.2);
+        }
+
+        .origin-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .origin-name {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .origin-desc {
+            font-size: 10px;
+            color: var(--text-light);
+            line-height: 1.5;
+        }
+
+        /* 属性展示 */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .stat-item {
+            background: var(--bg-cream);
+            border: 1px dashed var(--green-ink);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .stat-icon {
+            font-size: 24px;
+            margin-bottom: 6px;
+        }
+
+        .stat-name {
+            font-size: 12px;
+            color: var(--text-main);
+            margin-bottom: 2px;
+        }
+
+        .stat-desc {
+            font-size: 10px;
+            color: var(--text-light);
+        }
+
+        /* 特色网格 */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .feature-item {
+            background: rgba(217, 83, 79, 0.05);
+            border: 1px solid rgba(217, 83, 79, 0.3);
+            border-radius: 12px;
+            padding: 14px 10px;
+            text-align: center;
+        }
+
+        .feature-icon {
+            font-size: 26px;
+            margin-bottom: 8px;
+        }
+
+        .feature-title {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .feature-desc {
+            font-size: 10px;
+            color: var(--text-light);
+            line-height: 1.5;
+        }
+
+        /* 系统标签 */
+        .system-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .system-tag {
+            font-size: 12px;
+            padding: 6px 14px;
+            border-radius: 15px;
+            background: rgba(47, 79, 79, 0.08);
+            border: 1px solid var(--green-ink);
+            color: var(--green-ink);
+        }
+
+        .system-tag:nth-child(odd) { transform: rotate(-1deg); }
+        .system-tag:nth-child(even) { transform: rotate(1deg); }
+
+        /* 警告卡片 */
+        .warning-card {
+            background: linear-gradient(135deg, var(--gold-light), var(--white-jade));
+            border-color: var(--gold);
+        }
+
+        .warning-list {
+            list-style: none;
+        }
+
+        .warning-list li {
+            padding: 10px 0;
+            font-size: 13px;
+            color: var(--text-main);
+            border-bottom: 1px dashed rgba(47, 79, 79, 0.2);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            line-height: 1.7;
+        }
+
+        .warning-list li:last-child {
+            border-bottom: none;
+        }
+
+        .warning-list li span {
+            font-size: 18px;
+        }
+
+        .warning-list li b {
+            color: var(--red-main);
+        }
+
+        /* 引用样式 */
+        .quote-box {
+            background: linear-gradient(135deg, var(--red-light), var(--white-jade));
+            border-left: 4px solid var(--red-main);
+            border-radius: 0 12px 12px 0;
+            padding: 15px 18px;
+            font-size: 14px;
+            color: var(--text-main);
+            line-height: 1.8;
+            font-style: italic;
+            margin: 15px 0;
+        }
+
+        /* 身份阶梯 */
+        .identity-ladder {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .identity-step {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            background: var(--bg-cream);
+            border-radius: 10px;
+            border-left: 4px solid;
+        }
+
+        .identity-step:nth-child(1) { border-color: var(--gold); background: linear-gradient(90deg, rgba(201, 168, 108, 0.2), transparent); }
+        .identity-step:nth-child(2) { border-color: var(--red-main); }
+        .identity-step:nth-child(3) { border-color: var(--green-ink); }
+        .identity-step:nth-child(4) { border-color: var(--text-light); }
+
+        .identity-icon {
+            font-size: 20px;
+        }
+
+        .identity-info {
+            flex: 1;
+        }
+
+        .identity-name {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .identity-desc {
+            font-size: 10px;
+            color: var(--text-light);
+        }
+
+        /* NPC类型 */
+        .npc-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .npc-item {
+            background: linear-gradient(135deg, var(--white-jade), var(--red-light));
+            border: 1px solid rgba(47, 79, 79, 0.2);
+            border-radius: 10px;
+            padding: 10px 6px;
+            text-align: center;
+        }
+
+        .npc-item .icon {
+            font-size: 22px;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .npc-item .name {
+            font-size: 10px;
+            color: var(--text-main);
+        }
+
+        /* 结局展示 */
+        .ending-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .ending-item {
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .ending-item.good {
+            background: rgba(46, 139, 87, 0.1);
+            border: 1px solid var(--success);
+        }
+
+        .ending-item.bad {
+            background: rgba(196, 30, 58, 0.1);
+            border: 1px solid var(--danger);
+        }
+
+        .ending-icon {
+            font-size: 24px;
+            margin-bottom: 6px;
+        }
+
+        .ending-name {
+            font-size: 12px;
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .ending-desc {
+            font-size: 10px;
+            color: var(--text-light);
+        }
+
+        /* 底部按钮 */
+        .bottom-buttons {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 420px;
+            background: linear-gradient(180deg, rgba(253, 248, 245, 0.9), rgba(253, 248, 245, 0.98));
+            padding: 12px 18px;
+            padding-bottom: calc(12px + env(safe-area-inset-bottom, 0));
+            border-top: 2px solid var(--green-ink);
+            display: flex;
+            gap: 12px;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: 2px solid var(--green-ink);
+            border-radius: 25px;
+            font-size: 14px;
+            font-family: inherit;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(217, 83, 79, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--white-jade);
+            color: var(--text-main);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--red-main), var(--red-dark));
+            color: var(--white-jade);
+            border-color: var(--red-dark);
+            font-weight: 500;
+        }
+
+        /* 水印 */
+        .watermark {
+            text-align: center;
+            padding: 25px;
+            color: var(--text-light);
+            font-size: 12px;
+        }
+
+        /* 分割线 */
+        .divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin: 20px 0;
+            color: var(--red-main);
+            font-size: 12px;
+        }
+
+        .divider-line {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--red-main), transparent);
+        }
+
+        /* 行动展示 */
+        .action-flow {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 10px 0;
+        }
+
+        .action-step {
+            text-align: center;
+        }
+
+        .action-step .icon {
+            font-size: 26px;
+            margin-bottom: 4px;
+        }
+
+        .action-step .text {
+            font-size: 11px;
+            color: var(--text-light);
+        }
+
+        .action-arrow {
+            color: var(--red-main);
+            font-size: 14px;
+        }
+
+        
+    </style>
+</head>
+
+<body>
+    <!-- 灯笼粒子 -->
+    <div class="lantern-particle" style="left: 8%; top: 20%;"></div>
+    <div class="lantern-particle" style="left: 92%; top: 15%; animation-delay: 1s;"></div>
+    <div class="lantern-particle" style="left: 15%; top: 60%; animation-delay: 2s;"></div>
+    <div class="lantern-particle" style="left: 85%; top: 70%; animation-delay: 0.5s;"></div>
+    <div class="lantern-particle" style="left: 50%; top: 85%; animation-delay: 1.5s;"></div>
+    
+    <!-- 花瓣 -->
+    <div class="petal" style="left: 20%; animation-delay: 0s;"></div>
+    <div class="petal" style="left: 40%; animation-delay: 2s;"></div>
+    <div class="petal" style="left: 60%; animation-delay: 4s;"></div>
+    <div class="petal" style="left: 80%; animation-delay: 1s;"></div>
+    <div class="petal" style="left: 30%; animation-delay: 3s;"></div>
+    <div class="petal" style="left: 70%; animation-delay: 5s;"></div>
+
+    <div class="window-container">
+        <!-- 顶部导航 -->
+        <div class="top-bar">
+            <span class="back-btn" onclick="history.back()">←</span>
+            <span class="top-title">
+                <span class="float-icon">🏮</span>
+                游戏详情
+            </span>
+        </div>
+
+        <!-- 内容区域 -->
+        <div class="content-area">
+            <!-- 头图区域 -->
+            <div class="hero-section">
+                <div class="game-icon">
+                    <svg viewBox="0 0 100 100">
+                        <ellipse cx="50" cy="55" rx="28" ry="32" fill="#D9534F"/>
+                        <ellipse cx="50" cy="55" rx="28" ry="32" fill="none" stroke="#B8433F" stroke-width="2"/>
+                        <rect x="42" y="18" width="16" height="6" rx="2" fill="#C9A86C"/>
+                        <rect x="46" y="10" width="8" height="10" rx="2" fill="#2F4F4F"/>
+                        <rect x="42" y="85" width="16" height="4" rx="1" fill="#C9A86C"/>
+                        <path d="M28 42 Q50 38 72 42" fill="none" stroke="#E8D4A8" stroke-width="1.5"/>
+                        <path d="M24 55 Q50 50 76 55" fill="none" stroke="#E8D4A8" stroke-width="1.5"/>
+                        <path d="M28 68 Q50 63 72 68" fill="none" stroke="#E8D4A8" stroke-width="1.5"/>
+                        <path d="M46 89v6M50 89v8M54 89v6" stroke="#D9534F" stroke-width="2"/>
+                    </svg>
+                </div>
+                <div class="game-title">通房丫鬟模拟器</div>
+                <div class="game-subtitle">
+                    深宅浮沉，步步惊心<br>
+                    AI驱动 × 古风宅斗 × 多结局
+                </div>
+                <div class="tag-row">
+                    <span class="tag-item">🏯 古代宅斗</span>
+                    <span class="tag-item">🤖 AI剧情</span>
+                    <span class="tag-item">💕 争宠攻略</span>
+                </div>
+                <div class="price-tag">🏮 免费游玩</div>
+            </div>
+
+            <!-- 游戏介绍 -->
+            <div class="card">
+                <div class="card-title">📖 游戏介绍 </div>
+                <div class="card-content">
+                    你是一个刚入府的<b>通房丫鬟</b>，被指给府中的某位主人。<br><br>
+                    通房，是给主人暖床的丫鬟，地位卑微却又尴尬——比普通丫鬟多了几分体面，却远不及姨娘的名分。<br><br>
+                    <div class="quote-box">
+                        "这深宅后院，处处是危机。<br>
+                        正室夫人的打压、其他姨娘的嫉妒、下人的欺凌……<br>
+                        稍有不慎，便是万劫不复。"
+                    </div>
+                    你要做的，是在这深宅中<b>步步为营</b>——讨好主人、打点关系、避开陷害、争取恩宠……<br><br>
+                    或许有朝一日，你能从通房晋升为<b>姨娘</b>，甚至更高？<br><br>
+                    <b>每一个选择，都决定你的命运。</b>
+                </div>
+            </div>
+
+            <!-- 出身选择 -->
+            <div class="card">
+                <div class="card-title">🎭 出身背景</div>
+                <div class="origin-grid">
+                    <div class="origin-card">
+                        <div class="origin-icon">📚</div>
+                        <div class="origin-name">破落官家女</div>
+                        <div class="origin-desc">父亲获罪抄家<br>心计+20</div>
+                    </div>
+                    <div class="origin-card">
+                        <div class="origin-icon">💰</div>
+                        <div class="origin-name">江南商户女</div>
+                        <div class="origin-desc">家道中落抵债<br>银两+30</div>
+                    </div>
+                    <div class="origin-card">
+                        <div class="origin-icon">🌸</div>
+                        <div class="origin-name">乡野孤女</div>
+                        <div class="origin-desc">天生丽质被相中<br>容貌+30</div>
+                    </div>
+                    <div class="origin-card">
+                        <div class="origin-icon">🎭</div>
+                        <div class="origin-name">戏班名伶</div>
+                        <div class="origin-desc">色艺双绝被买<br>多项加成</div>
+                    </div>
+                </div>
+                <div style="margin-top: 12px; font-size: 11px; color: var(--text-light); text-align: center;">
+                    也可以完全自定义出身，让AI生成专属背景~
+                </div>
+            </div>
+
+            <!-- 属性系统 -->
+            <div class="card">
+                <div class="card-title">📊 核心属性</div>
+                <div class="stat-grid">
+                    <div class="stat-item">
+                        <div class="stat-icon">🌸</div>
+                        <div class="stat-name">容貌</div>
+                        <div class="stat-desc">争宠侍寝的资本</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon">🧠</div>
+                        <div class="stat-name">心计</div>
+                        <div class="stat-desc">识破阴谋、打探秘密</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon">👑</div>
+                        <div class="stat-name">威望</div>
+                        <div class="stat-desc">在府中的地位话语权</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon">💋</div>
+                        <div class="stat-name">侍寝技巧</div>
+                        <div class="stat-desc">从生涩到媚骨天成</div>
+                    </div>
+                </div>
+                <div style="margin-top: 12px; font-size: 11px; color: var(--text-light); text-align: center;">
+                    还有琴艺、书画、女红、厨艺、医术等技能~
+                </div>
+            </div>
+
+            <!-- 身份阶梯 -->
+            <div class="card">
+                <div class="card-title">👗 身份晋升</div>
+                <div class="identity-ladder">
+                    <div class="identity-step">
+                        <span class="identity-icon">👑</span>
+                        <div class="identity-info">
+                            <div class="identity-name">平妻 / 扶正</div>
+                            <div class="identity-desc">如登天般困难，需羁绊值与特殊条件</div>
+                        </div>
+                    </div>
+                    <div class="identity-step">
+                        <span class="identity-icon">💃</span>
+                        <div class="identity-info">
+                            <div class="identity-name">侧室</div>
+                            <div class="identity-desc">有独立院落，可外出交际</div>
+                        </div>
+                    </div>
+                    <div class="identity-step">
+                        <span class="identity-icon">🌹</span>
+                        <div class="identity-info">
+                            <div class="identity-name">姨娘</div>
+                            <div class="identity-desc">有名分，月例增加，可管人</div>
+                        </div>
+                    </div>
+                    <div class="identity-step">
+                        <span class="identity-icon">🏮</span>
+                        <div class="identity-info">
+                            <div class="identity-name">通房丫鬟（起始）</div>
+                            <div class="identity-desc">暖床丫鬟，地位卑微</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 府中人物 -->
+            <div class="card">
+                <div class="card-title">👥 府中人物</div>
+                <div class="npc-grid">
+                    <div class="npc-item">
+                        <span class="icon">🤴</span>
+                        <span class="name">主人</span>
+                    </div>
+                    <div class="npc-item">
+                        <span class="icon">👸</span>
+                        <span class="name">正室夫人</span>
+                    </div>
+                    <div class="npc-item">
+                        <span class="icon">💃</span>
+                        <span class="name">姨娘们</span>
+                    </div>
+                    <div class="npc-item">
+                        <span class="icon">👵</span>
+                        <span class="name">老夫人</span>
+                    </div>
+                    <div class="npc-item">
+                        <span class="icon">🧑</span>
+                        <span class="name">其他少爷</span>
+                    </div>
+                    <div class="npc-item">
+                        <span class="icon">👩</span>
+                        <span class="name">管事嬷嬷</span>
+                    </div>
+                    <div class="npc-item">
+                        <span class="icon">🧒</span>
+                        <span class="name">丫鬟小厮</span>
+                    </div>
+                    <div class="npc-item">
+                        <span class="icon">❓</span>
+                        <span class="name">更多...</span>
+                    </div>
+                </div>
+                <div style="margin-top: 12px; font-size: 11px; color: var(--text-light); text-align: center;">
+                    每个NPC都有好感/羁绊/嫉妒值，AI动态生成互动~
+                </div>
+            </div>
+
+            <!-- 核心特色 -->
+            <div class="card">
+                <div class="card-title">✨ 核心特色</div>
+                <div class="feature-grid">
+                    <div class="feature-item">
+                        <div class="feature-icon">🤖</div>
+                        <div class="feature-title">AI无限剧情</div>
+                        <div class="feature-desc">每局都不同<br>独一无二的故事</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">💕</div>
+                        <div class="feature-title">深度关系系统</div>
+                        <div class="feature-desc">好感/羁绊/嫉妒<br>复杂人际关系</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">🎭</div>
+                        <div class="feature-title">多种行动</div>
+                        <div class="feature-desc">侍奉/争宠/打探<br>社交/私会/学习</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">🔥</div>
+                        <div class="feature-title">侍寝系统</div>
+                        <div class="feature-desc">从生涩到媚骨天成<br>直白不隐晦</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">🤰</div>
+                        <div class="feature-title">生育系统</div>
+                        <div class="feature-desc">怀孕/生产/子嗣<br>母凭子贵</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">⚔️</div>
+                        <div class="feature-title">宅斗元素</div>
+                        <div class="feature-desc">陷害/毒害/告密<br>步步惊心</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 日常行动 -->
+            <div class="card">
+                <div class="card-title">🎮 日常行动</div>
+                <div class="action-flow">
+                    <div class="action-step">
+                        <div class="icon">☕</div>
+                        <div class="text">侍奉</div>
+                    </div>
+                    <span class="action-arrow">·</span>
+                    <div class="action-step">
+                        <div class="icon">💕</div>
+                        <div class="text">争宠</div>
+                    </div>
+                    <span class="action-arrow">·</span>
+                    <div class="action-step">
+                        <div class="icon">👥</div>
+                        <div class="text">社交</div>
+                    </div>
+                    <span class="action-arrow">·</span>
+                    <div class="action-step">
+                        <div class="icon">👁️</div>
+                        <div class="text">打探</div>
+                    </div>
+                </div>
+                <div class="action-flow">
+                    <div class="action-step">
+                        <div class="icon">📚</div>
+                        <div class="text">学习</div>
+                    </div>
+                    <span class="action-arrow">·</span>
+                    <div class="action-step">
+                        <div class="icon">🛒</div>
+                        <div class="text">采买</div>
+                    </div>
+                    <span class="action-arrow">·</span>
+                    <div class="action-step">
+                        <div class="icon">🤫</div>
+                        <div class="text">私会</div>
+                    </div>
+                    <span class="action-arrow">·</span>
+                    <div class="action-step">
+                        <div class="icon">✨</div>
+                        <div class="text">自由</div>
+                    </div>
+                </div>
+                <div style="margin-top: 8px; font-size: 11px; color: var(--text-light); text-align: center;">
+                    每旬3次行动机会（早/日/晚），自由度极高~
+                </div>
+            </div>
+
+            <!-- 结局展示 -->
+            <div class="card">
+                <div class="card-title">🎭 多种结局</div>
+                <div class="ending-grid">
+                    <div class="ending-item good">
+                        <div class="ending-icon">👑</div>
+                        <div class="ending-name">凤冠霞帔</div>
+                        <div class="ending-desc">被扶正为妻</div>
+                    </div>
+                    <div class="ending-item good">
+                        <div class="ending-icon">💕</div>
+                        <div class="ending-name">白首之约</div>
+                        <div class="ending-desc">相守一生</div>
+                    </div>
+                    <div class="ending-item good">
+                        <div class="ending-icon">🏠</div>
+                        <div class="ending-name">一院海棠</div>
+                        <div class="ending-desc">自立门户</div>
+                    </div>
+                    <div class="ending-item good">
+                        <div class="ending-icon">🏃</div>
+                        <div class="ending-name">远走高飞</div>
+                        <div class="ending-desc">与情郎私奔</div>
+                    </div>
+                    <div class="ending-item bad">
+                        <div class="ending-icon">💔</div>
+                        <div class="ending-name">恩宠凋零</div>
+                        <div class="ending-desc">失宠冷落</div>
+                    </div>
+                    <div class="ending-item bad">
+                        <div class="ending-icon">⚰️</div>
+                        <div class="ending-name">香消玉殒</div>
+                        <div class="ending-desc">病逝或被害</div>
+                    </div>
+                    <div class="ending-item bad">
+                        <div class="ending-icon">🚪</div>
+                        <div class="ending-name">惨遭发卖</div>
+                        <div class="ending-desc">被逐出府</div>
+                    </div>
+                    <div class="ending-item bad">
+                        <div class="ending-icon">💀</div>
+                        <div class="ending-name">沉塘受死</div>
+                        <div class="ending-desc">私通被发现</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 已实装系统 -->
+            <div class="card">
+                <div class="card-title">🔧 已实装功能</div>
+                <div class="system-tags">
+                    <span class="system-tag">🎭 多种出身</span>
+                    <span class="system-tag">📊 属性系统</span>
+                    <span class="system-tag">💕 关系系统</span>
+                    <span class="system-tag">👥 NPC管理</span>
+                    <span class="system-tag">🏠 地点系统</span>
+                    <span class="system-tag">🛒 采买系统</span>
+                    <span class="system-tag">🎁 物品背包</span>
+                    <span class="system-tag">🔒 秘密系统</span>
+                    <span class="system-tag">👶 子嗣系统</span>
+                    <span class="system-tag">📅 时间节日</span>
+                    <span class="system-tag">🎊 多结局</span>
+                    <span class="system-tag">💾 5存档位</span>
+                </div>
+            </div>
+
+            <!-- 重要提示 -->
+            <div class="card warning-card">
+                <div class="card-title">⚠️ 游玩须知</div>
+                <ul class="warning-list">
+                    <li>
+                        <span>🔑</span>
+                        <div><b>需要自备API</b> — 本游戏由AI实时生成剧情，需要填写自己的 API Key</div>
+                    </li>
+                    <li>
+                        <span>💡</span>
+                        <div><b>推荐模型</b> — GPT-4o / Claude / DeepSeek 效果最佳</div>
+                    </li>
+                    <li>
+                        <span>💾</span>
+                        <div><b>记得存档</b> — 支持5个存档位，宅斗凶险，随时保存</div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="divider">
+                <span class="divider-line"></span>
+                ❀
+                <span class="divider-line"></span>
+            </div>
+
+            <!-- 水印 -->
+            <div class="watermark">
+                🏮 通房丫鬟模拟器 🏮<br>
+                深宅浮沉，步步惊心
+            </div>
+        </div>
+
+        <!-- 固定底部按钮 -->
+        <div class="bottom-buttons">
+            <a href="../games/tongfang.html" onclick="return startGame()" class="btn btn-primary" style="width: 100%;">
+                🏮 踏入深宅
+            </a>
+        </div>
+    </div>
+
+    <script>
+        function startGame() {
+            var check = GameAPI.checkCanPlay();
+            if (check.canPlay) {
+                return true;
+            } else {
+                if (confirm('请先配置API或购买羽翎，是否前往设置？')) {
+                    window.location.href = '../index.html#settings';
+                }
+                return false;
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>💒 千禧年婚后生活模拟器 - 游戏介绍</title>
+    <script src="../js/game-common.js"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink-dark: #ff69b4;
+            --pink: #ffb6c1;
+            --pink-light: #ffd1dc;
+            --pink-pale: #fff0f5;
+            --yellow: #fff5cc;
+            --yellow-dark: #ffe066;
+            --mint: #b8e6e6;
+            --mint-dark: #7dd4d4;
+            --lavender: #e6b3ff;
+            --peach: #ffccb3;
+            --cream: #fffef5;
+            --text: #6b4c4c;
+            --text-light: #8b6b6b;
+            --gray: #d4a5a5;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'DotGothic16', "Microsoft YaHei", sans-serif;
+            background: linear-gradient(180deg, #fff0f5 0%, #ffe4ec 50%, #ffd9e8 100%);
+            display: flex;
+            justify-content: center;
+            color: var(--text);
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(ellipse at 20% 30%, rgba(255, 182, 193, 0.3) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 70%, rgba(255, 230, 102, 0.2) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* 飘落的心形 */
+        .heart {
+            position: fixed;
+            font-size: 16px;
+            opacity: 0.5;
+            pointer-events: none;
+            z-index: 1000;
+            animation: heartFall linear infinite;
+        }
+
+        @keyframes heartFall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg) scale(1);
+                opacity: 0;
+            }
+            10% { opacity: 0.5; }
+            50% { transform: translateY(50vh) rotate(180deg) scale(1.2); }
+            90% { opacity: 0.5; }
+            100% {
+                transform: translateY(100vh) rotate(360deg) scale(1);
+                opacity: 0;
+            }
+        }
+
+        .window-container {
+            width: 100%;
+            max-width: 420px;
+            height: 100%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 240, 245, 0.98) 100%);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            z-index: 1;
+            box-shadow: 0 10px 40px rgba(255, 105, 180, 0.2);
+        }
+
+        @media (min-width: 500px) {
+            .window-container {
+                border-radius: 20px;
+                height: 96vh;
+                margin: 2vh 0;
+                border: 3px solid var(--pink);
+                box-shadow: 5px 5px 0px rgba(255, 105, 180, 0.3);
+            }
+        }
+
+        /* 顶部导航 - Y2K风格 */
+        .top-bar {
+            background: linear-gradient(90deg, var(--pink-light) 0%, var(--pink) 100%);
+            color: white;
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+            border-bottom: 3px solid var(--pink-dark);
+        }
+
+        .back-btn {
+            font-size: 16px;
+            cursor: pointer;
+            padding: 5px 10px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 8px;
+            text-shadow: 1px 1px 0 var(--pink-dark);
+        }
+
+        .top-title {
+            font-size: 14px;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-shadow: 1px 1px 0 var(--pink-dark);
+        }
+
+        .float-icon {
+            animation: float 2s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-5px) scale(1.1); }
+        }
+
+        /* 内容区域 */
+        .content-area {
+            padding: 15px;
+            padding-bottom: 100px;
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .content-area::-webkit-scrollbar {
+            width: 8px;
+        }
+        .content-area::-webkit-scrollbar-track {
+            background: var(--pink-pale);
+            border-radius: 4px;
+        }
+        .content-area::-webkit-scrollbar-thumb {
+            background: linear-gradient(var(--pink-light), var(--pink));
+            border-radius: 4px;
+            border: 2px solid var(--pink-pale);
+        }
+
+        /* 头图区域 - 千禧年风格 */
+        .hero-section {
+            background: var(--yellow);
+            border: 4px solid var(--pink);
+            border-radius: 20px;
+            padding: 25px 20px;
+            text-align: center;
+            margin-bottom: 15px;
+            box-shadow: 4px 4px 0px rgba(255, 105, 180, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '♥';
+            position: absolute;
+            top: 12px;
+            left: 18px;
+            font-size: 18px;
+            color: var(--pink-dark);
+            animation: float 2s ease-in-out infinite;
+        }
+
+        .hero-section::after {
+            content: '♥';
+            position: absolute;
+            top: 12px;
+            right: 18px;
+            font-size: 18px;
+            color: var(--pink-dark);
+            animation: float 2s ease-in-out infinite 0.5s;
+        }
+
+        .game-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(180deg, var(--pink-light) 0%, var(--pink) 100%);
+            border: 4px solid var(--pink-dark);
+            border-radius: 50%;
+            margin: 0 auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            box-shadow: 0 4px 0 var(--pink-dark);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .pixel-decoration {
+            color: var(--pink-dark);
+            font-size: 12px;
+            letter-spacing: 6px;
+            margin: 6px 0;
+        }
+
+        .game-title {
+            font-size: 26px;
+            font-weight: bold;
+            background: linear-gradient(180deg, var(--yellow-dark) 0%, #ffd700 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(2px 2px 0 var(--pink));
+            margin-bottom: 5px;
+        }
+
+        .game-subtitle {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-bottom: 15px;
+            line-height: 1.8;
+        }
+
+        .tag-row {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .tag-item {
+            font-size: 11px;
+            padding: 6px 12px;
+            border-radius: 15px;
+            background: var(--white);
+            border: 2px solid var(--pink-light);
+            color: var(--text);
+        }
+
+        .price-tag {
+            display: inline-block;
+            background: linear-gradient(180deg, var(--pink-light), var(--pink));
+            color: white;
+            padding: 10px 25px;
+            border-radius: 20px;
+            font-size: 14px;
+            border: none;
+            box-shadow: 0 4px 0 var(--pink-dark);
+            text-shadow: 1px 1px 0 var(--pink-dark);
+        }
+
+        /* 通用卡片 - 像素风边框 */
+        .card {
+            background: rgba(255, 255, 255, 0.9);
+            border: 3px solid var(--pink);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 3px 3px 0px rgba(255, 105, 180, 0.3);
+        }
+
+        .card-title {
+            font-size: 14px;
+            color: var(--white);
+            background: linear-gradient(90deg, var(--pink-light) 0%, var(--pink) 100%);
+            margin: -15px -15px 15px -15px;
+            padding: 10px 15px;
+            border-radius: 12px 12px 0 0;
+            border-bottom: 2px solid var(--pink);
+            text-shadow: 1px 1px 0 var(--pink-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-content {
+            font-size: 13px;
+            color: var(--text);
+            line-height: 1.9;
+        }
+
+        .card-content b {
+            color: var(--pink-dark);
+        }
+
+        /* 类型网格 */
+        .type-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .type-card {
+            background: var(--pink-pale);
+            border: 2px solid var(--pink-light);
+            border-radius: 12px;
+            padding: 14px 10px;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .type-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--pink-dark);
+            box-shadow: 0 4px 0 var(--pink);
+        }
+
+        .type-icon {
+            font-size: 28px;
+            margin-bottom: 6px;
+        }
+
+        .type-name {
+            font-size: 13px;
+            font-weight: bold;
+            color: var(--pink-dark);
+            margin-bottom: 3px;
+        }
+
+        .type-desc {
+            font-size: 10px;
+            color: var(--text-light);
+            line-height: 1.5;
+        }
+
+        /* 特色网格 */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .feature-item {
+            background: var(--mint);
+            border: 2px solid var(--mint-dark);
+            border-radius: 12px;
+            padding: 12px 8px;
+            text-align: center;
+        }
+
+        .feature-icon {
+            font-size: 24px;
+            margin-bottom: 6px;
+        }
+
+        .feature-title {
+            font-size: 12px;
+            font-weight: bold;
+            color: var(--text);
+            margin-bottom: 3px;
+        }
+
+        .feature-desc {
+            font-size: 10px;
+            color: var(--text-light);
+            line-height: 1.5;
+        }
+
+        /* 系统标签 */
+        .system-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .system-tag {
+            font-size: 11px;
+            padding: 6px 12px;
+            border-radius: 12px;
+            background: var(--pink-pale);
+            border: 2px solid var(--pink-light);
+            color: var(--text);
+        }
+
+        /* 警告卡片 */
+        .warning-card {
+            border-color: var(--yellow-dark);
+            background: linear-gradient(135deg, var(--yellow), #fff);
+        }
+
+        .warning-card .card-title {
+            background: linear-gradient(90deg, var(--yellow), var(--peach));
+            border-bottom-color: var(--yellow-dark);
+            color: var(--text);
+            text-shadow: none;
+        }
+
+        .warning-list {
+            list-style: none;
+        }
+
+        .warning-list li {
+            padding: 10px 0;
+            font-size: 12px;
+            color: var(--text);
+            border-bottom: 2px dashed var(--pink-light);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            line-height: 1.7;
+        }
+
+        .warning-list li:last-child {
+            border-bottom: none;
+        }
+
+        .warning-list li span {
+            font-size: 16px;
+        }
+
+        /* 年代亮点 */
+        .era-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .era-item {
+            background: var(--lavender);
+            border: 2px solid var(--pink);
+            border-radius: 10px;
+            padding: 10px 5px;
+            text-align: center;
+        }
+
+        .era-item .icon {
+            font-size: 20px;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .era-item .name {
+            font-size: 10px;
+            color: var(--text);
+        }
+
+        /* 底部按钮 */
+        .bottom-buttons {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 420px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 240, 245, 0.98));
+            padding: 12px 15px;
+            padding-bottom: calc(12px + env(safe-area-inset-bottom, 0));
+            border-top: 3px solid var(--pink);
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: 3px solid var(--pink);
+            border-radius: 20px;
+            font-size: 14px;
+            font-family: inherit;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.1s;
+            box-shadow: 0 4px 0 var(--pink-dark);
+        }
+
+        .btn:hover {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 var(--pink-dark);
+        }
+
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(180deg, var(--pink-light), var(--pink));
+            color: white;
+            border-color: var(--pink-dark);
+            text-shadow: 1px 1px 0 var(--pink-dark);
+        }
+
+        /* 水印 */
+        .watermark {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-light);
+            font-size: 11px;
+        }
+
+        /* 分割线 */
+        .divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 18px 0;
+            color: var(--pink);
+            font-size: 11px;
+        }
+
+        .divider-line {
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--pink-light), transparent);
+        }
+
+        /* 引用样式 */
+        .quote-box {
+            background: linear-gradient(135deg, var(--pink-pale), var(--yellow));
+            border-left: 4px solid var(--pink-dark);
+            border-radius: 0 12px 12px 0;
+            padding: 12px 15px;
+            font-size: 13px;
+            color: var(--text);
+            line-height: 1.8;
+            margin: 12px 0;
+        }
+
+        /* 视角选择 */
+        .perspective-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .perspective-card {
+            flex: 1;
+            background: var(--cream);
+            border: 2px solid var(--pink-light);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .perspective-card .icon {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .perspective-card .name {
+            font-size: 12px;
+            color: var(--pink-dark);
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 飘落的心形 -->
+    <div class="heart" style="left: 10%; animation-duration: 8s; animation-delay: 0s;">♥</div>
+    <div class="heart" style="left: 25%; animation-duration: 10s; animation-delay: 1s;">♡</div>
+    <div class="heart" style="left: 40%; animation-duration: 9s; animation-delay: 3s;">♥</div>
+    <div class="heart" style="left: 55%; animation-duration: 11s; animation-delay: 2s;">♡</div>
+    <div class="heart" style="left: 70%; animation-duration: 8s; animation-delay: 4s;">♥</div>
+    <div class="heart" style="left: 85%; animation-duration: 10s; animation-delay: 1.5s;">♡</div>
+
+    <div class="window-container">
+        <!-- 顶部导航 -->
+        <div class="top-bar">
+            <span class="back-btn" onclick="history.back()">←</span>
+            <span class="top-title">
+                <span class="float-icon">💒</span>
+                游戏详情
+            </span>
+        </div>
+
+        <!-- 内容区域 -->
+        <div class="content-area">
+            <!-- 头图区域 -->
+            <div class="hero-section">
+                <div class="pixel-decoration">✦ ✦ ✦</div>
+                <div class="game-icon">💒</div>
+                <div class="game-title">千禧年婚后生活</div>
+                <div class="game-subtitle">
+                    穿越回2000年，开始你的婚后新生活<br>
+                    AI驱动 × 生活模拟 × 双视角 × 每局不同
+                </div>
+                <div class="tag-row">
+                    <span class="tag-item">💕 婚姻生活</span>
+                    <span class="tag-item">🤖 AI剧情</span>
+                    <span class="tag-item">📅 2000年代</span>
+                    <span class="tag-item">🎭 多结局</span>
+                </div>
+                <div class="price-tag">✨ 免费游玩</div>
+                <div class="pixel-decoration">✦ ✦ ✦</div>
+            </div>
+
+            <!-- 游戏介绍 -->
+            <div class="card">
+                <div class="card-title">📖 游戏介绍</div>
+                <div class="card-content">
+                    时间回到<b>2000年</b>，千禧年的钟声刚刚敲响。<br><br>
+                    你刚刚结婚，婚礼上的红盖头还没完全褪去温度，新生活就这样开始了。<br><br>
+                    面对的不只是爱情，还有<b>柴米油盐</b>、<b>婆媳关系</b>、<b>职场晋升</b>、<b>养儿育女</b>……<br><br>
+                    <div class="quote-box">
+                        "婚姻不是童话的结局，而是真正的开始。"
+                    </div>
+                    是做贤惠妻子，还是独立女性？<br>
+                    是相夫教子，还是事业为重？<br>
+                    是忍气吞声，还是离婚重来？<br><br>
+                    <b>你的选择，决定你的人生。</b>
+
+                    <div class="perspective-row">
+                        <div class="perspective-card">
+                            <div class="icon">👩</div>
+                            <div class="name">女性视角</div>
+                        </div>
+                        <div class="perspective-card">
+                            <div class="icon">👨</div>
+                            <div class="name">男性视角</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 年代特色 -->
+            <div class="card">
+                <div class="card-title">📺 2000年代记忆</div>
+                <div class="era-grid">
+                    <div class="era-item">
+                        <span class="icon">📱</span>
+                        <span class="name">诺基亚</span>
+                    </div>
+                    <div class="era-item">
+                        <span class="icon">💿</span>
+                        <span class="name">VCD</span>
+                    </div>
+                    <div class="era-item">
+                        <span class="icon">🎮</span>
+                        <span class="name">小霸王</span>
+                    </div>
+                    <div class="era-item">
+                        <span class="icon">📺</span>
+                        <span class="name">还珠格格</span>
+                    </div>
+                    <div class="era-item">
+                        <span class="icon">🏠</span>
+                        <span class="name">单位分房</span>
+                    </div>
+                    <div class="era-item">
+                        <span class="icon">🚲</span>
+                        <span class="name">二八大杠</span>
+                    </div>
+                    <div class="era-item">
+                        <span class="icon">💰</span>
+                        <span class="name">工资几百</span>
+                    </div>
+                    <div class="era-item">
+                        <span class="icon">🎊</span>
+                        <span class="name">申奥成功</span>
+                    </div>
+                </div>
+                <div style="margin-top: 10px; font-size: 11px; color: var(--text-light); text-align: center;">
+                    时代事件会影响剧情走向~
+                </div>
+            </div>
+
+            <!-- 开局类型 -->
+            <div class="card">
+                <div class="card-title">🎲 随机开局</div>
+                <div class="type-grid">
+                    <div class="type-card">
+                        <div class="type-icon">🏠</div>
+                        <div class="type-name">普通人家</div>
+                        <div class="type-desc">平凡温馨<br>白手起家</div>
+                    </div>
+                    <div class="type-card">
+                        <div class="type-icon">💎</div>
+                        <div class="type-name">豪门阔太</div>
+                        <div class="type-desc">嫁入豪门<br>各种规矩</div>
+                    </div>
+                    <div class="type-card">
+                        <div class="type-icon">💫</div>
+                        <div class="type-name">闪婚开局</div>
+                        <div class="type-desc">刚认识就结婚<br>磨合期地狱</div>
+                    </div>
+                    <div class="type-card">
+                        <div class="type-icon">🌸</div>
+                        <div class="type-name">青梅竹马</div>
+                        <div class="type-desc">从小一起长大<br>感情基础深</div>
+                    </div>
+                    <div class="type-card">
+                        <div class="type-icon">💔</div>
+                        <div class="type-name">二婚开局</div>
+                        <div class="type-desc">带着过去重新开始</div>
+                    </div>
+                    <div class="type-card">
+                        <div class="type-icon">✏️</div>
+                        <div class="type-name">自定义</div>
+                        <div class="type-desc">完全自由设定</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 核心特色 -->
+            <div class="card">
+                <div class="card-title">✨ 核心特色</div>
+                <div class="feature-grid">
+                    <div class="feature-item">
+                        <div class="feature-icon">🤖</div>
+                        <div class="feature-title">AI无限剧情</div>
+                        <div class="feature-desc">每次游戏都不同<br>独一无二的故事</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">💕</div>
+                        <div class="feature-title">关系系统</div>
+                        <div class="feature-desc">丈夫/婆婆/闺蜜<br>好感度实时变化</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">👶</div>
+                        <div class="feature-title">养娃系统</div>
+                        <div class="feature-desc">怀孕生子<br>教育培养</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">💼</div>
+                        <div class="feature-title">事业系统</div>
+                        <div class="feature-desc">职场晋升<br>创业当老板</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">🏠</div>
+                        <div class="feature-title">房产车辆</div>
+                        <div class="feature-desc">买房买车<br>积累资产</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">👚</div>
+                        <div class="feature-title">换装系统</div>
+                        <div class="feature-desc">衣柜穿搭<br>属性加成</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">💔</div>
+                        <div class="feature-title">离婚再婚</div>
+                        <div class="feature-desc">感情破裂可离婚<br>重新开始</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">🔄</div>
+                        <div class="feature-title">传代系统</div>
+                        <div class="feature-desc">切换到下一代<br>继续人生</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 已实装系统 -->
+            <div class="card">
+                <div class="card-title">🎮 已实装功能</div>
+                <div class="system-tags">
+                    <span class="system-tag">📖 多种开局</span>
+                    <span class="system-tag">👫 双视角</span>
+                    <span class="system-tag">💕 婚姻阶段</span>
+                    <span class="system-tag">👨‍👩‍👧 婆家娘家</span>
+                    <span class="system-tag">📞 联系NPC</span>
+                    <span class="system-tag">🎁 送礼系统</span>
+                    <span class="system-tag">🛒 商店购物</span>
+                    <span class="system-tag">💼 求职培训</span>
+                    <span class="system-tag">🏠 房产系统</span>
+                    <span class="system-tag">🚗 车辆系统</span>
+                    <span class="system-tag">👶 子女养育</span>
+                    <span class="system-tag">🐾 宠物系统</span>
+                    <span class="system-tag">💔 离婚再婚</span>
+                    <span class="system-tag">🎨 主题切换</span>
+                    <span class="system-tag">💾 存档系统</span>
+                </div>
+            </div>
+
+            <!-- 重要提示 -->
+            <div class="card warning-card">
+                <div class="card-title">⚠️ 游玩须知</div>
+                <ul class="warning-list">
+                    <li>
+                        <span>🔑</span>
+                        <div><b>需要API</b> — 本游戏由AI实时生成剧情，需要填写 API Key</div>
+                    </li>
+                    <li>
+                        <span>💡</span>
+                        <div><b>推荐模型</b> — Claude / GPT-4o / DeepSeek 效果最佳</div>
+                    </li>
+                    <li>
+                        <span>⏰</span>
+                        <div><b>时间跨度</b> — 支持按天/按周/按月三种推进模式</div>
+                    </li>
+                    <li>
+                        <span>📱</span>
+                        <div><b>全平台支持</b> — 手机、平板、电脑浏览器均可游玩</div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="divider">
+                <span class="divider-line"></span>
+                ♥
+                <span class="divider-line"></span>
+            </div>
+
+            <!-- 水印 -->
+            <div class="watermark">
+                💒 千禧年婚后生活模拟器 💒<br>
+                2000年的故事等你书写
+            </div>
+        </div>
+
+        <!-- 固定底部按钮 -->
+        <div class="bottom-buttons">
+            <a href="javascript:void(0)" onclick="startGame()" class="btn btn-primary" style="width: 100%;">
+                🏠 开始游戏
+            </a>
+
+
+        </div>
+    </div>
+    <script>
+        function startGame() {
+            var check = GameAPI.checkCanPlay();
+
+            if (check.canPlay) {
+                window.location.href = '../games/qianxi.html';
+            } else {
+                if (confirm('请先配置API或购买羽翎，是否前往设置？')) {
+                   window.location.href = '../index.html#settings';
+                }
+            }
+        }
+    </script>
+   
+
+</body>
+
+</html>

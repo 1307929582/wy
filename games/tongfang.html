@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>通房丫鬟模拟器</title>
+    <!-- 注意：截图里 css 在根目录，所以去掉 css/ -->
+    <link rel="stylesheet" href="tongfang.css?v=2">
+    
+    <!-- 1. 外部基础库 -->
+    <script src="../js/anti-debug.js"></script>
+    <script src="../js/game-common.js?v=1"></script>
+    <script src="../js/game-streaming.js?v=2"></script>
+    <script src="../js/game-ui.js"></script>
+
+    <!-- 2. 核心数据 (必须最先加载) -->
+    <script src="tongfang-config.js?v=2"></script>
+    <script src="tongfang-state.js?v=2"></script>
+    
+    <!-- 3. 工具与逻辑 -->
+    <script src="tongfang-ai.js?v=2"></script>
+    <script src="tongfang-systems.js?v=2"></script>
+    <script src="tongfang-logic.js?v=2"></script>
+    <script src="tongfang-ui.js?v=2"></script>
+    <script src="tongfang-storylines.js?v=2"></script>
+    
+    <!-- 4. 交互入口 (最后加载) -->
+    <script src="tongfang-actions.js?v=2"></script>
+
+
+  
+</head>
+
+<body>
+    <!-- SVG图标 -->
+    <svg style="display: none;">
+        <defs>
+            <!-- 在 <defs> 标签内部，找个地方插入下面这段 -->
+            <symbol id="icon-history" viewBox="0 0 24 24">
+                <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" fill="none" stroke="currentColor" stroke-width="1.5" />
+            </symbol>
+
+            <symbol id="icon-lantern" viewBox="0 0 24 24">
+                <ellipse cx="12" cy="13" rx="6" ry="7" fill="currentColor"/>
+                <rect x="10" y="4" width="4" height="3" rx="1" fill="currentColor"/>
+                <path d="M10 20h4v2h-4z" fill="currentColor"/>
+            </symbol>
+            <symbol id="icon-tea" viewBox="0 0 24 24">
+                <path d="M5 8h10c0 0 1 0 1 1v6c0 2-2 4-6 4s-6-2-6-4V9c0-1 1-1 1-1z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M16 10h2c1 0 2 1 2 2s-1 2-2 2h-2" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M7 5c1-2 3-2 3-2s2 0 3 2" fill="none" stroke="currentColor" stroke-width="1"/>
+            </symbol>
+            <symbol id="icon-fan" viewBox="0 0 24 24">
+                <path d="M12 19L5 9c0 0 3-4 7-4s7 4 7 4l-7 10z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M12 19v3" stroke="currentColor" stroke-width="1.5"/>
+            </symbol>
+            <symbol id="icon-book" viewBox="0 0 24 24">
+                <path d="M4 4h6c1 0 2 1 2 1v15s-1-1-2-1H4V4z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M20 4h-6c-1 0-2 1-2 1v15s1-1 2-1h6V4z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            </symbol>
+            <symbol id="icon-approach" viewBox="0 0 24 24">
+                <circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M5 20c0-4 3-6 7-6s7 2 7 6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M17 8l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            </symbol>
+            <symbol id="icon-eye" viewBox="0 0 24 24">
+                <ellipse cx="12" cy="12" rx="9" ry="5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            </symbol>
+            <symbol id="icon-shop" viewBox="0 0 24 24">
+                <rect x="4" y="8" width="16" height="12" rx="1" fill="none" stroke="currentColor" stroke-width="1.5" />
+                <path d="M4 8l2-4h12l2 4" fill="none" stroke="currentColor" stroke-width="1.5" />
+                <path d="M12 12v4" stroke="currentColor" stroke-width="1.5" />
+            </symbol>
+
+            <symbol id="icon-secret" viewBox="0 0 24 24">
+                <circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M5 20c0-4 3-6 7-6s7 2 7 6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M2 12h4M18 12h4" stroke="currentColor" stroke-width="1.5"/>
+            </symbol>
+            <symbol id="icon-rest" viewBox="0 0 24 24">
+                <path d="M3 12h3l2-3 3 6 2-3h8" fill="none" stroke="currentColor" stroke-width="1.5" />
+                <path d="M5 18h14" stroke="currentColor" stroke-width="1.5" />
+            </symbol>
+
+            <symbol id="icon-free" viewBox="0 0 24 24">
+                <path d="M12 3l2 6h6l-5 4 2 7-5-4-5 4 2-7-5-4h6l2-6z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            </symbol>
+            <symbol id="icon-silver" viewBox="0 0 24 24">
+                <ellipse cx="12" cy="14" rx="7" ry="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M5 14c0 0 0-4 3-6 2-1 4-2 4-2s2 1 4 2c3 2 3 6 3 6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            </symbol>
+            <symbol id="icon-heart" viewBox="0 0 24 24">
+                <path d="M12 21s-8-6-8-11c0-3 2-5 5-5 2 0 3 1 3 1s1-1 3-1c3 0 5 2 5 5 0 5-8 11-8 11z" fill="currentColor"/>
+            </symbol>
+            <symbol id="icon-bed" viewBox="0 0 24 24">
+                <rect x="3" y="10" width="18" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M5 10V8c0-1 1-2 2-2h4c1 0 2 1 2 2v2" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M3 18v2M21 18v2" stroke="currentColor" stroke-width="1.5"/>
+            </symbol>
+            <symbol id="icon-person" viewBox="0 0 24 24">
+                <circle cx="12" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M5 21v-3c0-3 3-5 7-5s7 2 7 5v3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            </symbol>
+            <symbol id="icon-relation" viewBox="0 0 24 24">
+                <circle cx="12" cy="6" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <circle cx="6" cy="17" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <circle cx="18" cy="17" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M12 9v3M9 14l-2 1M15 14l2 1" stroke="currentColor" stroke-width="1"/>
+            </symbol>
+            <symbol id="icon-intel" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            </symbol>
+            <symbol id="icon-schedule" viewBox="0 0 24 24">
+                <rect x="4" y="5" width="16" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M4 10h16" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.5"/>
+            </symbol>
+            <symbol id="icon-save" viewBox="0 0 24 24">
+                <rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M8 3v5h8V3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <rect x="9" y="12" width="6" height="4" rx="1" fill="currentColor"/>
+            </symbol>
+            <symbol id="icon-settings" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" stroke="currentColor" stroke-width="1.5"/>
+            </symbol>
+            <symbol id="icon-back" viewBox="0 0 24 24">
+                <path d="M15 19l-7-7 7-7" stroke="currentColor" stroke-width="2" fill="none"/>
+            </symbol>
+            <symbol id="icon-close" viewBox="0 0 24 24">
+                <path d="M6 6l12 12M6 18L18 6" stroke="currentColor" stroke-width="2" fill="none"/>
+            </symbol>
+            <symbol id="icon-play" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7-11-7z" fill="currentColor"/>
+            </symbol>
+            <symbol id="icon-rumor" viewBox="0 0 24 24">
+                <path d="M4 5h16v11H10l-4 4v-4H4V5z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            </symbol>
+            <symbol id="icon-home" viewBox="0 0 24 24">
+                <path d="M3 12l9-9 9 9" fill="none" stroke="currentColor" stroke-width="1.5" />
+                <path d="M5 10v10h14V10" fill="none" stroke="currentColor" stroke-width="1.5" />
+                <path d="M9 21v-6h6v6" fill="none" stroke="currentColor" stroke-width="1.5" />
+            </symbol>
+
+            <symbol id="icon-warning" viewBox="0 0 24 24">
+                <path d="M12 3L2 21h20L12 3z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M12 10v4M12 17v1" stroke="currentColor" stroke-width="2"/>
+            </symbol>
+            <symbol id="icon-flower" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="3" fill="currentColor"/>
+                <ellipse cx="12" cy="5" rx="2" ry="4" fill="currentColor"/>
+                <ellipse cx="12" cy="19" rx="2" ry="4" fill="currentColor"/>
+                <ellipse cx="5" cy="12" rx="4" ry="2" fill="currentColor"/>
+                <ellipse cx="19" cy="12" rx="4" ry="2" fill="currentColor"/>
+            </symbol>
+            <symbol id="icon-lock" viewBox="0 0 24 24">
+                <rect x="6" y="11" width="12" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M9 11V8c0-2 1-4 3-4s3 2 3 4v3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            </symbol>
+            <symbol id="icon-connection" viewBox="0 0 24 24">
+                <circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <circle cx="16" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <circle cx="12" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M10 10l2 4M14 10l-2 4" stroke="currentColor" stroke-width="1"/>
+            </symbol>
+            <symbol id="icon-bindng" viewBox="0 0 24 24">
+                <path
+                    d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+                    fill="none" stroke="currentColor" stroke-width="1.5" />
+                <path
+                    d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+                    fill="currentColor" opacity="0.3" />
+            </symbol>
+            <symbol id="icon-crown" viewBox="0 0 24 24">
+                <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5z" fill="none" stroke="currentColor" stroke-width="1.5" />
+                <path d="M5 19h14v2H5z" fill="currentColor" />
+            </symbol>
+            <symbol id="icon-memory" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5" />
+                <path d="M12 6v6l4 2" fill="none" stroke="currentColor" stroke-width="1.5" />
+                <circle cx="12" cy="12" r="2" fill="currentColor" />
+            </symbol>
+            <symbol id="icon-child" viewBox="0 0 24 24">
+                <circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.5" />
+                <path d="M12 12c-4 0-6 2-6 5v2h12v-2c0-3-2-5-6-5z" fill="none" stroke="currentColor" stroke-width="1.5" />
+            </symbol>
+            <symbol id="icon-up" viewBox="0 0 24 24">
+                <path d="M7 14l5-5 5 5" stroke="currentColor" stroke-width="2" fill="none" />
+            </symbol>
+            <symbol id="icon-gift" viewBox="0 0 24 24">
+                <rect x="3" y="10" width="18" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.5" />
+                <path d="M12 10v11" stroke="currentColor" stroke-width="1.5" />
+                <path d="M3 15h18" stroke="currentColor" stroke-width="1.5" />
+                <path d="M7 10c0-3 2-4 5-4s5 1 5 4" fill="none" stroke="currentColor" stroke-width="1.5" />
+                <path d="M12 6c-2-2-4-2-5 0M12 6c2-2 4-2 5 0" fill="none" stroke="currentColor" stroke-width="1.5" />
+            </symbol>
+            
+            <symbol id="icon-location" viewBox="0 0 24 24">
+                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="none" stroke="currentColor"
+                    stroke-width="1.5" />
+                <circle cx="12" cy="9" r="2.5" fill="currentColor" />
+            </symbol>
+
+
+        </defs>
+    </svg>
+
+    <div class="game-container">
+        <!-- ==================== 首页 ==================== -->
+        <div id="homePage" class="page active">
+            <div class="game-logo">
+                <svg viewBox="0 0 100 100" style="width:100%;height:100%;">
+                    <ellipse cx="50" cy="55" rx="28" ry="32" fill="var(--red-main)"/>
+                    <ellipse cx="50" cy="55" rx="28" ry="32" fill="none" stroke="var(--red-dark)" stroke-width="2"/>
+                    <rect x="42" y="18" width="16" height="6" rx="2" fill="var(--gold)"/>
+                    <rect x="46" y="10" width="8" height="10" rx="2" fill="var(--green-ink)"/>
+                    <rect x="42" y="85" width="16" height="4" rx="1" fill="var(--gold)"/>
+                    <path d="M28 42 Q50 38 72 42" fill="none" stroke="var(--gold-light)" stroke-width="1.5"/>
+                    <path d="M24 55 Q50 50 76 55" fill="none" stroke="var(--gold-light)" stroke-width="1.5"/>
+                    <path d="M28 68 Q50 63 72 68" fill="none" stroke="var(--gold-light)" stroke-width="1.5"/>
+                    <path d="M46 89v6M50 89v8M54 89v6" stroke="var(--red-main)" stroke-width="2"/>
+                </svg>
+            </div>
+
+            <h1 class="game-title">通房丫鬟模拟器</h1>
+            <p class="game-subtitle">深宅浮沉录</p>
+            <div id="apiStatusText" class="api-status">检查中...</div>
+
+            <div class="decor-line">
+                <svg><use href="#icon-flower"/></svg>
+            </div>
+
+            <button class="btn btn-primary" onclick="showPage('setupPage')">
+                <svg><use href="#icon-play"/></svg>
+                开始游戏
+            </button>
+            <button class="btn btn-secondary" onclick="loadGame()">
+                <svg><use href="#icon-book"/></svg>
+                继续游戏
+            </button>
+            <button class="btn btn-secondary" onclick="openModal('helpModal')">
+                <svg>
+                    <use href="#icon-intel" />
+                </svg>
+                游戏说明
+            </button>
+            <button class="btn btn-secondary" onclick="openModal('settingsModal')">
+                <svg><use href="#icon-settings"/></svg>
+                游戏设置
+            </button>
+
+            <span class="version">— v1.0 —</span>
+        </div>
+
+        <!-- ==================== 设定页 ==================== -->
+        <div id="setupPage" class="page">
+            <div class="page-header">
+                <button class="back-btn" onclick="showPage('homePage')">
+                    <svg><use href="#icon-back"/></svg>
+                </button>
+                <h2 class="page-title">开局设定</h2>
+            </div>
+            <!-- ===== 新增：模式切换 ===== -->
+            <div style="display:flex;gap:0;margin-bottom:20px;border:1px solid var(--gold);border-radius:10px;overflow:hidden;">
+                <button id="modeBtnFree" class="mode-switch-btn active" onclick="switchSetupMode('free')" style="flex:1;padding:12px;font-size:14px;font-family:inherit;cursor:pointer;border:none;
+                        background:var(--gold);color:white;transition:all 0.3s;">
+                    🎲 自由模式
+                </button>
+                <button id="modeBtnStory" class="mode-switch-btn" onclick="switchSetupMode('storyline')" style="flex:1;padding:12px;font-size:14px;font-family:inherit;cursor:pointer;border:none;
+                        background:transparent;color:var(--gold);transition:all 0.3s;">
+                    📖 剧本模式
+                </button>
+            </div>
+            
+            <!-- 剧本模式区域（默认隐藏） -->
+            <div id="storylineSetupSection" style="display:none;">
+                <div id="storylineListContainer"></div>
+            </div>
+            <div id="freeSetupSection">
+
+            <div class="setup-scroll">
+                <div class="setup-section">
+                    <div class="section-title">
+                        <svg>
+                            <use href="#icon-person" />
+                        </svg>
+                        你的姓名 <span class="optional-tag">（选填）</span>
+                    </div>
+                    <input type="text" class="text-input" id="playerNameInput" placeholder="不填则AI随机取名...">
+                    <div class="input-hint">不填则由AI随机生成</div>
+                </div>
+
+
+                <div class="setup-section">
+                    <div class="section-title">
+                        <svg><use href="#icon-flower"/></svg>
+                        你的出身
+                    </div>
+                    <div class="origin-cards">
+                        <div class="origin-card" onclick="selectOrigin(this, 'official')">
+                            <div class="origin-card-title">
+                                <svg><use href="#icon-book"/></svg>
+                                破落官家女
+                            </div>
+                            <div class="origin-card-desc">父亲获罪抄家，你被发卖入府</div>
+                            <div class="origin-card-bonus">心计+20，可能有仇家</div>
+                        </div>
+
+                        <div class="origin-card" onclick="selectOrigin(this, 'merchant')">
+                            <div class="origin-card-title">
+                                <svg><use href="#icon-silver"/></svg>
+                                江南商户女
+                            </div>
+                            <div class="origin-card-desc">家道中落抵债，被送入高门</div>
+                            <div class="origin-card-bonus">银两+30，察言观色</div>
+                        </div>
+
+                        <div class="origin-card" onclick="selectOrigin(this, 'village')">
+                            <div class="origin-card-title">
+                                <svg><use href="#icon-flower"/></svg>
+                                乡野孤女
+                            </div>
+                            <div class="origin-card-desc">天生丽质被人牙子相中</div>
+                            <div class="origin-card-bonus">容貌+30，见识浅薄</div>
+                        </div>
+
+                        <div class="origin-card" onclick="selectOrigin(this, 'performer')">
+                            <div class="origin-card-title">
+                                <svg><use href="#icon-fan"/></svg>
+                                戏班名伶
+                            </div>
+                            <div class="origin-card-desc">色艺双绝被权贵强买</div>
+                            <div class="origin-card-bonus">容貌+10，心计+10</div>
+                        </div>
+
+                        <div class="origin-card" onclick="selectOrigin(this, 'brothel')">
+                            <div class="origin-card-title">
+                                <svg><use href="#icon-heart"/></svg>
+                                青楼清倌
+                            </div>
+                            <div class="origin-card-desc">未经人事被赎身送入府中</div>
+                            <div class="origin-card-bonus">侍寝技巧+20，名声有碍</div>
+                        </div>
+
+                        <div class="origin-card" onclick="selectOrigin(this, 'custom')">
+                            <div class="origin-card-title">
+                                <svg><use href="#icon-free"/></svg>
+                                自定义出身
+                            </div>
+                            <div class="origin-card-desc">书写你自己的身世背景</div>
+                        </div>
+                    </div>
+
+                    <div class="custom-origin-input" id="customOriginInput">
+                        <button class="btn btn-secondary" onclick="generateRandomSetting('origin')"
+                            style="width:100%;padding:10px;font-size:13px;margin-bottom:10px;">
+                            🎲 AI随机生成出身故事
+                        </button>
+                        <textarea class="text-area" id="customOriginText"
+                            placeholder="点击上方按钮让AI生成，或自己填写或什么也不填...&#10;&#10;例如：我本是江南书香门第的小姐，自幼饱读诗书..."></textarea>
+                    </div>
+
+                </div>
+
+                <div class="setup-section">
+                    <div class="section-title">
+                        <svg>
+                            <use href="#icon-person" />
+                        </svg>
+                        你的性格 <span class="optional-tag">（选填）</span>
+                    </div>
+                    <input type="text" class="text-input" id="personalityInput" placeholder="如：外冷内热、嘴硬心软、倔强不服输...">
+                    <div class="input-hint">不填则由AI随机生成</div>
+                </div>
+
+                <div class="setup-section">
+                    <div class="section-title">
+                        <svg>
+                            <use href="#icon-home" />
+                        </svg>
+                        府邸设定
+                    </div>
+                
+                    <div style="display:flex;gap:8px;margin-bottom:10px;">
+                        <button class="btn btn-secondary" onclick="generateRandomSetting('mansion')"
+                            style="flex:1;padding:10px;font-size:13px;">
+                            🎲 AI随机
+                        </button>
+                        <button class="btn btn-secondary" onclick="clearSetting('mansionSettingInput')"
+                            style="padding:10px;font-size:13px;">
+                            清空
+                        </button>
+                    </div>
+                
+                    <textarea class="text-area" id="mansionSettingInput"
+                        placeholder="点击上方按钮让AI生成，或自己填写或什么也不填...&#10;&#10;例如：&#10;• 明朝锦衣卫指挥使府邸&#10;• 主人30岁，冷漠寡言&#10;• 有一位善妒的正妻"></textarea>
+                    <div class="input-hint">可以修改AI生成的内容</div>
+                </div>
+
+
+
+                <div class="setup-section">
+                    <div class="section-title">
+                        <svg>
+                            <use href="#icon-free" />
+                        </svg>
+                        剧情定制
+                    </div>
+                
+                    <div style="display:flex;gap:8px;margin-bottom:10px;">
+                        <button class="btn btn-secondary" onclick="generateRandomSetting('plot')"
+                            style="flex:1;padding:10px;font-size:13px;">
+                            🎲 AI推荐
+                        </button>
+                        <button class="btn btn-secondary" onclick="clearSetting('customPlotInput')"
+                            style="padding:10px;font-size:13px;">
+                            清空
+                        </button>
+                    </div>
+                
+                    <textarea class="text-area" id="customPlotInput"
+                        placeholder="点击上方按钮让AI推荐，或自己填写或什么也不填...&#10;&#10;例如：&#10;• 想要病娇男主&#10;• 想玩宫斗阴谋&#10;• 想要修罗场"></textarea>
+                    <div class="input-hint">可以修改AI生成的内容</div>
+                </div>
+
+
+                <div class="setup-section">
+                    <div class="section-title">
+                        <svg><use href="#icon-book"/></svg>
+                        写作风格（选填）
+                    </div>
+                    <textarea class="text-area" id="customStyleInput" placeholder="自定义AI的写作风格...&#10;&#10;例如：&#10;• 描写要细腻，多写心理活动&#10;• 对话要有古风韵味&#10;• 侍寝场景要详细"></textarea>
+                </div>
+            </div>
+
+            <div class="start-btn-container">
+                <button class="btn btn-secondary" onclick="generateAllRandom()" style="width:200px;padding:12px 20px;">
+                    🎲 一键随机生成
+                </button>
+                <button class="btn btn-primary" onclick="startGame()" style="width:200px;">
+                    <svg>
+                        <use href="#icon-lantern" />
+                    </svg>
+                    踏入深宅
+                </button>
+            </div>
+            </div>
+
+        </div>
+
+        <!-- ==================== 游戏主页 ==================== -->
+        <div id="gamePage" class="page">
+            <!-- 时间栏 -->
+            <div class="time-bar">
+                <div class="time-info">
+                    <div class="time-text" id="timeText">永安元年 · 正月 · 上旬</div>
+                    <div class="weather-text" id="weatherText">天气晴朗</div>
+                </div>
+                <div class="header-buttons">
+                    <button class="icon-btn" onclick="showDestinyModal()" title="命运抉择" style="border-color:rgba(201,168,108,0.5);">
+                        <svg style="fill:var(--gold)">
+                            <use href="#icon-crown" />
+                        </svg>
+                    </button>
+                    <button class="icon-btn" onclick="openReviewModal()" title="剧情回顾">
+                        <svg>
+                            <use href="#icon-history" />
+                        </svg>
+                    </button>
+                    <button class="icon-btn" onclick="openModal('saveModal')" title="存档">
+                        <svg><use href="#icon-save"/></svg>
+                    </button>
+                    <button class="icon-btn" onclick="openModal('settingsModal');updateHistoryLengthText()" title="设置">
+                        <svg><use href="#icon-settings"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 主内容区 -->
+            <div class="main-content">
+                <!-- 游戏视图 -->
+                <div class="game-view" id="gameView">
+                    <!-- 剧情区域 -->
+                    <div class="story-area" id="storyArea">
+                        <div class="generating-inline" id="generating-inline" style="display:none;">
+                            <div style="font-size:28px;margin-bottom:4px;animation:dotPulse 1.5s ease-in-out infinite;">✦</div>
+                            <div class="generating-text" id="generating-text" style="font-size:13px;color:var(--text-main);letter-spacing:1px;">
+                                正在书写命运...</div>
+                            <div class="generating-timer" id="generating-timer"
+                                style="font-size:22px;font-weight:bold;color:var(--red-main);min-height:32px;"></div>
+                            <div style="display:flex;gap:8px;margin-top:4px;">
+                                <button class="btn-cancel" id="btn-cancel"
+                                    style="padding:6px 16px;border-radius:15px;font-size:11px;font-family:inherit;cursor:pointer;border:1px solid rgba(47,79,79,0.3);background:transparent;color:var(--text-light);">✕
+                                    取消</button>
+                                <button class="btn-retry" id="btn-retry"
+                                    style="display:none;padding:6px 16px;border-radius:15px;font-size:11px;font-family:inherit;cursor:pointer;border:1px solid var(--gold);background:transparent;color:var(--gold);">↻
+                                    重试</button>
+                            </div>
+                        </div>
+
+
+                        <div class="story-content" id="storyContent"></div>
+
+                    </div>
+
+
+
+                    
+
+                                        <!-- 状态栏 -->
+                                        <div class="status-bar">
+                                            <div class="status-item">
+                                                <svg style="fill:var(--gold)">
+                                                    <use href="#icon-silver" />
+                                                </svg>
+                                                <span id="silverDisplay">20两</span>
+                                            </div>
+                                            <div class="status-item">
+                                                <svg style="fill:var(--red-main)">
+                                                    <use href="#icon-heart" />
+                                                </svg>
+                                                <span id="healthDisplay">健康</span>
+                                            </div>
+                                            <div class="status-item">
+                                                <svg style="fill:var(--green-ink)">
+                                                    <use href="#icon-bed" />
+                                                </svg>
+                                                <span id="bedDisplay">侍寝0次</span>
+                                            </div>
+                                            <div class="status-item">
+                                                <svg style="fill:var(--green-ink)">
+                                                    <use href="#icon-location" />
+                                                </svg>
+                                                <span id="locationDisplay">厢房</span>
+                                            </div>
+                                            <div class="status-item">
+                                                <svg style="fill:var(--red-main)">
+                                                    <use href="#icon-crown" />
+                                                </svg>
+                                                <span id="favorLevelDisplay" style="color:var(--gold);">平常</span>
+                                            </div>
+                                        </div>
+
+
+    
+
+
+                    <!-- 行动触发按钮 -->
+                    <button class="open-drawer-btn" onclick="openDrawer()">
+                        <svg>
+                            <use href="#icon-up" />
+                        </svg>
+                        今日行动（剩余 <span id="actionPointsText">3</span> 点）
+                    </button>
+
+                </div>
+
+                <!-- 角色面板 -->
+                <div class="panel-view" id="characterPanel">
+                    <div class="panel-header">
+                        <button class="panel-back-btn" onclick="showGameView()">
+                            <svg><use href="#icon-back"/></svg>
+                        </button>
+                        <div class="panel-title">我的角色</div>
+                    </div>
+                    <div class="panel-content" id="characterContent">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+
+                <!-- 关系面板 -->
+                <div class="panel-view" id="relationPanel">
+                    <div class="panel-header">
+                        <button class="panel-back-btn" onclick="showGameView()">
+                            <svg><use href="#icon-back"/></svg>
+                        </button>
+                        <div class="panel-title">人物关系</div>
+                        <div class="panel-actions">
+                            <button class="panel-action-btn" onclick="openAddNpcModal()">+ 添加</button>
+                        </div>
+
+                    </div>
+                    <div class="panel-content" id="relationContent">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+
+                <!-- NPC详情面板 -->
+                <div class="panel-view" id="npcDetailPanel">
+                    <div class="panel-header">
+                        <button class="panel-back-btn" onclick="showPanel('relation')">
+                            <svg><use href="#icon-back"/></svg>
+                        </button>
+                        <div class="panel-title" id="npcDetailTitle">人物详情</div>
+                    </div>
+                    <div class="panel-content" id="npcDetailContent">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+
+                <!-- 物品面板 -->
+                <div id="itemPanel" class="panel-view">
+                    <div class="panel-header">
+                        <button class="panel-back-btn" onclick="showGameView()">
+
+                            <svg>
+                                <use href="#icon-back" />
+                            </svg>
+                        </button>
+                        <div class="panel-title">随身物品</div>
+
+                    </div>
+                    <div class="panel-content" id="itemContent">
+                        <p style="color:var(--text-light);text-align:center;padding:40px;">暂无物品</p>
+                    </div>
+                </div>
+                
+                
+
+                <!-- 情报面板 -->
+                <div class="panel-view" id="infoPanel">
+                    <div class="panel-header">
+                        <button class="panel-back-btn" onclick="showGameView()">
+                            <svg><use href="#icon-back"/></svg>
+                        </button>
+                        <div class="panel-title">内宅情报</div>
+                    </div>
+                    <div class="panel-content" id="infoContent">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+
+                <!-- 剧情面板 -->
+                <div class="panel-view" id="storylinePanel">
+                    <div class="panel-header">
+                        <button class="panel-back-btn" onclick="showGameView()">
+                            <svg>
+                                <use href="#icon-back" />
+                            </svg>
+                        </button>
+                        <div class="panel-title">剧本信息</div>
+                    </div>
+                    <div class="panel-content" id="storylineContent">
+                        <p style="color:var(--text-light);text-align:center;padding:40px;">暂无剧本信息</p>
+                    </div>
+                </div>
+
+
+
+
+                
+            </div>
+
+            <!-- 底部导航 -->
+            <div class="bottom-nav">
+                <button class="nav-btn active" id="navGame" onclick="showPanel('game')">
+                    <svg>
+                        <use href="#icon-home" />
+                    </svg>
+                    <span>主页</span>
+                </button>
+                <button class="nav-btn" id="navChar" onclick="showPanel('character')">
+                    <svg>
+                        <use href="#icon-person" />
+                    </svg>
+                    <span>角色</span>
+                </button>
+                <button class="nav-btn" id="navRelation" onclick="showPanel('relation')">
+                    <svg>
+                        <use href="#icon-heart" />
+                    </svg>
+                    <span>关系</span>
+                </button>
+                <button class="nav-btn" id="navItem" onclick="showPanel('item')">
+                    <svg>
+                        <use href="#icon-gift" />
+                    </svg>
+                    <span>物品</span>
+                </button>
+                <button class="nav-btn" id="navInfo" onclick="showPanel('info')">
+                    <svg>
+                        <use href="#icon-intel" />
+                    </svg>
+                    <span>情报</span>
+                </button>
+
+                <button class="nav-btn" id="navStoryline" onclick="showPanel('storyline')" style="display:none;">
+                    <svg>
+                        <use href="#icon-book" />
+                    </svg>
+                    <span>剧情</span>
+                </button>
+
+            </div>
+
+
+
+        </div>
+    </div>
+
+    <!-- ==================== 弹窗 ==================== -->
+    <!-- 剧情回顾弹窗 -->
+    <div class="modal-overlay" id="reviewModal">
+        <div class="modal" style="max-height:90vh; width:95%; max-width:600px;">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <svg>
+                        <use href="#icon-history" />
+                    </svg>
+                    往事回顾
+                </div>
+                <button class="modal-close" onclick="closeModal('reviewModal')">
+                    <svg>
+                        <use href="#icon-close" />
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-content" id="reviewContent"
+                style="background:#fff; padding:20px; font-size:14px; line-height:1.8; overflow-y:auto; height:70vh;">
+                <!-- 内容由JS动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 游戏说明弹窗 -->
+    <div class="modal-overlay" id="helpModal">
+        <div class="modal" style="max-height:85vh;">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <svg>
+                        <use href="#icon-book" />
+                    </svg>
+                    游戏说明
+                </div>
+                <button class="modal-close" onclick="closeModal('helpModal')">
+                    <svg>
+                        <use href="#icon-close" />
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-content" style="max-height:65vh;overflow-y:auto;">
+    
+                <!-- 游戏简介 -->
+                <div
+                    style="background:linear-gradient(135deg, var(--red-light), var(--white-jade));border-radius:10px;padding:15px;margin-bottom:15px;text-align:center;">
+                    <div style="font-size:18px;margin-bottom:8px;">🏮 通房丫鬟模拟器</div>
+                    <div style="font-size:13px;color:var(--text-light);line-height:1.6;">
+                        你是一个刚入府的通房丫鬟<br>
+                        在深宅后院中求生存、争恩宠<br>
+                        最终的命运，由你自己书写
+                    </div>
+                </div>
+    
+                <!-- 什么是通房 -->
+                <div style="margin-bottom:15px;">
+                    <div
+                        style="font-size:14px;color:var(--text-main);margin-bottom:8px;padding-left:10px;border-left:3px solid var(--red-main);">
+                        💡 什么是通房丫鬟？
+                    </div>
+                    <div
+                        style="font-size:12px;color:var(--text-light);line-height:1.8;padding:10px;background:var(--bg-cream);border-radius:8px;">
+                        通房丫鬟是古代大户人家里，专门服侍主人起居、可以陪侍过夜的丫鬟。地位比普通丫鬟高一些，但远不及正式的姨娘、侧室。
+                    </div>
+                </div>
+    
+                <!-- 核心玩法 -->
+                <div style="margin-bottom:15px;">
+                    <div
+                        style="font-size:14px;color:var(--text-main);margin-bottom:8px;padding-left:10px;border-left:3px solid var(--gold);">
+                        🎮 核心玩法
+                    </div>
+                    <div style="font-size:12px;color:var(--text-main);line-height:1.8;">
+                        <div style="padding:8px 10px;background:var(--bg-cream);border-radius:6px;margin-bottom:6px;">
+                            <b>⏰ 时间系统</b><br>
+                            每月分上旬、中旬、下旬，每旬有3次行动机会（早/日/晚）
+                        </div>
+                        <div style="padding:8px 10px;background:var(--bg-cream);border-radius:6px;margin-bottom:6px;">
+                            <b>🎭 行动系统</b><br>
+                            侍奉主人、社交攀关系、学习技艺、打探消息、争宠献媚...
+                        </div>
+                        <div style="padding:8px 10px;background:var(--bg-cream);border-radius:6px;margin-bottom:6px;">
+                            <b>💕 关系系统</b><br>
+                            与主人培养好感和羁绊，与府中众人打好关系，小心嫉妒你的人
+                        </div>
+                        <div style="padding:8px 10px;background:var(--bg-cream);border-radius:6px;margin-bottom:6px;">
+                            <b>🌙 侍寝系统</b><br>
+                            每旬结束主人会翻牌子，争取恩宠、提升侍寝技巧、可能怀孕
+                        </div>
+                    </div>
+                </div>
+    
+                <!-- 身份晋升 -->
+                <div style="margin-bottom:15px;">
+                    <div
+                        style="font-size:14px;color:var(--text-main);margin-bottom:8px;padding-left:10px;border-left:3px solid var(--green-ink);">
+                        👗 身份晋升
+                    </div>
+                    <div style="font-size:12px;line-height:1.6;">
+                        <div style="display:flex;align-items:center;gap:8px;padding:6px 0;">
+                            <span
+                                style="background:var(--text-light);color:white;padding:3px 8px;border-radius:10px;font-size:10px;">起始</span>
+                            <span>通房丫鬟</span>
+                        </div>
+                        <div style="color:var(--text-light);padding-left:20px;">↓ 生子 或 羁绊200+好感300+威望50</div>
+                        <div style="display:flex;align-items:center;gap:8px;padding:6px 0;">
+                            <span
+                                style="background:var(--gold);color:white;padding:3px 8px;border-radius:10px;font-size:10px;">晋升</span>
+                            <span>姨娘</span>
+                        </div>
+                        <div style="color:var(--text-light);padding-left:20px;">↓ 生二子 或 羁绊350+好感400+威望100</div>
+                        <div style="display:flex;align-items:center;gap:8px;padding:6px 0;">
+                            <span
+                                style="background:var(--red-main);color:white;padding:3px 8px;border-radius:10px;font-size:10px;">尊贵</span>
+                            <span>侧室 / 平妻</span>
+                        </div>
+                    </div>
+                </div>
+    
+                <!-- 重要提示 -->
+                <div style="margin-bottom:15px;">
+                    <div
+                        style="font-size:14px;color:var(--text-main);margin-bottom:8px;padding-left:10px;border-left:3px solid var(--red-main);">
+                        ⚠️ 重要提示
+                    </div>
+                    <div style="font-size:12px;color:var(--text-main);line-height:1.8;">
+                        <div
+                            style="padding:8px 10px;background:rgba(217,83,79,0.1);border-radius:6px;margin-bottom:6px;border-left:2px solid var(--red-main);">
+                            <b>🚫 禁忌</b><br>
+                            通房只能侍奉自己的主人！与其他男子私通一旦被发现，轻则发卖，重则处死
+                        </div>
+                        <div
+                            style="padding:8px 10px;background:rgba(217,83,79,0.1);border-radius:6px;margin-bottom:6px;border-left:2px solid var(--red-main);">
+                            <b>👀 小心嫉妒</b><br>
+                            得宠太盛会招来嫉妒，嫉妒值高的NPC可能会陷害你
+                        </div>
+                        <div
+                            style="padding:8px 10px;background:rgba(217,83,79,0.1);border-radius:6px;margin-bottom:6px;border-left:2px solid var(--red-main);">
+                            <b>💊 避子汤</b><br>
+                            侍寝后可服用避子汤避孕，排卵期怀孕概率较高
+                        </div>
+                    </div>
+                </div>
+    
+                <!-- 结局 -->
+                <div style="margin-bottom:15px;">
+                    <div
+                        style="font-size:14px;color:var(--text-main);margin-bottom:8px;padding-left:10px;border-left:3px solid var(--green-ink);">
+                        🎭 可能的结局
+                    </div>
+                    <div style="font-size:12px;line-height:1.6;">
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                            <div style="padding:8px;background:rgba(46,139,87,0.1);border-radius:6px;text-align:center;">
+                                👑 凤冠霞帔<br><span style="font-size:10px;color:var(--text-light);">被扶正为妻</span>
+                            </div>
+                            <div style="padding:8px;background:rgba(46,139,87,0.1);border-radius:6px;text-align:center;">
+                                💕 白首之约<br><span style="font-size:10px;color:var(--text-light);">相守一生</span>
+                            </div>
+                            <div style="padding:8px;background:rgba(217,83,79,0.1);border-radius:6px;text-align:center;">
+                                💔 恩宠凋零<br><span style="font-size:10px;color:var(--text-light);">失宠冷落</span>
+                            </div>
+                            <div style="padding:8px;background:rgba(217,83,79,0.1);border-radius:6px;text-align:center;">
+                                ⚰️ 香消玉殒<br><span style="font-size:10px;color:var(--text-light);">病逝或被害</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+    
+                <!-- AI说明 -->
+                <div style="background:var(--gold-light);border:1px solid var(--gold);border-radius:10px;padding:12px;">
+                    <div style="font-size:13px;color:var(--text-main);margin-bottom:6px;">🤖 AI驱动说明</div>
+                    <div style="font-size:11px;color:var(--text-light);line-height:1.6;">
+                        本游戏由AI实时生成剧情，每局游戏都是独一无二的体验。需要在设置中配置API才能游玩。
+                    </div>
+                </div>
+    
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="closeModal('helpModal')" style="width:100%;">
+                    我知道了
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 行动弹窗 -->
+    <div class="modal-overlay" id="actionModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title" id="actionModalTitle">
+                    <svg><use href="#icon-tea"/></svg>
+                    选择行动
+                </div>
+                <button class="modal-close" onclick="closeModal('actionModal')">
+                    <svg><use href="#icon-close"/></svg>
+                </button>
+            </div>
+            <div class="modal-content" id="actionModalContent">
+                <!-- 动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 设置弹窗 -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal">
+            <div class="modal-header">
+                            <button class="btn btn-secondary" onclick="openModal('settingsModal');updateHistoryLengthText()">
+                                <svg>
+                                    <use href="#icon-settings" />
+                                </svg>
+                                游戏设置
+                            </button>
+                <button class="modal-close" onclick="closeModal('settingsModal')">
+                    <svg><use href="#icon-close"/></svg>
+                </button>
+            </div>
+            <div class="modal-content">
+                <!-- 去首页设置API -->
+                <div class="setting-group"
+                    style="background:var(--gold-light);border-radius:10px;padding:15px;text-align:center;margin-bottom:15px;">
+                    <div style="font-size:14px;margin-bottom:10px;">🔑 API 统一在首页设置</div>
+                    <button class="btn btn-primary" onclick="window.location.href='../index.html#settings'"
+                        style="width:auto;padding:10px 20px;margin:0 auto;">
+                        去首页设置 API
+                    </button>
+
+                </div>
+                                <div class="setting-group" style="background:var(--bg-cream);border-radius:10px;padding:15px;margin-bottom:15px;">
+                                    <div style="font-size:14px;margin-bottom:6px;">🗜️ 上下文压缩</div>
+                                    <div style="font-size:11px;color:var(--text-light);line-height:1.6;margin-bottom:10px;">
+                                        对话历史过长会导致AI响应变慢、token消耗增大。<br>
+                                        压缩会将历史对话摘要为精简版，保留关键剧情。<br>
+                                        <span id="historyLengthText" style="color:var(--gold);">当前对话历史：计算中...</span>
+                                    </div>
+                                    <button class="btn btn-secondary" onclick="manualCompress()" style="width:100%;padding:10px 20px;">
+                                        🗜️ 手动压缩上下文
+                                    </button>
+                                </div>
+                                <!-- 在 settingsModal 的 modal-content 里面，找到“手动压缩上下文”按钮下方，加入这段代码 -->
+                                
+                                
+
+
+            
+                <!-- 删掉原来的 apiUrl、apiKey、apiModel 输入框 -->
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="saveSettings()" style="width:100%">
+                    <svg><use href="#icon-save"/></svg>
+                    保存设置
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NPC编辑弹窗 -->
+    <div class="modal-overlay" id="npcEditModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title" id="npcEditModalTitle">
+                    <svg>
+                        <use href="#icon-person" />
+                    </svg>
+                    编辑人物
+                </div>
+                <button class="modal-close" onclick="closeModal('npcEditModal')">
+                    <svg>
+                        <use href="#icon-close" />
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-content">
+                <input type="hidden" id="editNpcOriginalName">
+    
+                <div class="setting-group">
+                    <label class="setting-label">姓名</label>
+                    <input type="text" class="setting-input" id="editNpcName">
+                </div>
+    
+                <div class="setting-group">
+                    <label class="setting-label">年龄</label>
+                    <input type="number" class="setting-input" id="editNpcAge">
+                </div>
+    
+                <div class="setting-group">
+                    <label class="setting-label">性别</label>
+                    <select class="setting-input" id="editNpcGender">
+                        <option value="男">男</option>
+                        <option value="女">女</option>
+                    </select>
+                </div>
+    
+                <div class="setting-group">
+                    <label class="setting-label">身份</label>
+                    <input type="text" class="setting-input" id="editNpcRole" placeholder="如：正室夫人、二姨娘、管事嬷嬷...">
+                </div>
+    
+                <div class="setting-group">
+                    <label class="setting-label">性格</label>
+                    <input type="text" class="setting-input" id="editNpcPersonality" placeholder="如：温柔、善妒、阴狠...">
+                </div>
+    
+                <div class="setting-group">
+                    <label class="setting-label">外貌</label>
+                    <textarea class="text-area" id="editNpcAppearance" style="min-height:60px;"
+                        placeholder="外貌描写..."></textarea>
+                </div>
+    
+                <div class="setting-group">
+                    <label class="setting-label">当前状态</label>
+                    <input type="text" class="setting-input" id="editNpcStatus" placeholder="当前在做什么...">
+                </div>
+    
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <input type="checkbox" id="editNpcIsMaster"> 是玩家的主人
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="saveNpcEdit()" style="width:100%">
+                    保存
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- NPC添加弹窗 -->
+    <div class="modal-overlay" id="npcAddModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <svg>
+                        <use href="#icon-person" />
+                    </svg>
+                    添加人物
+                </div>
+                <button class="modal-close" onclick="closeModal('npcAddModal')">
+                    <svg>
+                        <use href="#icon-close" />
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-content">
+                <div class="setting-group">
+                    <label class="setting-label">姓名</label>
+                    <input type="text" class="setting-input" id="addNpcName">
+                </div>
+    
+                <div class="setting-group">
+                    <label class="setting-label">年龄</label>
+                    <input type="number" class="setting-input" id="addNpcAge" value="25">
+                </div>
+    
+                <div class="setting-group">
+                    <label class="setting-label">性别</label>
+                    <select class="setting-input" id="addNpcGender">
+                        <option value="男">男</option>
+                        <option value="女">女</option>
+                    </select>
+                </div>
+    
+                <div class="setting-group">
+                    <label class="setting-label">身份</label>
+                    <input type="text" class="setting-input" id="addNpcRole" placeholder="如：二少爷、三姨娘、大丫鬟...">
+                </div>
+    
+                <div class="setting-group">
+                    <label class="setting-label">性格</label>
+                    <input type="text" class="setting-input" id="addNpcPersonality" placeholder="如：温柔、善妒、阴狠...">
+                </div>
+    
+                <div class="setting-group">
+                    <label class="setting-label">外貌（选填）</label>
+                    <textarea class="text-area" id="addNpcAppearance" style="min-height:60px;"
+                        placeholder="外貌描写..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="saveNewNpc()" style="width:100%">
+                    添加
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- 地点选择弹窗 -->
+    <div class="modal-overlay" id="locationModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <svg>
+                        <use href="#icon-location" />
+                    </svg>
+                    选择去处
+                </div>
+                <button class="modal-close" onclick="closeModal('locationModal')">
+                    <svg>
+                        <use href="#icon-close" />
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-content">
+                <div class="location-list" id="locationList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 后门弹窗 -->
+    <div class="modal-overlay" id="backgateModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <svg>
+                        <use href="#icon-location" />
+                    </svg>
+                    后门
+                </div>
+                <button class="modal-close" onclick="closeBackgate()">
+                    <svg>
+                        <use href="#icon-close" />
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-content" id="backgateContent">
+                <!-- 动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    
+    <!-- 采买弹窗 -->
+    <div class="modal-overlay" id="buyItemModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <svg>
+                        <use href="#icon-gift" />
+                    </svg>
+                    采买物品
+                </div>
+                <button class="modal-close" onclick="closeModal('buyItemModal')">
+                    <svg>
+                        <use href="#icon-close" />
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-content">
+                <div class="shop-items" id="shopItems"></div> <!-- ✅ 只留这个，银两在JS里生成 -->
+            </div>
+        </div>
+    </div>
+
+
+
+
+    <!-- 存档弹窗 -->
+    <div class="modal-overlay" id="saveModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <svg><use href="#icon-save"/></svg>
+                    存档管理
+                </div>
+                <button class="modal-close" onclick="closeModal('saveModal')">
+                    <svg><use href="#icon-close"/></svg>
+                </button>
+            </div>
+            <div class="modal-content" id="saveSlots">
+                <!-- 动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载动画 - FIX #1: 加取消按钮 -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text" id="loadingText">正在生成剧情...</div>
+        <button id="cancelGenBtn" onclick="cancelGeneration()"
+            style="margin-top:20px;padding:10px 30px;background:rgba(217,83,79,0.1);border:1px solid var(--red-main);border-radius:8px;color:var(--red-main);font-family:inherit;font-size:13px;cursor:pointer;display:none;">
+            ✕ 取消生成
+        </button>
+    </div>
+
+
+    <!-- 行动抽屉遮罩 -->
+    <div class="action-drawer-overlay" id="actionDrawerOverlay" onclick="closeDrawer()"></div>
+    
+    <!-- 行动抽屉 -->
+    <div class="action-drawer" id="actionDrawer">
+        <div class="drawer-handle"></div>
+        <div class="action-area" id="drawerActionArea">
+            <div class="action-header">
+                <div class="action-title">今日行动</div>
+                <div class="action-points" id="drawerActionPoints">
+                    <div class="action-point"></div>
+                    <div class="action-point"></div>
+                    <div class="action-point"></div>
+                </div>
+            </div>
+    
+            <div class="action-grid">
+                <button class="action-btn" onclick="openActionModal('serve')">
+                    <svg>
+                        <use href="#icon-tea" />
+                    </svg>
+                    <span>侍奉</span>
+                </button>
+                <button class="action-btn" onclick="openActionModal('social')">
+                    <svg>
+                        <use href="#icon-fan" />
+                    </svg>
+                    <span>社交</span>
+                </button>
+                <button class="action-btn" onclick="openActionModal('study')">
+                    <svg>
+                        <use href="#icon-book" />
+                    </svg>
+                    <span>修习</span>
+                </button>
+                <button class="action-btn" onclick="openActionModal('approach')">
+                    <svg>
+                        <use href="#icon-approach" />
+                    </svg>
+                    <span>接近</span>
+                </button>
+                <button class="action-btn" onclick="openActionModal('spy')">
+                    <svg>
+                        <use href="#icon-eye" />
+                    </svg>
+                    <span>打探</span>
+                </button>
+                <button class="action-btn danger" onclick="openActionModal('secret')">
+                    <svg>
+                        <use href="#icon-secret" />
+                    </svg>
+                    <span>私会</span>
+                </button>
+                
+                <button class="action-btn" onclick="openActionModal('free')">
+                    <svg>
+                        <use href="#icon-free" />
+                    </svg>
+                    <span>自由</span>
+                </button>
+                <button class="action-btn" onclick="openLocationModal()">
+                    <svg>
+                        <use href="#icon-location" />
+                    </svg>
+                    <span>去往</span>
+                </button>
+                <button class="action-btn" onclick="openBuyItemModal()">
+                    <svg>
+                        <use href="#icon-shop" />
+                    </svg>
+                    <span>采买</span>
+                </button>
+              
+
+
+
+            </div>
+    
+            <button class="end-turn-btn" id="drawerEndTurnBtn" onclick="endTurn()">
+                结束本旬 →
+            </button>
+        </div>
+    </div>
+
+
+
+    
+    <!-- 命运抉择弹窗 -->
+    <div class="modal-overlay" id="destinyModal">
+        <div class="modal" style="max-height:85vh;">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <svg>
+                        <use href="#icon-crown" />
+                    </svg>
+                    命运抉择
+                </div>
+                <button class="modal-close" onclick="closeModal('destinyModal')">
+                    <svg>
+                        <use href="#icon-close" />
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-content" id="destinyContent" style="max-height:65vh;overflow-y:auto;">
+            </div>
+        </div>
+    </div>
+
+    <!-- 结局展示 -->
+    <div class="ending-overlay" id="endingOverlay">
+        <div class="ending-card">
+            <div class="ending-header">
+                <div class="ending-type" id="endingType">倾心结局</div>
+                <div class="ending-title" id="endingTitle">白首之约</div>
+            </div>
+            <div class="ending-content">
+                <div class="ending-desc" id="endingDesc">结局描述...</div>
+                <div class="ending-stats" id="endingStats"></div>
+                <div id="endingButtons"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 初始化 ====================
+        document.addEventListener('DOMContentLoaded', function() {
+          
+            localStorage.setItem('game_tongfang_unlocked', 'true');
+             // ===== 初始化流式显示模块（必须在DOM加载后） =====
+            GameStreaming.init({
+                storyContentId: 'storyContent',
+                extractKey: 'story',
+                formatText: formatStory,
+                dividerHtml: '<p class="story-divider" style="text-indent:0;">──────────</p>',
+            });
+
+            GenerationControl.init({
+                containerId: 'generating-inline',
+                textId: 'generating-text',
+                timerId: 'generating-timer',
+                retryBtnId: 'btn-retry',
+                cancelBtnId: 'btn-cancel',
+                showCancelAt: 0,
+                showHintAt: 30,
+                showRetryAt: 90,
+                onRetry: () => {
+                    cancelGeneration();
+                },
+                onCancel: () => {
+                    cancelGeneration();
+                },
+            });
+
+
+           
+            GameVip.check = function () { return true; };
+            GameVip.isUnlocked = function () { return true; };
+    GameVip.init({
+       gameId: 'tongfang',
+        maxFree: 5
+     });
+            // ===== 新增：显示API状态 =====
+            // 新代码：主动去服务器查羽翎余额
+
+
+initApiStatus();  // 调用
+
+
+            document.querySelectorAll('.modal-overlay').forEach(overlay => {
+                overlay.addEventListener('click', function(e) {
+                    if (e.target === this) this.classList.remove('active');
+                });
+            });
+                // 关闭抽屉的点击事件
+            document.getElementById('actionDrawerOverlay').addEventListener('click', closeDrawer);
+
+
+            // 初始显示主页Tab
+            updateNavButtons('game');
+        });
+    // 通房专用：流式生成前自动清屏
+    var _originalStartStreaming = GameStreaming.startStreaming.bind(GameStreaming);
+    GameStreaming.startStreaming = function (append) {
+        if (!append) {
+            var sc = document.getElementById('storyContent');
+            if (sc) sc.innerHTML = '';
+            var sa = document.getElementById('storyArea');
+            if (sa) sa.scrollTop = 0;
+        }
+        _originalStartStreaming(append);
+    };
+
+
+    </script>
+</body>
+</html>
+
+
+<!-- 
+    =============================================================================
+    【AI 开发/修 BUG 导航手册】 - 如果你需要 AI 修改代码，请参考此地图
+    =============================================================================
+
+    📁 1. tongfang-config.js (核心数据库 - 静态数据)
+       - 作用：存放游戏中几乎不改变的基础配置。
+       - 核心内容：ITEM_DATABASE (道具属性/价格), SKILL_CONFIG (技能阶梯描述)。
+
+    📁 2. tongfang-state.js (全局状态 - 游戏的记忆)
+       - 作用：存放当前这局游戏运行中的所有实时数据。
+       - 核心内容：gameState (包含：玩家属性、NPC列表、好感度地图、怀孕状态、银两等)。
+
+    📁 3. tongfang-ai.js (AI 核心 - 通信与大脑)
+       - 作用：负责给大模型发指令，并把大模型回的“人话”翻译成“数据”。
+       - 核心函数：
+         * callAIStreaming / callAI : 发送请求。
+         * parseAIResponse / safeJSONParse : 解析 JSON。
+         * buildActionPrompt / generateOpeningPrompt : 编写 Prompt 指令。
+         * syncStateFromAI : 将 AI 剧情里发生的变动（如：被升职了）同步给 gameState。
+
+    📁 4. tongfang-logic.js (逻辑引擎 - 规则与判定)
+       - 作用：负责游戏背后的“数学题”和“自动运行”。
+       - 核心函数：
+         * calculateBedScores : 计算翻牌子概率。
+         * advanceTime : 负责时间流逝、身体周期更新。
+         * simulateWorld : 模拟 NPC 之间的嫉妒、结盟、生病。
+         * checkPromotion / checkEnding : 判定晋升、判定结局触发。
+         * applyStatChanges / applyRewards : 统一处理属性加减。
+
+    📁 5. tongfang-ui.js (视觉渲染 - 画布与弹窗)
+       - 作用：负责把数据变成你在手机上看到的字和框。
+       - 核心函数：
+         * updateAllDisplays : 刷新所有数值显示。
+         * displayStory / formatStory : 渲染 AI 剧情文字。
+         * updateCharacterPanel / updateRelationPanel : 渲染角色和关系列表。
+         * openModal / closeModal / openDrawer : 控制所有窗口开关。
+         * showBedResultScreen : 展示翻牌子动画和结果。
+
+    📁 6. tongfang-systems.js (功能模块 - 专项系统)
+       - 作用：独立的玩法小模块。
+       - 核心内容：
+         * 道具管理：addItemToInventory, useItemOnSelf, equipItem。
+         * 子嗣管理：handleBirthEvent (生孩子), interactWithChild (养娃)。
+         * 秘密管理：useSecret, upgradeSecret, investigateTarget (调查)。
+         * 派系管理：chooseFaction, proposeAlliance (结盟)。
+
+    📁 7. tongfang-actions.js (玩家交互 - 按钮入口)
+       - 作用：你点屏幕上的每个按钮，第一个跳出来的处理函数都在这里。
+       - 核心入口：
+         * startGame (开始), executeAction (执行行动), gotoLocation (去往地点)。
+         * handleStudyAction (学习), handleGreetingAction (请安)。
+         * resolveNpcAttack (处理被陷害后的应对选择)。
+    =============================================================================
+-->
+
+

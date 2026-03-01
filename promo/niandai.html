@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>年代婚后模拟器 - 纸鸢物语</title>
+    <script src="../js/game-common.js"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #fdf6f6;
+            --card-bg: #fffbfb;
+            --border-color: #e6d4d4;
+            --text-color: #5c4747;
+            --title-color: #c88a8a;
+            --highlight-color: #d59f9f;
+            --button-bg: #e0baba;
+            --button-hover: #d59f9f;
+            --success-color: #7cb97c;
+            --warning-color: #e6c86e;
+            --danger-color: #e07070;
+            --body-bg: #f0e6e6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Noto Serif SC', 'KaiTi', serif;
+            background-color: var(--body-bg);
+            background-image:
+                radial-gradient(circle at 20% 50%, rgba(200, 138, 138, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 50%, rgba(200, 138, 138, 0.1) 0%, transparent 50%);
+            display: flex;
+            justify-content: center;
+            color: var(--text-color);
+        }
+
+        .window-container {
+            width: 100%;
+            max-width: 420px;
+            height: 100%;
+            background: var(--primary-bg);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 40px rgba(200, 138, 138, 0.2);
+        }
+
+        @media (min-width: 500px) {
+            .window-container {
+                border-radius: 25px;
+                height: 96vh;
+                margin: 2vh 0;
+            }
+        }
+
+        /* 顶部导航栏 */
+        .top-bar {
+            background: linear-gradient(135deg, #fffbfb 0%, #fff5f5 100%);
+            color: var(--title-color);
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1.5px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .back-btn {
+            font-size: 16px;
+            cursor: pointer;
+            padding: 5px;
+            color: var(--title-color);
+        }
+
+        .top-title {
+            font-size: 15px;
+            font-weight: 700;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .sparkle {
+            animation: sparkle 2s ease-in-out infinite;
+        }
+
+        @keyframes sparkle {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.6;
+                transform: scale(1.2);
+            }
+        }
+
+        /* 内容区域 */
+        .content-area {
+            padding: 15px;
+            padding-bottom: 100px;
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .content-area::-webkit-scrollbar {
+            width: 0;
+        }
+
+        /* 头图区域 */
+        .hero-section {
+            background: linear-gradient(135deg, #fff 0%, #fff8f8 100%);
+            border: 1.5px solid var(--border-color);
+            border-radius: 15px;
+            padding: 25px 20px;
+            text-align: center;
+            margin-bottom: 12px;
+            box-shadow: 0 3px 15px rgba(200, 138, 138, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 200, 200, 0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .game-icon {
+            font-size: 70px;
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 1;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+
+        .game-title {
+            font-size: 22px;
+            color: var(--title-color);
+            margin-bottom: 6px;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+        }
+
+        .game-subtitle {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .tag-row {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .tag-item {
+            font-size: 10px;
+            padding: 5px 10px;
+            border-radius: 12px;
+            background: #fff;
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+        }
+
+        .beta-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #ff9a56, #ff6b6b);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: bold;
+            margin-left: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        .new-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #56c8ff, #6b9fff);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: bold;
+            margin-left: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .price-tag {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--button-bg) 0%, var(--highlight-color) 100%);
+            color: white;
+            padding: 10px 25px;
+            border-radius: 20px;
+            font-size: 15px;
+            font-weight: bold;
+            box-shadow: 0 3px 12px rgba(200, 138, 138, 0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 通用卡片 */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 3px 12px rgba(200, 138, 138, 0.06);
+        }
+
+        .card-title {
+            font-size: 14px;
+            color: var(--title-color);
+            font-weight: bold;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .card-content {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.9;
+        }
+
+        /* 年代展示 */
+        .era-section {
+            margin-bottom: 15px;
+        }
+
+        .era-title {
+            font-size: 13px;
+            color: #fff;
+            background: linear-gradient(135deg, var(--highlight-color) 0%, var(--button-bg) 100%);
+            padding: 6px 14px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+
+        .era-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .era-card {
+            background: linear-gradient(135deg, #fff8f8 0%, #fff0f0 100%);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .era-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(200, 138, 138, 0.15);
+        }
+
+        .era-icon {
+            font-size: 28px;
+            margin-bottom: 6px;
+        }
+
+        .era-name {
+            font-size: 12px;
+            color: var(--title-color);
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        .era-desc {
+            font-size: 10px;
+            color: #999;
+            line-height: 1.4;
+        }
+
+        /* 特色网格 */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .feature-item {
+            background: linear-gradient(135deg, #fff8f8 0%, #fff0f5 100%);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 15px 10px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .feature-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(200, 138, 138, 0.12);
+        }
+
+        .feature-item.new {
+            border-color: #56c8ff;
+            background: linear-gradient(135deg, #f0f8ff 0%, #e8f4ff 100%);
+        }
+
+        .feature-icon {
+            font-size: 26px;
+            margin-bottom: 8px;
+        }
+
+        .feature-title {
+            font-size: 12px;
+            color: var(--title-color);
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .feature-desc {
+            font-size: 10px;
+            color: #888;
+            line-height: 1.5;
+        }
+
+        /* 系统标签 */
+        .system-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .system-tag {
+            font-size: 11px;
+            padding: 6px 12px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #fff 0%, #fff8f8 100%);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+        }
+
+        .system-tag.new {
+            border-color: #56c8ff;
+            background: linear-gradient(135deg, #f0f8ff 0%, #e8f4ff 100%);
+            color: #4a8ac8;
+        }
+
+        /* 设备支持 */
+        .device-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .device-tag {
+            background: linear-gradient(135deg, #fff8f8 0%, #fff0f5 100%);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            padding: 6px 12px;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .device-note {
+            text-align: center;
+            font-size: 11px;
+            color: var(--success-color);
+            margin-top: 10px;
+            padding: 10px;
+            background: #f0fff0;
+            border-radius: 10px;
+            border: 1px dashed var(--success-color);
+        }
+
+        /* 重要提示 */
+        .warning-card {
+            background: linear-gradient(135deg, #fffaf0 0%, #fff5e6 100%);
+            border-color: var(--warning-color);
+        }
+
+        .warning-card .card-title {
+            color: #c08030;
+        }
+
+        .warning-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .warning-list li {
+            padding: 10px 0;
+            font-size: 12px;
+            color: #795548;
+            border-bottom: 1px dashed #f0d0a0;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            line-height: 1.6;
+        }
+
+        .warning-list li:last-child {
+            border-bottom: none;
+        }
+
+        .api-link {
+            color: var(--title-color);
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        /* 更新日志 */
+        .update-item {
+            padding: 12px 0;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .update-item:last-child {
+            border-bottom: none;
+        }
+
+        .update-date {
+            font-size: 11px;
+            color: #999;
+            margin-bottom: 5px;
+        }
+
+        .update-content {
+            font-size: 12px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .update-tag {
+            display: inline-block;
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 8px;
+            margin-right: 5px;
+        }
+
+        .update-tag.new {
+            background: #e8f5e8;
+            color: var(--success-color);
+        }
+
+        .update-tag.fix {
+            background: #fff0f0;
+            color: var(--danger-color);
+        }
+
+        .update-tag.coming {
+            background: #fff8e0;
+            color: #c08030;
+        }
+
+        .update-tag.major {
+            background: linear-gradient(135deg, #e8f4ff, #d0e8ff);
+            color: #4a8ac8;
+        }
+
+        /* FAQ */
+        .faq-item {
+            padding: 12px 0;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .faq-item:last-child {
+            border-bottom: none;
+        }
+
+        .faq-q {
+            font-size: 13px;
+            color: var(--title-color);
+            font-weight: bold;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .faq-a {
+            font-size: 12px;
+            color: #888;
+            line-height: 1.7;
+            padding-left: 20px;
+        }
+
+        /* 固定底部按钮 */
+        .bottom-buttons {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 420px;
+            background: linear-gradient(180deg, #fffbfb 0%, #fff5f5 100%);
+            padding: 12px 15px;
+            padding-bottom: calc(12px + env(safe-area-inset-bottom, 0));
+            border-top: 1.5px solid var(--border-color);
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+            box-sizing: border-box;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-family: 'Noto Serif SC', serif;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #fff;
+            color: var(--title-color);
+            border: 1.5px solid var(--border-color);
+            box-shadow: 0 2px 8px rgba(200, 138, 138, 0.1);
+        }
+
+        .btn-secondary:hover {
+            background: #fff8f8;
+            border-color: var(--highlight-color);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--button-bg) 0%, var(--highlight-color) 100%);
+            color: white;
+            box-shadow: 0 3px 12px rgba(200, 138, 138, 0.3);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 5px 18px rgba(200, 138, 138, 0.4);
+        }
+
+        /* 水印 */
+        .watermark {
+            text-align: center;
+            padding: 25px;
+            color: #ccc;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        .watermark a {
+            color: var(--title-color);
+            text-decoration: none;
+        }
+
+        /* 花瓣装饰 */
+        .petal {
+            position: fixed;
+            font-size: 16px;
+            opacity: 0.3;
+            pointer-events: none;
+            animation: petalFall linear infinite;
+        }
+
+        @keyframes petalFall {
+            0% {
+                transform: translateY(-20px) rotate(0deg);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 0.3;
+            }
+
+            90% {
+                opacity: 0.3;
+            }
+
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* 性别选择展示 */
+        .gender-showcase {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .gender-card {
+            flex: 1;
+            background: linear-gradient(135deg, #fff8f8 0%, #fff0f5 100%);
+            border: 1.5px solid var(--border-color);
+            border-radius: 12px;
+            padding: 15px 10px;
+            text-align: center;
+        }
+
+        .gender-card.male {
+            background: linear-gradient(135deg, #f0f5ff 0%, #e8f0ff 100%);
+            border-color: #c0d0e8;
+        }
+
+        .gender-icon {
+            font-size: 32px;
+            margin-bottom: 6px;
+        }
+
+        .gender-name {
+            font-size: 12px;
+            font-weight: bold;
+            color: var(--title-color);
+            margin-bottom: 4px;
+        }
+
+        .gender-card.male .gender-name {
+            color: #6080a0;
+        }
+
+        .gender-desc {
+            font-size: 10px;
+            color: #888;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 花瓣装饰 -->
+    <div class="petal" style="left: 10%; animation-duration: 12s;">🌸</div>
+    <div class="petal" style="left: 30%; animation-duration: 15s; animation-delay: 2s;">🌸</div>
+    <div class="petal" style="left: 50%; animation-duration: 13s; animation-delay: 4s;">🌸</div>
+    <div class="petal" style="left: 70%; animation-duration: 14s; animation-delay: 1s;">🌸</div>
+    <div class="petal" style="left: 90%; animation-duration: 11s; animation-delay: 3s;">🌸</div>
+
+    <div class="window-container">
+        <!-- 顶部导航 -->
+        <div class="top-bar">
+            <span class="back-btn" onclick="history.back()">◀</span>
+            <span class="top-title">
+                <span class="sparkle">🌸</span>
+                游戏详情
+                <span class="sparkle">🌸</span>
+            </span>
+        </div>
+
+        <!-- 内容区域 -->
+        <div class="content-area">
+            <!-- 头图区域 -->
+            <div class="hero-section">
+                <div class="game-icon">👰🤵</div>
+                <div class="game-title">
+                    年代婚后模拟器
+                    <span class="new-badge">2.1版</span>
+                </div>
+                <div class="game-subtitle">✨ AI驱动 · 穿越时光 · 体验不同年代的婚后生活 ✨</div>
+                <div class="tag-row">
+                    <span class="tag-item">🌸 复古风格</span>
+                    <span class="tag-item">🤖 AI剧情</span>
+                    <span class="tag-item">💕 婚后养成</span>
+                    <span class="tag-item">📅 跨越40年</span>
+                    <span class="tag-item">👫 男女双线</span>
+                </div>
+                <div class="price-tag">🎮 免费体验中</div>
+            </div>
+
+            <!-- 游戏介绍 -->
+            <div class="card">
+                <div class="card-title">📖 游戏介绍</div>
+                <div class="card-content">
+                    穿越到 1950-1990 年代，成为一位刚结婚的年轻人。<br><br>
+                    和另一半一起经历柴米油盐的日常，从筒子楼到有自己的房子，从新婚燕尔到儿孙满堂...<br><br>
+                    🏠 经营你的小家庭<br>
+                    👶 养育下一代<br>
+                    💑 维护夫妻感情<br>
+                    📅 见证时代变迁
+                </div>
+
+                <!-- 性别选择展示 -->
+                <div style="margin-top:15px;padding-top:15px;border-top:1px dashed var(--border-color);">
+                    <div
+                        style="font-size:12px;color:var(--title-color);font-weight:bold;margin-bottom:10px;text-align:center;">
+                        👤 选择你的视角
+                    </div>
+                    <div class="gender-showcase">
+                        <div class="gender-card">
+                            <div class="gender-icon">👩</div>
+                            <div class="gender-name">女性视角</div>
+                            <div class="gender-desc">体验妻子的生活<br>婆媳关系、回娘家</div>
+                        </div>
+                        <div class="gender-card male">
+                            <div class="gender-icon">👨</div>
+                            <div class="gender-name">男性视角</div>
+                            <div class="gender-desc">体验丈夫的生活<br>养家压力、兄弟应酬</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 年代世界 -->
+            <div class="card">
+                <div class="card-title">📅 穿越不同年代</div>
+
+                <div class="era-section">
+                    <div class="era-grid">
+                        <div class="era-card">
+                            <div class="era-icon">🏭</div>
+                            <div class="era-name">50年代</div>
+                            <div class="era-desc">建国初期<br>公私合营</div>
+                        </div>
+                        <div class="era-card">
+                            <div class="era-icon">🌾</div>
+                            <div class="era-name">60年代</div>
+                            <div class="era-desc">困难时期<br>人民公社</div>
+                        </div>
+                        <div class="era-card">
+                            <div class="era-icon">📕</div>
+                            <div class="era-name">70年代</div>
+                            <div class="era-desc">知青下乡<br>恢复高考</div>
+                        </div>
+                        <div class="era-card">
+                            <div class="era-icon">📺</div>
+                            <div class="era-name">80年代</div>
+                            <div class="era-desc">改革开放<br>万元户</div>
+                        </div>
+                        <div class="era-card">
+                            <div class="era-icon">📱</div>
+                            <div class="era-name">90年代</div>
+                            <div class="era-desc">市场经济<br>下海经商</div>
+                        </div>
+                        <div class="era-card">
+                            <div class="era-icon">🎲</div>
+                            <div class="era-name">随机开局</div>
+                            <div class="era-desc">让命运决定<br>你的起点</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2.1版本新功能 -->
+            <div class="card" style="border-color:#56c8ff;background:linear-gradient(135deg,#f8fcff,#f0f8ff);">
+                <div class="card-title" style="color:#4a8ac8;">🎉 2.1版本重磅更新</div>
+                <div class="feature-grid">
+                    <div class="feature-item new">
+                        <div class="feature-icon">👨</div>
+                        <div class="feature-title">男线上线</div>
+                        <div class="feature-desc">可以体验当丈夫了<br>全新男性视角</div>
+                    </div>
+                    <div class="feature-item new">
+                        <div class="feature-icon">💾</div>
+                        <div class="feature-title">多存档槽位</div>
+                        <div class="feature-desc">3个存档位<br>随时存取</div>
+                    </div>
+                    <div class="feature-item new">
+                        <div class="feature-icon">🏙️</div>
+                        <div class="feature-title">城乡差异</div>
+                        <div class="feature-desc">城市炒股投资<br>农村养鸡养猪</div>
+                    </div>
+                    <div class="feature-item new">
+                        <div class="feature-icon">💼</div>
+                        <div class="feature-title">动态工作</div>
+                        <div class="feature-desc">AI生成工作机会<br>符合年代特色</div>
+                    </div>
+                    <div class="feature-item new">
+                        <div class="feature-icon">👛</div>
+                        <div class="feature-title">私房钱系统</div>
+                        <div class="feature-desc">偷偷藏钱花钱<br>小心被发现哦</div>
+                    </div>
+                    <div class="feature-item new">
+                        <div class="feature-icon">🚚</div>
+                        <div class="feature-title">迁居系统</div>
+                        <div class="feature-desc">户口限制<br>那个年代进城不容易</div>
+                    </div>
+                                            <div class="feature-item new">
+                                                <div class="feature-icon">👥</div>
+                                                <div class="feature-title">人际关系网</div>
+                                                <div class="feature-desc">兄弟姐妹闺蜜<br>完整社交圈</div>
+                                            </div>
+                                            <div class="feature-item new">
+                                                <div class="feature-icon">🗺️</div>
+                                                <div class="feature-title">动态地点</div>
+                                                <div class="feature-desc">根据地点生成<br>特色场所商店</div>
+                                            </div>
+                                            </div>
+                                            </div>
+                                            
+                                            <!-- 核心特色 -->
+                                            <div class="card">
+                                                <div class="card-title">✨ 核心特色</div>
+                                                <div class="feature-grid">
+                                                    <div class="feature-item">
+                                                        <div class="feature-icon">🤖</div>
+                                                        <div class="feature-title">AI无限剧情</div>
+                                                        <div class="feature-desc">每次游玩都不同<br>独一无二的人生</div>
+                                                    </div>
+                                                    <div class="feature-item">
+                                                        <div class="feature-icon">💑</div>
+                                                        <div class="feature-title">夫妻互动</div>
+                                                        <div class="feature-desc">感情经营<br>甜蜜或争吵</div>
+                                                    </div>
+                                                    <div class="feature-item">
+                                                        <div class="feature-icon">👶</div>
+                                                        <div class="feature-title">子女养成</div>
+                                                        <div class="feature-desc">培养下一代<br>看他们成长</div>
+                                                    </div>
+                                                    <div class="feature-item">
+                                                        <div class="feature-icon">👵</div>
+                                                        <div class="feature-title">婆媳/岳父母</div>
+                                                        <div class="feature-desc">家庭关系<br>如何平衡</div>
+                                                    </div>
+                                                    <div class="feature-item">
+                                                        <div class="feature-icon">🏘️</div>
+                                                        <div class="feature-title">邻里八卦</div>
+                                                        <div class="feature-desc">街坊四邻<br>人情世故</div>
+                                                    </div>
+                                                    <div class="feature-item">
+                                                        <div class="feature-icon">📅</div>
+                                                        <div class="feature-title">时代变迁</div>
+                                                        <div class="feature-desc">见证历史<br>感受时代</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- 已实装系统 -->
+                                            <div class="card">
+                                                <div class="card-title">🎮 已实装系统</div>
+                                                <div class="system-tags">
+                                                    <span class="system-tag">📖 月度剧情</span>
+                                                    <span class="system-tag">💕 感情系统</span>
+                                                    <span class="system-tag">👶 子女养成</span>
+                                                    <span class="system-tag">👵 家庭关系</span>
+                                                    <span class="system-tag">💰 财务系统</span>
+                                                    <span class="system-tag">🎫 票证系统</span>
+                                                    <span class="system-tag">🏘️ 邻里互动</span>
+                                                    <span class="system-tag">🗺️ 外出探索</span>
+                                                    <span class="system-tag">👗 衣橱系统</span>
+                                                    <span class="system-tag">🎒 背包物品</span>
+                                                    <span class="system-tag">🏆 成就系统</span>
+                                                    <span class="system-tag">💾 多存档槽</span>
+                                                    <span class="system-tag">🎨 自定义头像</span>
+                                                    <span class="system-tag">🌙 闺房系统</span>
+                                                    <span class="system-tag new">👨 男性视角</span>
+                                                    <span class="system-tag new">👛 私房钱</span>
+                                                    <span class="system-tag new">💼 动态工作</span>
+                                                    <span class="system-tag new">🚚 迁居搬家</span>
+                                                    <span class="system-tag new">💹 投资理财</span>
+                                                    <span class="system-tag new">🌾 种菜养殖</span>
+                                                    <span class="system-tag new">📚 兴趣班</span>
+                                                    <span class="system-tag new">👥 人际网络</span>
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- 游玩设备 -->
+                                            <div class="card">
+                                                <div class="card-title">📱 游玩设备</div>
+                                                <div class="device-grid">
+                                                    <span class="device-tag">🍎 苹果</span>
+                                                    <span class="device-tag">🤖 安卓</span>
+                                                    <span class="device-tag">📱 鸿蒙</span>
+                                                    <span class="device-tag">💻 平板</span>
+                                                    <span class="device-tag">🖥️ 电脑</span>
+                                                </div>
+                                                <div class="device-note">✅ 全平台浏览器均可游玩！无需下载安装</div>
+                                            </div>
+                                            
+                                            <!-- 重要提示 -->
+                                            <div class="card warning-card">
+                                                <div class="card-title">⚠️ 重要提示</div>
+                                                <ul class="warning-list">
+                                                    <li>
+                                                        <span>🔑</span>
+                                                        <div><strong>API需自备</strong> — 本游戏需要配置API才能游玩，请自行准备API Key</div>
+                                                    </li>
+                                                    <li>
+                                                        <span>📚</span>
+                                                        <div><strong>配置教程</strong> — <a href="api-tutorial.html" class="api-link">点击查看详细配置教程</a></div>
+                                                    </li>
+                                                    <li>
+                                                        <span>⚡</span>
+                                                        <div><strong>推荐模型</strong> — GPT-4o / Claude-3.5 效果最佳，响应更快</div>
+                                                    </li>
+                                                    <li>
+                                                        <span>🚧</span>
+                                                        <div><strong>内测阶段</strong> — 游戏正在测试中，部分功能可能存在Bug，感谢理解！</div>
+                                                    </li>
+                                                    <li>
+                                                        <span>🎭</span>
+                                                        <div><strong>内容声明</strong> — AI可能生成意想不到的剧情，纯属虚构，请保持娱乐心态</div>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                            
+                                            <!-- 常见问题 -->
+                                            <div class="card">
+                                                <div class="card-title">❓ 常见问题</div>
+                                            
+                                                <div class="faq-item">
+                                                    <div class="faq-q">💭 什么是API？为什么需要？</div>
+                                                    <div class="faq-a">API是连接AI的钥匙，游戏剧情由AI实时生成，需要API才能让AI工作。就像打电话需要话费一样~</div>
+                                                </div>
+                                            
+                                                <div class="faq-item">
+                                                    <div class="faq-q">💭 API贵吗？大概多少钱？</div>
+                                                    <div class="faq-a">玩一局游戏（几十个月）大约消耗0.5-2元左右，具体取决于你选择的模型和互动频率。</div>
+                                                </div>
+                                            
+                                                <div class="faq-item">
+                                                    <div class="faq-q">💭 为什么AI回复这么慢？</div>
+                                                    <div class="faq-a">AI需要思考和生成剧情，通常需要3-15秒。我们已经加入了流式显示，可以边生成边看~</div>
+                                                </div>
+                                            
+                                                <div class="faq-item">
+                                                    <div class="faq-q">💭 游戏存档会丢失吗？</div>
+                                                    <div class="faq-a">现在支持3个存档槽位啦！存档保存在浏览器本地，也可以导出备份到文件~</div>
+                                                </div>
+                                            
+                                                <div class="faq-item">
+                                                    <div class="faq-q">💭 可以同时玩多个档吗？</div>
+                                                    <div class="faq-a">可以！2.1版本支持3个存档槽位，随时保存和切换不同的人生~</div>
+                                                </div>
+                                            
+                                                <div class="faq-item">
+                                                    <div class="faq-q">💭 男线和女线有什么区别？</div>
+                                                    <div class="faq-a">男线体验丈夫视角，更多养家压力、事业发展、兄弟应酬；女线体验妻子视角，婆媳关系、娘家往来等~</div>
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- 更新日志 -->
+                                            <div class="card">
+                                                <div class="card-title">📝 更新日志</div>
+                                            
+                                                <div class="update-item">
+                                                    <div class="update-date">2026.01.28 · v2.1</div>
+                                                    <div class="update-content">
+                                                        <span class="update-tag major">重磅</span>男线正式上线！可以体验丈夫视角<br>
+                                                        <span class="update-tag new">新增</span>多存档槽位（3个）<br>
+                                                        <span class="update-tag new">新增</span>城乡差异玩法<br>
+                                                        <span class="update-tag new">新增</span>动态工作系统<br>
+                                                        <span class="update-tag new">新增</span>私房钱系统<br>
+                                                        <span class="update-tag new">新增</span>迁居系统升级（户口限制）<br>
+                                                        <span class="update-tag new">新增</span>人际关系网（兄弟姐妹、闺蜜）<br>
+                                                        <span class="update-tag new">新增</span>动态地点商店
+                                                    </div>
+                                                </div>
+                                            
+                                                <div class="update-item">
+                                                    <div class="update-date">2026.01.11</div>
+                                                    <div class="update-content">
+                                                        <span class="update-tag new">新增</span>流式输出，边生成边显示剧情<br>
+                                                        <span class="update-tag new">新增</span>AI思考计时器<br>
+                                                        <span class="update-tag new">新增</span>欢迎弹窗和使用须知<br>
+                                                        <span class="update-tag fix">修复</span>多个未实现的功能按钮
+                                                    </div>
+                                                </div>
+                                            
+                                                <div class="update-item">
+                                                    <div class="update-date">2026.01.10</div>
+                                                    <div class="update-content">
+                                                        <span class="update-tag new">新增</span>票证系统（粮票、肉票等）<br>
+                                                        <span class="update-tag new">新增</span>家具店系统<br>
+                                                        <span class="update-tag new">新增</span>副业搞钱系统<br>
+                                                        <span class="update-tag new">新增</span>多主题切换
+                                                    </div>
+                                                </div>
+                                            
+                                                <div class="update-item">
+                                                    <div class="update-date">2026.01.08</div>
+                                                    <div class="update-content">
+                                                        <span class="update-tag new">新增</span>🎉 游戏正式上线内测！<br>
+                                                        基础系统：剧情、感情、家庭、资产、外出
+                                                    </div>
+                                                </div>
+                                            
+                                                <div class="update-item">
+                                                    <div class="update-date">即将更新</div>
+                                                    <div class="update-content">
+                                                        <span class="update-tag coming">规划</span>更多随机事件<br>
+                                                        <span class="update-tag coming">规划</span>节日活动系统<br>
+                                                        <span class="update-tag coming">规划</span>多结局系统
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- 关于作者 -->
+                                            <div class="card">
+                                                <div class="card-title">🪁 关于作者</div>
+                                                <div class="card-content" style="text-align:center;">
+                                                    <div style="font-size:40px;margin-bottom:10px;">🪁</div>
+                                                    <div style="font-size:14px;color:var(--title-color);font-weight:bold;margin-bottom:5px;">纸鸢工作室</div>
+                                                    <div style="font-size:11px;color:#999;margin-bottom:15px;">一个喜欢做文字游戏的工作室</div>
+                                                    <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+                                                        <span class="device-tag" style="cursor:pointer;">纸鸢工作室</span>
+                                                    </div>
+                                                    <div style="margin-top:15px;padding:12px;background:#fff8f8;border-radius:10px;font-size:11px;color:#888;">
+                                                        💌 如有问题或建议，欢迎联系我们~<br>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                                                    <!-- 水印 -->
+                                                                    <div class="watermark">
+                                                                        🌸 年代婚后模拟器 🌸<br>
+                                                                        纸鸢物语 出品<br><br>
+                                                                        <a href="#">纸鸢工作室</a>
+                                                                    </div>
+                                                                    </div>
+                                                                    
+                                                                    <!-- 固定底部按钮 -->
+                                                                    <div class="bottom-buttons">
+                                                                        <a href="../games/niandai.html" onclick="return startGame()" class="btn btn-primary" style="width: 100%;">
+                                                                            🌸 开始游戏
+                                                                        </a>
+                                                                    </div>
+                                                                    </div>
+                                                                    
+                                                                    <script>
+                                                                        // 点击标签复制
+                                                                        document.querySelectorAll('.device-tag').forEach(function (tag) {
+                                                                            if (tag.textContent.includes('纸鸢工作室')) {
+                                                                                tag.onclick = function () {
+                                                                                    navigator.clipboard.writeText('纸鸢工作室').then(function () {
+                                                                                        var original = tag.innerHTML;
+                                                                                        tag.innerHTML = '✅ 已复制';
+                                                                                        setTimeout(function () { tag.innerHTML = original; }, 1500);
+                                                                                    });
+                                                                                };
+                                                                            }
+                                                                        });
+
+                                                                        function startGame() {
+                                                                            var check = GameAPI.checkCanPlay();
+                                                                            if (check.canPlay) {
+                                                                                return true;
+                                                                            } else {
+                                                                                if (confirm('请先配置API或购买羽翎，是否前往设置？')) {
+                                                                                    window.location.href = '../index.html#settings';
+                                                                                }
+                                                                                return false;
+                                                                            }
+                                                                        }
+                                                                    </script>
+                                                                    </body>
+                                                                    
+                                                                    </html>

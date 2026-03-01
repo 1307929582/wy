@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>💕 换乘恋爱模拟器 - 游戏介绍</title>
+    <script src="../js/game-common.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink-light: #FFF0F5;
+            --pink-soft: #FFD6E7;
+            --pink-main: #F4A6C4;
+            --purple-light: #F0E6FF;
+            --purple-soft: #E0D0F5;
+            --purple-main: #C9A6E8;
+            --gold-pearl: #FFF8E7;
+            --text-dark: #5D4E6D;
+            --text-soft: #8B7A9E;
+            --text-light: #B8A9C9;
+            --cream: #FFF9FB;
+            --danger: #FF6B6B;
+            --success: #7ED196;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #FFF0F5 0%, #F0E6FF 50%, #FFF0F5 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 8s ease infinite;
+            display: flex;
+            justify-content: center;
+            color: var(--text-dark);
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(ellipse at 20% 20%, rgba(244, 166, 196, 0.3) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(201, 166, 232, 0.3) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* 星尘飘落 */
+        .star {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            background: radial-gradient(circle, #FFF 0%, #FFE4EC 50%, transparent 70%);
+            border-radius: 50%;
+            opacity: 0.6;
+            pointer-events: none;
+            z-index: 1000;
+            animation: starFall linear infinite;
+            box-shadow: 0 0 6px rgba(244, 166, 196, 0.6);
+        }
+
+        @keyframes starFall {
+            0% {
+                transform: translateY(-10px) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* 羽毛飘落 */
+        .feather {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1000;
+            animation: featherFloat ease-in-out infinite;
+            opacity: 0.5;
+        }
+
+        @keyframes featherFloat {
+            0% {
+                transform: translateY(-20px) translateX(0) rotate(-15deg);
+                opacity: 0;
+            }
+            10% { opacity: 0.5; }
+            50% { transform: translateY(50vh) translateX(30px) rotate(15deg); }
+            90% { opacity: 0.5; }
+            100% {
+                transform: translateY(100vh) translateX(-20px) rotate(-15deg);
+                opacity: 0;
+            }
+        }
+
+        .window-container {
+            width: 100%;
+            max-width: 420px;
+            height: 100%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 240, 245, 0.98) 100%);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            z-index: 1;
+            box-shadow: 0 10px 40px rgba(244, 166, 196, 0.2);
+        }
+
+        @media (min-width: 500px) {
+            .window-container {
+                border-radius: 30px;
+                height: 96vh;
+                margin: 2vh 0;
+                border: 2px solid var(--pink-main);
+            }
+        }
+
+        /* 顶部导航 */
+        .top-bar {
+            background: linear-gradient(135deg, var(--pink-main), var(--purple-main));
+            color: white;
+            padding: 14px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .back-btn {
+            font-size: 18px;
+            cursor: pointer;
+            padding: 5px;
+            opacity: 0.9;
+            text-decoration: none;
+            color: white;
+        }
+
+        .top-title {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 18px;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .float-icon {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* 内容区域 */
+        .content-area {
+            padding: 18px;
+            padding-bottom: 100px;
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .content-area::-webkit-scrollbar {
+            width: 6px;
+        }
+        .content-area::-webkit-scrollbar-track {
+            background: rgba(244, 166, 196, 0.1);
+        }
+        .content-area::-webkit-scrollbar-thumb {
+            background: linear-gradient(var(--pink-main), var(--purple-main));
+            border-radius: 3px;
+        }
+
+        /* 头图区域 - 珍珠卡片风格 */
+        .hero-section {
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(244, 166, 196, 0.3);
+            border-radius: 25px;
+            padding: 30px 20px;
+            text-align: center;
+            margin-bottom: 16px;
+            box-shadow: 
+                0 0 20px rgba(244, 166, 196, 0.15),
+                0 4px 20px rgba(201, 166, 232, 0.1),
+                inset 0 0 30px rgba(255, 255, 255, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '✧';
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            font-size: 20px;
+            color: var(--pink-main);
+            opacity: 0.5;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .hero-section::after {
+            content: '♡';
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            font-size: 20px;
+            color: var(--purple-main);
+            opacity: 0.5;
+            animation: float 4s ease-in-out infinite reverse;
+        }
+
+        .game-icon {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, var(--pink-main), var(--purple-main));
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 
+                0 8px 25px rgba(244, 166, 196, 0.4),
+                inset 0 2px 4px rgba(255, 255, 255, 0.8);
+            animation: float 4s ease-in-out infinite;
+            position: relative;
+        }
+
+        .game-icon svg {
+            width: 55px;
+            height: 55px;
+        }
+
+        .season-ribbon {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: linear-gradient(135deg, #FF6B6B, #FF8E8E);
+            color: white;
+            font-size: 10px;
+            padding: 4px 10px;
+            border-radius: 10px;
+            font-weight: bold;
+            box-shadow: 0 2px 8px rgba(255, 107, 107, 0.4);
+        }
+
+        .game-title {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 32px;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(244, 166, 196, 0.3);
+        }
+
+        .game-subtitle {
+            font-size: 13px;
+            color: var(--text-soft);
+            margin-bottom: 16px;
+            line-height: 1.8;
+            letter-spacing: 0.5px;
+        }
+
+        .tag-row {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .tag-item {
+            font-size: 11px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, var(--pink-soft), var(--purple-soft));
+            border: 1px solid rgba(244, 166, 196, 0.4);
+            color: var(--text-dark);
+        }
+
+        .tag-item:nth-child(odd) { transform: rotate(-2deg); }
+        .tag-item:nth-child(even) { transform: rotate(2deg); }
+
+        .price-tag {
+            display: inline-block;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.95) 0%, rgba(244, 166, 196, 0.4) 30%, rgba(201, 166, 232, 0.4) 70%, rgba(255, 255, 255, 0.95) 100%);
+            box-shadow: 
+                0 4px 15px rgba(244, 166, 196, 0.3),
+                0 2px 4px rgba(201, 166, 232, 0.2),
+                inset 0 2px 4px rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(244, 166, 196, 0.4);
+            color: var(--text-dark);
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 15px;
+            font-family: 'ZCOOL KuaiLe', cursive;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+
+        /* 珍珠卡片 */
+        .pearl-card {
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(244, 166, 196, 0.3);
+            border-radius: 18px;
+            padding: 18px;
+            margin-bottom: 16px;
+            box-shadow: 
+                0 0 20px rgba(244, 166, 196, 0.15),
+                0 4px 20px rgba(201, 166, 232, 0.1),
+                inset 0 0 30px rgba(255, 255, 255, 0.5);
+        }
+
+        .card-title {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 18px;
+            color: var(--text-dark);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-bottom: 10px;
+            border-bottom: 2px dashed rgba(244, 166, 196, 0.3);
+        }
+
+        .card-content {
+            font-size: 14px;
+            color: var(--text-soft);
+            line-height: 1.9;
+        }
+
+        .card-content b {
+            color: var(--text-dark);
+        }
+
+        /* 引用样式 */
+        .quote-box {
+            background: linear-gradient(135deg, var(--purple-soft), var(--pink-soft));
+            border-left: 4px solid var(--purple-main);
+            border-radius: 0 15px 15px 0;
+            padding: 15px 18px;
+            font-size: 14px;
+            color: var(--text-dark);
+            line-height: 1.8;
+            font-style: italic;
+            margin: 15px 0;
+        }
+
+        /* 时间线 */
+        .timeline {
+            position: relative;
+            padding-left: 25px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, var(--pink-main), var(--purple-main));
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -21px;
+            top: 5px;
+            width: 10px;
+            height: 10px;
+            background: linear-gradient(135deg, var(--pink-main), var(--purple-main));
+            border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: 0 2px 8px rgba(244, 166, 196, 0.4);
+        }
+
+        .timeline-item.highlight::before {
+            width: 14px;
+            height: 14px;
+            left: -23px;
+            top: 3px;
+            animation: pulse 2s infinite;
+        }
+
+        .timeline-day {
+            font-size: 12px;
+            color: var(--pink-main);
+            font-weight: 500;
+            margin-bottom: 3px;
+        }
+
+        .timeline-event {
+            font-size: 13px;
+            color: var(--text-dark);
+        }
+
+        .timeline-item.highlight .timeline-day {
+            color: var(--danger);
+        }
+
+        /* 特色网格 */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .feature-item {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(244, 166, 196, 0.1));
+            border: 1px dashed rgba(244, 166, 196, 0.4);
+            border-radius: 15px;
+            padding: 14px 10px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .feature-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(244, 166, 196, 0.2);
+        }
+
+        .feature-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .feature-title {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+            font-family: 'ZCOOL KuaiLe', cursive;
+        }
+
+        .feature-desc {
+            font-size: 11px;
+            color: var(--text-soft);
+            line-height: 1.5;
+        }
+
+        /* 角色展示 */
+        .character-preview {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .character-avatar {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--pink-soft), var(--purple-soft));
+            border: 2px solid rgba(244, 166, 196, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            transition: all 0.3s;
+        }
+
+        .character-avatar:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(244, 166, 196, 0.4);
+        }
+
+        .character-avatar.male {
+            border-color: #87CEEB;
+        }
+
+        .character-avatar.female {
+            border-color: var(--pink-main);
+        }
+
+        /* 系统标签 */
+        .system-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .system-tag {
+            font-size: 12px;
+            padding: 6px 14px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(244, 166, 196, 0.2));
+            border: 1px solid rgba(244, 166, 196, 0.3);
+            color: var(--text-dark);
+        }
+
+        .system-tag:nth-child(odd) { transform: rotate(-1deg); }
+        .system-tag:nth-child(even) { transform: rotate(1deg); }
+
+        /* 警告卡片 */
+        .warning-card {
+            background: linear-gradient(135deg, #FFF9E6, rgba(255, 240, 245, 0.8));
+            border-color: #FFD700;
+        }
+
+        .warning-list {
+            list-style: none;
+        }
+
+        .warning-list li {
+            padding: 10px 0;
+            font-size: 13px;
+            color: var(--text-dark);
+            border-bottom: 1px dashed rgba(244, 166, 196, 0.3);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            line-height: 1.7;
+        }
+
+        .warning-list li:last-child {
+            border-bottom: none;
+        }
+
+        .warning-list li span {
+            font-size: 18px;
+        }
+
+        /* 分割线 */
+        .divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin: 20px 0;
+            color: var(--pink-main);
+            font-size: 12px;
+        }
+
+        .divider-line {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--pink-main), transparent);
+        }
+
+        /* 底部按钮 */
+        .bottom-buttons {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 420px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 240, 245, 0.98));
+            padding: 12px 18px;
+            padding-bottom: calc(12px + env(safe-area-inset-bottom, 0));
+            border-top: 1px solid rgba(244, 166, 196, 0.3);
+            display: flex;
+            gap: 12px;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-family: 'ZCOOL KuaiLe', cursive;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent 40%, rgba(255, 255, 255, 0.8) 50%, transparent 60%);
+            transform: rotate(45deg) translateX(-100%);
+            transition: transform 0.6s;
+        }
+
+        .btn:hover::before {
+            transform: rotate(45deg) translateX(100%);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.95), rgba(244, 166, 196, 0.3));
+            border: 2px solid var(--pink-main);
+            color: var(--text-dark);
+            box-shadow: 0 4px 15px rgba(244, 166, 196, 0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--pink-main), var(--purple-main));
+            border: none;
+            color: white;
+            box-shadow: 0 4px 15px rgba(244, 166, 196, 0.4);
+        }
+
+        .btn-tag {
+            position: absolute;
+            top: -8px;
+            right: -5px;
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            border: 2px solid white;
+            font-weight: bold;
+        }
+
+        .btn-tag.free {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-tag.full {
+            background: var(--purple-main);
+            color: white;
+        }
+
+        /* 水印 */
+        .watermark {
+            text-align: center;
+            padding: 25px;
+            color: var(--text-light);
+            font-size: 12px;
+        }
+
+        /* 结局类型展示 */
+        .ending-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .ending-item {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.8), rgba(244, 166, 196, 0.1));
+            border: 1px solid rgba(244, 166, 196, 0.3);
+            border-radius: 12px;
+            padding: 12px 8px;
+            text-align: center;
+        }
+
+        .ending-icon {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .ending-name {
+            font-size: 11px;
+            color: var(--text-dark);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 星尘飘落 -->
+    <div class="star" style="left: 10%; animation-duration: 8s; animation-delay: 0s;"></div>
+    <div class="star" style="left: 25%; animation-duration: 10s; animation-delay: 1s;"></div>
+    <div class="star" style="left: 40%; animation-duration: 9s; animation-delay: 3s;"></div>
+    <div class="star" style="left: 55%; animation-duration: 11s; animation-delay: 2s;"></div>
+    <div class="star" style="left: 70%; animation-duration: 8s; animation-delay: 4s;"></div>
+    <div class="star" style="left: 85%; animation-duration: 10s; animation-delay: 1.5s;"></div>
+
+    <!-- 羽毛飘落 -->
+    <div class="feather" style="left: 15%; animation-duration: 12s; animation-delay: 0s;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" fill="#E8D4F0" stroke="#C9A6E8" stroke-width="1"/>
+            <line x1="16" y1="8" x2="2" y2="22" stroke="#C9A6E8" stroke-width="1"/>
+        </svg>
+    </div>
+    <div class="feather" style="left: 75%; animation-duration: 15s; animation-delay: 5s;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" fill="#FFE4EC" stroke="#F4A6C4" stroke-width="1"/>
+            <line x1="16" y1="8" x2="2" y2="22" stroke="#F4A6C4" stroke-width="1"/>
+        </svg>
+    </div>
+
+    <div class="window-container">
+        <!-- 顶部导航 -->
+        <div class="top-bar">
+            <span class="back-btn" onclick="history.back()">←</span>
+            <span class="top-title">
+                <span class="float-icon">💕</span>
+                游戏详情
+            </span>
+        </div>
+
+        <!-- 内容区域 -->
+        <div class="content-area">
+            <!-- 头图区域 -->
+            <div class="hero-section">
+                <div class="game-icon">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" fill="white"/>
+                    </svg>
+                    <span class="season-ribbon">NEW</span>
+                </div>
+                <div class="game-title">换乘恋爱</div>
+                <div class="game-subtitle">
+                    3对分手情侣 × 15天心动旅程<br>
+                    复合还是换乘？命运由你决定
+                </div>
+                <div class="tag-row">
+                    <span class="tag-item">💕 恋综模拟</span>
+                    <span class="tag-item">🤖 AI剧情</span>
+                    <span class="tag-item">💔 前任纠葛</span>
+                    <span class="tag-item">🎭 多结局</span>
+                </div>
+                <div class="price-tag">✨ 免费体验中</div>
+            </div>
+
+            <!-- 游戏介绍 -->
+            <div class="pearl-card">
+                <div class="card-title">💌 游戏介绍</div>
+                <div class="card-content">
+                    《换乘恋爱》是一档现象级恋爱综艺节目。<br><br>
+                    <b>3对已分手的情侣</b>入住"心动小屋"，在<b>15天</b>的共同生活中重新审视过去的感情，寻找新的可能。<br><br>
+                    <div class="quote-box">
+                        "你可以选择与前任复合，也可以爱上别人的前任。"
+                    </div>
+                    你将扮演其中一位女嘉宾，在暧昧拉扯中做出选择——<br><br>
+                    是与前任重归于好？<br>
+                    还是开启一段全新的恋情？<br><br>
+                                        <b>每一个选择，都可能改变结局。</b>
+                </div>
+            </div>
+
+            <!-- 节目设定 -->
+            <div class="pearl-card">
+                <div class="card-title">🏠 节目设定</div>
+                <div class="card-content">
+                    <div class="character-preview">
+                        <div class="character-avatar male">👨</div>
+                        <div class="character-avatar female">👩</div>
+                        <div class="character-avatar male">👨</div>
+                        <div class="character-avatar female">👩</div>
+                        <div class="character-avatar male">👨</div>
+                        <div class="character-avatar female">👩</div>
+                    </div>
+                    <div style="text-align: center; font-size: 12px; color: var(--text-soft); margin-bottom: 15px;">
+                        6位嘉宾 = 3对前任情侣
+                    </div>
+                    
+                    <b>📍 地点：</b>心动小屋（男女分开住宿）<br><br>
+                    <b>⏰ 时间：</b>15天的共同生活<br><br>
+                    <b>💌 每日心动短信：</b>每晚选择一位异性发送短信，表达心意<br><br>
+                    <b>💔 第8天：</b>前任身份公布日，所有人的关系将被揭晓...<br><br>
+                    <b>💕 第15天：</b>终选日，站在两扇门前做出最终选择
+                </div>
+            </div>
+
+            <!-- 15天活动安排 -->
+            <div class="pearl-card">
+                <div class="card-title">📅 15天活动安排</div>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-day">Day 1</div>
+                        <div class="timeline-event">入住日，介绍信朗读</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-day">Day 2-3</div>
+                        <div class="timeline-event">男女互选约会</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-day">Day 4-5</div>
+                        <div class="timeline-event">为前任选约会对象</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-day">Day 6</div>
+                        <div class="timeline-event">真心话大冒险</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-day">Day 7</div>
+                        <div class="timeline-event">餐厅约会</div>
+                    </div>
+                    <div class="timeline-item highlight">
+                        <div class="timeline-day">Day 8 💔</div>
+                        <div class="timeline-event">前任公布日！播放恋爱VLog</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-day">Day 9-10</div>
+                        <div class="timeline-event">自主策划约会</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-day">Day 11</div>
+                        <div class="timeline-event">X-Room 回忆室</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-day">Day 12</div>
+                        <div class="timeline-event">前任约会日</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-day">Day 13-14</div>
+                        <div class="timeline-event">随机约会 & 最后的夜晚</div>
+                    </div>
+                    <div class="timeline-item highlight">
+                        <div class="timeline-day">Day 15 💕</div>
+                        <div class="timeline-event">终选日，做出最终选择</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 核心特色 -->
+            <div class="pearl-card">
+                <div class="card-title">✨ 核心特色</div>
+                <div class="feature-grid">
+                    <div class="feature-item">
+                        <div class="feature-icon">💕</div>
+                        <div class="feature-title">好感度系统</div>
+                        <div class="feature-desc">每个选择都影响<br>嘉宾对你的态度</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">💚</div>
+                        <div class="feature-title">醋意值系统</div>
+                        <div class="feature-desc">和别人太亲近<br>小心修罗场！</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">💌</div>
+                        <div class="feature-title">心动短信</div>
+                        <div class="feature-desc">每晚选择一人<br>双向心动有加成</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">👁️</div>
+                        <div class="feature-title">观察室视角</div>
+                        <div class="feature-desc">MC和嘉宾的<br>场外点评吐槽</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">🔥</div>
+                        <div class="feature-title">微博热搜</div>
+                        <div class="feature-desc">实时生成热搜<br>网友热议互动</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">🎬</div>
+                        <div class="feature-title">小黑屋采访</div>
+                        <div class="feature-desc">导演的犀利提问<br>说出你的真心话</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">📖</div>
+                        <div class="feature-title">AI无限剧情</div>
+                        <div class="feature-desc">每局都不同<br>独一无二的故事</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">🎭</div>
+                        <div class="feature-title">多种结局</div>
+                        <div class="feature-desc">双向奔赴/单相思<br>复合/换乘/独自离开</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 可能的结局 -->
+            <div class="pearl-card">
+                <div class="card-title">🎭 可能的结局</div>
+                <div class="ending-grid">
+                    <div class="ending-item">
+                        <div class="ending-icon">💕</div>
+                        <div class="ending-name">双向奔赴</div>
+                    </div>
+                    <div class="ending-item">
+                        <div class="ending-icon">💔</div>
+                        <div class="ending-name">单向落空</div>
+                    </div>
+                    <div class="ending-item">
+                        <div class="ending-icon">🔄</div>
+                        <div class="ending-name">与前任复合</div>
+                    </div>
+                    <div class="ending-item">
+                        <div class="ending-icon">✨</div>
+                        <div class="ending-name">换乘成功</div>
+                    </div>
+                    <div class="ending-item">
+                        <div class="ending-icon">🚶</div>
+                        <div class="ending-name">独自离开</div>
+                    </div>
+                    <div class="ending-item">
+                        <div class="ending-icon">❓</div>
+                        <div class="ending-name">隐藏结局</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 已实装系统 -->
+            <div class="pearl-card">
+                <div class="card-title">🎮 已实装功能</div>
+                <div class="system-tags">
+                    <span class="system-tag">💕 好感度系统</span>
+                    <span class="system-tag">💚 醋意值系统</span>
+                    <span class="system-tag">💌 心动短信</span>
+                    <span class="system-tag">👁️ 观察室</span>
+                    <span class="system-tag">🔥 微博热搜</span>
+                    <span class="system-tag">🎬 小黑屋采访</span>
+                    <span class="system-tag">💔 前任公布日</span>
+                    <span class="system-tag">📋 人物档案</span>
+                    <span class="system-tag">👤 自定义角色</span>
+                    <span class="system-tag">📝 完整人设解析</span>
+                    <span class="system-tag">💾 自动存档</span>
+                    <span class="system-tag">🔄 重新生成</span>
+                    <span class="system-tag">✂️ 上下文压缩</span>
+                    <span class="system-tag">⚙️ 字体大小调节</span>
+                </div>
+            </div>
+
+            <!-- 重要提示 -->
+            <div class="pearl-card warning-card">
+                <div class="card-title">⚠️ 游玩须知</div>
+                <ul class="warning-list">
+                    <li>
+                        <span>🔑</span>
+                        <div><b>需要自备API</b> — 本游戏由AI实时生成剧情，需要填写自己的 API Key</div>
+                    </li>
+                    <li>
+                        <span>💡</span>
+                        <div><b>推荐模型</b> — Claude / GPT-4o / DeepSeek 效果最佳，上下文越长越好</div>
+                    </li>
+                    <li>
+                        <span>💾</span>
+                        <div><b>自动存档</b> — 游戏会自动保存进度，可随时继续</div>
+                    </li>
+                    <li>
+                        <span>📱</span>
+                        <div><b>全平台支持</b> — 手机、平板、电脑浏览器均可游玩</div>
+                    </li>
+                    <li>
+                        <span>⏱️</span>
+                        <div><b>游戏时长</b> — 完整15天约需2-4小时，可分多次游玩</div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="divider">
+                <span class="divider-line"></span>
+                ♡
+                <span class="divider-line"></span>
+            </div>
+
+                    <!-- 水印 -->
+                    <div class="watermark">
+                        💕 换乘恋爱模拟器 💕<br>
+                        复合还是换乘？命运由你决定<br><br>
+                        <span style="font-size: 11px;">纸鸢物语 出品</span>
+                    </div>
+                    </div>
+                    
+                    <!-- 固定底部按钮 -->
+                    <div class="bottom-buttons">
+                        <a href="../games/huancheng.html" onclick="return startGame()" class="btn btn-primary" style="width: 100%;">
+                            💕 开始游戏
+                        </a>
+                    </div>
+                    </div>
+                    
+                    <script>
+                        function startGame() {
+                            var check = GameAPI.checkCanPlay();
+                            if (check.canPlay) {
+                                return true;
+                            } else {
+                                if (confirm('请先配置API或购买羽翎，是否前往设置？')) {
+                                    window.location.href = '../index.html#settings';
+                                }
+                                return false;
+                            }
+                        }
+                    </script>
+                    </body>
+                    
+                    </html>
+
+

@@ -1,0 +1,3700 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>年代婚后模拟器</title>
+    <script src="../js/anti-debug.js"></script>
+    <script src="../js/game-common.js?v=1"></script>
+    <script src="../js/game-ui.js"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="niandai-style.css">
+    <script src="niandai-config.js"></script>
+    <script src="niandai-prompts.js"></script>
+    <script src="niandai-ui.js"></script>
+    <script src="niandai-render.js"></script>
+    <script src="niandai-ai.js"></script>
+    <script src="niandai-systems.js"></script>
+    <script src="niandai-economy.js"></script>
+    <script src="niandai-actions.js"></script>
+</head>
+<body>
+    
+    <!-- 离线提示 -->
+    <div class="offline-banner" id="offline-banner">
+        📡 网络已断开，请检查网络连接
+    </div>
+
+    <div id="game-container">
+        <div class="petals-container" id="petals">
+            <div class="petal">🌸</div>
+            <div class="petal">🌸</div>
+            <div class="petal">🌸</div>
+            <div class="petal">🌸</div>
+            <div class="petal">🌸</div>
+        </div>
+
+        <header>
+            <div class="header-top">
+                <div class="header-title">
+                    <span class="sparkle">🌸</span>
+                    年代婚后模拟器
+                    <span style="font-size:9px;color:#aaa;margin-left:5px;font-weight:normal;">纸鸢工作室</span>
+                    <span class="sparkle">🌸</span>
+                </div>
+                <button class="settings-btn" onclick="openModal('settings-modal');updateHistoryCount();">⚙️</button>
+            </div>
+
+            <div class="status-bar" id="status-bar" style="display: none;">
+                <div class="status-item"><span>📅</span><span id="current-date">1985年1月</span></div>
+                <div class="status-item"><span>💰</span><span id="current-money">0元</span></div>
+                <div class="status-item"><span>⚡</span><span id="action-points">5/5</span></div>
+                <div class="status-item" id="love-status"><span id="love-level">💚</span></div>
+            </div>
+        </header>
+
+        <div id="main-content"></div>
+
+        <footer id="nav-footer" style="display: none;">
+            <div class="tab-item active" data-page="home" onclick="switchPage('home')">
+                <div class="tab-icon">🏠</div><span>日常</span>
+            </div>
+            <div class="tab-item" data-page="me" onclick="switchPage('me')">
+                <div class="tab-icon">👤</div><span>我</span>
+            </div>
+            <div class="tab-item" data-page="family" onclick="switchPage('family')">
+                <div class="tab-icon">💑</div><span>家庭</span>
+            </div>
+            <div class="tab-item" data-page="relations" onclick="switchPage('relations')">
+                <div class="tab-icon">👥</div><span>人际</span>
+            </div>
+            <div class="tab-item" data-page="outside" onclick="switchPage('outside')">
+                <div class="tab-icon">🌍</div><span>外面</span>
+            </div>
+            <div class="tab-item" data-page="assets" onclick="switchPage('assets')">
+                <div class="tab-icon">📦</div><span>家当</span>
+            </div>
+        </footer>
+
+
+
+        <div id="loading-overlay">
+            <div class="loader-heart">💕</div>
+            <div class="loading-text" id="loading-text">命运的齿轮开始转动...</div>
+        </div>
+    </div>
+
+    <!-- 设置弹窗 -->
+    <div class="modal-overlay" id="settings-modal">
+        <div class="modal">
+            <div class="modal-header">⚙️ 系统设置</div>
+            <div class="modal-body">
+                <div style="text-align:center;padding:15px;background:rgba(255,255,255,0.5);border-radius:10px;margin-bottom:15px;">
+                    <div style="font-size:28px;margin-bottom:8px;">🔑</div>
+                    <div style="font-size:13px;color:var(--text);margin-bottom:4px;font-weight:bold;">API 统一在首页设置</div>
+                    <div style="font-size:11px;color:#888;margin-bottom:12px;">所有游戏共用一个配置</div>
+                    <button class="btn" onclick="window.location.href='../index.html#settings'" style="width:100%;">
+                        去首页设置 API
+                    </button>
+                    <div id="api-status-in-settings" style="font-size:11px;color:#888;margin-top:10px;"></div>
+                </div>
+
+                
+                <div class="input-group" style="margin-top:20px;">
+                    <label>🎨 界面主题</label>
+                    <select class="input-field" id="theme-select" onchange="changeTheme(this.value)">
+                        <option value="pink">粉色复古</option>
+                        <option value="vintage">老照片怀旧</option>
+                        <option value="newspaper">报纸印刷</option>
+                        <option value="green">绿皮火车</option>
+                        <option value="ticket">粮票布票</option>
+                        <option value="custom">我的自定义</option>
+                    </select>
+                    <button class="btn secondary small" onclick="toggleThemeEditor()" style="width:100%;margin-top:8px;">✏️ 编辑自定义主题</button>
+                </div>
+                
+                <!-- 在主题选择下方添加 -->
+                <div class="input-group" style="margin-top:20px;border-top:1px dashed var(--border-color);padding-top:15px;">
+                    <label>🔧 剧情修正</label>
+                    <textarea class="textarea-field" id="story-correction" placeholder="告诉AI修正剧情，如：我已经买过缝纫机了、我妈上个月去世了..."></textarea>
+                    <button class="btn secondary" style="width:100%;margin-top:8px;" onclick="submitStoryCorrection()">📝 提交修正</button>
+                </div>
+
+                <!-- 历史压缩 -->
+                <div class="input-group" style="margin-top:20px;border-top:1px dashed var(--border-color);padding-top:15px;">
+                    <label>📜 对话历史</label>
+                    <div style="font-size:11px;color:#888;margin-bottom:8px;">
+                        当前历史：<span id="history-count" style="color:var(--title-color);font-weight:bold;">0</span> 条消息
+                        <span id="history-warning" style="color:var(--danger-color);display:none;">（过长可能导致失败）</span>
+                    </div>
+                    <button class="btn secondary" style="width:100%;" onclick="compressHistory()">🗜️ 压缩历史（保留关键剧情）</button>
+                    <div style="font-size:10px;color:#999;margin-top:6px;">
+                        💡 如果经常请求失败，试试压缩历史
+                    </div>
+                    
+                    <!-- 卡住时手动重置 -->
+                    <div style="margin-top:15px;padding-top:15px;border-top:1px dashed var(--border-color);">
+                        <label style="font-size:11px;color:#888;">🔧 游戏卡住了？</label>
+                        <button class="btn secondary" style="width:100%;margin-top:8px;" onclick="forceReset()">🔄 强制重置状态</button>
+                    </div>
+
+                    <!-- 清除所有数据 -->
+                    <div style="margin-top:15px;padding-top:15px;border-top:1px dashed var(--border-color);">
+                        <label style="font-size:11px;color:var(--danger-color);">🗑️ 危险操作</label>
+                        <button class="btn secondary"
+                            style="width:100%;margin-top:8px;color:var(--danger-color);border-color:var(--danger-color);"
+                            onclick="clearAllData()">🗑️ 清除所有数据</button>
+                        <div style="font-size:9px;color:#999;margin-top:4px;">删除所有存档、设置、头像，无法恢复！</div>
+                    </div>
+
+                </div>
+
+
+                <!-- 自定义主题编辑器 -->
+                <div class="theme-editor" id="theme-editor">
+                    <div style="font-size:11px;color:var(--title-color);margin-bottom:10px;font-weight:bold;">自定义颜色</div>
+                    <div class="color-picker-item">
+                        <span class="color-picker-label">背景色</span>
+                        <input type="color" class="color-picker-input" id="custom-primary-bg" value="#fdf6f6"
+                            oninput="previewThemeColor('primary-bg', this.value)">
+                    </div>
+                    <div class="color-picker-item">
+                        <span class="color-picker-label">卡片色</span>
+                        <input type="color" class="color-picker-input" id="custom-card-bg" value="#fffbfb"
+                            oninput="previewThemeColor('card-bg', this.value)">
+                    </div>
+                    <div class="color-picker-item">
+                        <span class="color-picker-label">边框色</span>
+                        <input type="color" class="color-picker-input" id="custom-border-color" value="#e6d4d4"
+                            oninput="previewThemeColor('border-color', this.value)">
+                    </div>
+                    <div class="color-picker-item">
+                        <span class="color-picker-label">文字色</span>
+                        <input type="color" class="color-picker-input" id="custom-text-color" value="#5c4747"
+                            oninput="previewThemeColor('text-color', this.value)">
+                    </div>
+                    <div class="color-picker-item">
+                        <span class="color-picker-label">标题色</span>
+                        <input type="color" class="color-picker-input" id="custom-title-color" value="#c88a8a"
+                            oninput="previewThemeColor('title-color', this.value)">
+                    </div>
+                    <div class="color-picker-item">
+                        <span class="color-picker-label">按钮色</span>
+                        <input type="color" class="color-picker-input" id="custom-button-bg" value="#e0baba"
+                            oninput="previewThemeColor('button-bg', this.value)">
+                    </div>
+
+                    <div class="btn-group" style="margin-top:12px;">
+                        <button class="btn secondary" onclick="resetCustomTheme()">重置</button>
+                        <button class="btn" onclick="saveCustomTheme()">保存</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn secondary" onclick="closeModal('settings-modal')">取消</button>
+                <button class="btn" onclick="saveSettings()">保存</button>
+            </div>
+        </div>
+    </div>
+    <!-- 规划下月弹窗 -->
+    <div class="modal-overlay" id="plan-modal">
+        <div class="modal">
+            <div class="modal-header">📝 给自己定个小目标</div>
+            <div class="modal-body">
+                <p style="font-size: 11px; color: #999; margin-bottom: 10px;">下个月你想做点什么？</p>
+                <div class="input-group">
+                    <textarea class="textarea-field" id="plan-input" placeholder="例如：攒钱买台缝纫机、多陪陪孩子、回趟娘家..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn secondary" onclick="closeModal('plan-modal')">取消</button>
+                <button class="btn glow" onclick="nextMonthWithPlan()">进入下月</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 互动/事件结果弹窗 -->
+    <div class="modal-overlay" id="event-modal">
+        <div class="modal">
+            <div class="modal-header" id="event-modal-title">💬 发生了什么</div>
+            <div class="modal-body" id="event-modal-body"></div>
+            <div class="modal-footer" id="event-modal-footer">
+                <button class="btn" onclick="closeModal('event-modal')">好的</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 地点事件弹窗 -->
+    <div class="modal-overlay" id="location-modal">
+        <div class="modal">
+            <div class="modal-header" id="location-modal-title">🗺️ 出门啦</div>
+            <div class="modal-body" id="location-modal-body"></div>
+            <div class="modal-footer" id="location-modal-footer">
+                <button class="btn secondary" onclick="closeModal('location-modal')">继续逛</button>
+                <button class="btn" onclick="closeModal('location-modal');switchPage('home')">回家</button>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- 人物详情弹窗 -->
+    <div class="modal-overlay" id="person-modal">
+        <div class="modal">
+            <div class="modal-header" id="person-modal-title">👤 人物信息</div>
+            <div class="modal-body" id="person-modal-body"></div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeModal('person-modal')">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 成就弹窗 -->
+    <div class="modal-overlay" id="achievement-modal">
+        <div class="modal">
+            <div class="modal-header">🏆 解锁成就！</div>
+            <div class="modal-body" id="achievement-modal-body" style="text-align: center;"></div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeModal('achievement-modal')">太棒了</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 换头像弹窗 -->
+    <div class="modal-overlay" id="avatar-modal">
+        <div class="modal">
+            <div class="modal-header">📷 更换头像</div>
+            <div class="modal-body">
+                <div style="text-align: center; margin-bottom: 15px;">
+                    <div id="avatar-preview" style="width: 80px; height: 80px; border-radius: 50%; background: #fff0f0; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-size: 40px; overflow: hidden;">👩</div>
+                    <p style="font-size: 11px; color: #999;">点击下方按钮选择图片</p>
+                </div>
+                <input type="file" id="avatar-input" accept="image/*" style="display: none;" onchange="handleAvatarChange(event)">
+                <button class="btn secondary" style="width: 100%;" onclick="document.getElementById('avatar-input').click()">
+                    📁 选择图片
+                </button>
+            </div>
+            <div class="modal-footer">
+                <button class="btn secondary" onclick="closeModal('avatar-modal')">取消</button>
+                <button class="btn" onclick="confirmAvatar()">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 自定义互动弹窗 -->
+    <div class="modal-overlay" id="custom-interact-modal">
+        <div class="modal">
+            <div class="modal-header" id="custom-interact-title">✏️ 自定义互动</div>
+            <div class="modal-body">
+                <p style="font-size:11px;color:#999;margin-bottom:10px;" id="custom-interact-hint">你想和他做什么/说什么？</p>
+                <div class="input-group">
+                    <textarea class="textarea-field" id="custom-interact-input" placeholder="例如：跟他商量买电视的事..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn secondary" onclick="closeModal('custom-interact-modal')">取消</button>
+                <button class="btn" onclick="submitCustomInteract()">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 更新提示弹窗 -->
+    <div class="modal-overlay" id="welcome-modal">
+        <div class="modal">
+            <div class="modal-header">🎉 游戏大更新啦！</div>
+            <div class="modal-body">
+                <div class="welcome-content">
+    
+                    <div class="welcome-item">
+                        <span class="welcome-icon">👨</span>
+                        <div class="welcome-text">
+                            <strong>男线上线</strong>
+                            <span>可以体验当丈夫啦，开局选性别即可~</span>
+                        </div>
+                    </div>
+    
+                    <div class="welcome-item">
+                        <span class="welcome-icon">💾</span>
+                        <div class="welcome-text">
+                            <strong>多存档槽位</strong>
+                            <span>3个存档位，随时存取，再也不怕丢档啦！</span>
+                        </div>
+                    </div>
+    
+                    <div class="welcome-item">
+                        <span class="welcome-icon">🏙️</span>
+                        <div class="welcome-text">
+                            <strong>城乡差异玩法</strong>
+                            <span>城市能炒股投资，农村能养鸡养猪，各有特色~</span>
+                        </div>
+                    </div>
+    
+                    <div class="welcome-item">
+                        <span class="welcome-icon">💼</span>
+                        <div class="welcome-text">
+                            <strong>动态工作系统</strong>
+                            <span>工作机会由AI生成，80年代顶替接班、90年代下海经商！</span>
+                        </div>
+                    </div>
+    
+                    <div class="welcome-item">
+                        <span class="welcome-icon">👛</span>
+                        <div class="welcome-text">
+                            <strong>私房钱系统</strong>
+                            <span>偷偷藏钱、偷偷花钱，小心被发现哦~</span>
+                        </div>
+                    </div>
+    
+                    <div class="welcome-item">
+                        <span class="welcome-icon">🚚</span>
+                        <div class="welcome-text">
+                            <strong>迁居系统升级</strong>
+                            <span>加入户口限制，那个年代进城可不容易呢！</span>
+                        </div>
+                    </div>
+    
+                    <div class="welcome-item">
+                        <span class="welcome-icon">👥</span>
+                        <div class="welcome-text">
+                            <strong>人际关系网</strong>
+                            <span>新增人际页！小叔子大姑子、兄弟姐妹、闺蜜都有啦~</span>
+                        </div>
+                    </div>
+    
+                    <div class="welcome-item">
+                        <span class="welcome-icon">🗺️</span>
+                        <div class="welcome-text">
+                            <strong>动态地点商店</strong>
+                            <span>根据地点生成特色场所，每个地方都不一样哦！</span>
+                        </div>
+                    </div>
+    
+                </div>
+    
+                <div style="margin-top:15px;padding:12px;background:#fff8f0;border-radius:10px;border:1px solid #f0d0a0;">
+                    <div style="font-size:11px;color:#a08050;line-height:1.8;">
+                        💡 <strong>小提示：</strong><br>
+                        · 遇到bug欢迎反馈，会及时修复哒~<br>
+                        · AI返回为空？试试压缩历史or检查API余额<br>
+                        · 新版本可能需要重新开局体验完整功能
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn glow" onclick="confirmWelcome()">知道啦！</button>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- 存档管理弹窗 -->
+    <div class="modal-overlay" id="save-modal">
+        <div class="modal">
+            <div class="modal-header">💾 存档管理</div>
+            <div class="modal-body" id="save-modal-body">
+                <!-- 动态生成 -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn secondary" onclick="closeModal('save-modal')">关闭</button>
+            </div>
+        </div>
+    </div>
+
+
+
+<script>
+   
+   
+
+let CONFIG = { url: '', key: '', model: 'gpt-4o' };
+let MESSAGES = [];
+let GAME_STATE = null;
+let ACTION_POINTS = 5;
+let CURRENT_AVATAR_TYPE = null;
+let TEMP_AVATAR = null;
+let CUSTOM_INTERACT_TYPE = null;
+ let CUSTOM_INTERACT_NEIGHBOR_IDX = null;  
+ let CUSTOM_INTERACT_CHILD_IDX = null;
+
+    let STORY_STYLE = 'random';  // 文风预设：random/sweet/angst/funny/realistic/dramatic/custom
+    let CUSTOM_STYLE_TEXT = '';  // 自定义文风内容
+    let PLAYER_GENDER = 'female';  // 'female' 或 'male'
+
+
+    // ========================================
+    // 新增全局变量
+    // ========================================
+    let IS_REQUESTING = false;  // 防抖标记
+    let STREAM_TIMER_ID = null;  // 流式计时器
+    let THINKING_SECONDS = 0;  // 思考秒数
+
+    
+
+    // 下月生成设置
+        let MONTHLY_GENERATE_SETTINGS = {
+            // 必填（锁死）
+            monthly_story: true,
+            changes: true,
+            descriptions: true,
+            // 可选
+            diary: false,
+            partner_diary: false, 
+            daily_events: false,
+            gossip: false,
+            era_news: false,
+            intimacy_detail: false,
+            // 缓存类
+            random_locations: false,
+            random_interactions: false,
+            random_tonight_interactions: false,
+            random_family_interactions: false,
+            random_child_interactions: false
+        };
+
+let CUSTOM_AVATARS = { wife: null, husband: null };
+
+
+let ACHIEVEMENTS = [];
+
+// ========================================
+// 初始化
+// ========================================
+
+    window.onload = function () {
+            initGame();
+            initOfflineDetection();
+
+            // ===== 🆕 新增：防止后台丢档 =====
+
+            // 1. 页面切到后台时立即保存
+            document.addEventListener('visibilitychange', function () {
+                if (document.hidden && GAME_STATE) {
+                    console.log('💾 页面进入后台，立即保存');
+                    doSaveGameState();  // 直接调底层函数，跳过延迟
+                }
+            });
+
+            // 2. 页面被关闭/导航离开时保存
+            window.addEventListener('pagehide', function () {
+                if (GAME_STATE) {
+                    console.log('💾 页面即将卸载，立即保存');
+                    doSaveGameState();
+                }
+            });
+
+            // 3. iOS Safari 额外保险
+            window.addEventListener('beforeunload', function () {
+                if (GAME_STATE) {
+                    doSaveGameState();
+                }
+            });
+        };
+
+
+
+
+    // 初始化游戏
+        function initGame() {
+                loadTheme();
+                loadSettings();
+                loadCustomAvatars();
+                loadStoryStyle();
+                loadMonthlySettings();
+
+                // 初始化VIP验证（使用通用模块）
+                GameVip.init({
+                    gameId: 'niandai',
+                    maxFree: 10
+                });
+
+                loadGameSave();
+            }
+
+
+        
+
+    // 确认欢迎弹窗
+    function confirmWelcome() {
+             localStorage.setItem('GAME_SEEN_VERSION', GAME_CONFIG.GAME_VERSION);  // 使用配置
+            closeModal('welcome-modal');
+        }
+
+
+    // 离线检测
+    function initOfflineDetection() {
+        const banner = document.getElementById('offline-banner');
+
+        window.addEventListener('offline', () => {
+            banner.classList.add('show');
+        });
+
+        window.addEventListener('online', () => {
+            banner.classList.remove('show');
+        });
+
+        // 初始检查
+        if (!navigator.onLine) {
+            banner.classList.add('show');
+        }
+    }
+
+
+
+    function loadSettings() {
+            // 🆕 改这里：读取首页API配置状态
+            const check = GameAPI.checkCanPlay();
+            if (check.canPlay) {
+                const settings = GameAPI.getSettings();
+                CONFIG.url = settings.url;
+                CONFIG.key = settings.key;
+                CONFIG.model = settings.model;
+            }
+
+            // 读取游戏特有设置
+            const savedTheme = localStorage.getItem('GAME_THEME') || 'pink';
+            const themeSelect = document.getElementById('theme-select');
+            if (themeSelect) themeSelect.value = savedTheme;
+
+            // 🆕 改这里：更新设置弹窗中的API状态
+            const statusEl = document.getElementById('api-status-in-settings');
+            if (statusEl) {
+                const check = GameAPI.checkCanPlay();
+                if (check.canPlay) {
+                    if (check.mode === 'api') {
+                        statusEl.innerHTML = '✅ API已配置';
+                        statusEl.style.color = '#4a7c4a';
+                    } else {
+                        statusEl.innerHTML = `🪶 羽翎模式（${check.carrots}根）`;
+                        statusEl.style.color = '#ff9800';
+                    }
+                } else {
+                    statusEl.innerHTML = '❌ 未配置，请先设置';
+                    statusEl.style.color = '#a05050';
+                }
+            }
+        }
+
+
+
+// ========================================
+// 主题切换系统
+// ========================================
+
+function loadTheme() {
+    const savedTheme = localStorage.getItem('GAME_THEME') || 'pink';
+    document.body.setAttribute('data-theme', savedTheme);
+    
+    if (savedTheme === 'custom') {
+        loadCustomTheme();
+    }
+}
+
+function changeTheme(themeName) {
+    document.body.setAttribute('data-theme', themeName);
+    localStorage.setItem('GAME_THEME', themeName);
+    
+    if (themeName === 'custom') {
+        loadCustomTheme();
+    }
+    
+    showToast('主题已切换 ✓');
+}
+
+function toggleThemeEditor() {
+    const editor = document.getElementById('theme-editor');
+    editor.classList.toggle('active');
+}
+
+function loadCustomTheme() {
+    const saved = localStorage.getItem('CUSTOM_THEME_COLORS');
+    if (!saved) return;
+    
+    try {
+        const colors = JSON.parse(saved);
+        const root = document.documentElement;
+        
+        Object.keys(colors).forEach(key => {
+            root.style.setProperty('--' + key, colors[key]);
+        });
+        
+        // 更新颜色选择器的值
+        Object.keys(colors).forEach(key => {
+            const input = document.getElementById('custom-' + key);
+            if (input) input.value = colors[key];
+        });
+    } catch (e) {
+        console.error('加载自定义主题失败', e);
+    }
+}
+
+function saveCustomTheme() {
+    const colors = {
+        'primary-bg': document.getElementById('custom-primary-bg').value,
+        'card-bg': document.getElementById('custom-card-bg').value,
+        'border-color': document.getElementById('custom-border-color').value,
+        'text-color': document.getElementById('custom-text-color').value,
+        'title-color': document.getElementById('custom-title-color').value,
+        'button-bg': document.getElementById('custom-button-bg').value
+    };
+    
+    // 计算衍生颜色
+    colors['highlight-color'] = colors['title-color'];
+    colors['button-hover'] = colors['button-bg'];
+    colors['body-bg'] = colors['primary-bg'];
+    
+    // 保存到localStorage
+    localStorage.setItem('CUSTOM_THEME_COLORS', JSON.stringify(colors));
+    
+    // 应用主题
+    const root = document.documentElement;
+    Object.keys(colors).forEach(key => {
+        root.style.setProperty('--' + key, colors[key]);
+    });
+    
+    // 切换到自定义主题
+    document.body.setAttribute('data-theme', 'custom');
+    document.getElementById('theme-select').value = 'custom';
+    localStorage.setItem('GAME_THEME', 'custom');
+    
+    showToast('自定义主题已保存 ✓');
+}
+
+function resetCustomTheme() {
+    document.getElementById('custom-primary-bg').value = '#fdf6f6';
+    document.getElementById('custom-card-bg').value = '#fffbfb';
+    document.getElementById('custom-border-color').value = '#e6d4d4';
+    document.getElementById('custom-text-color').value = '#5c4747';
+    document.getElementById('custom-title-color').value = '#c88a8a';
+    document.getElementById('custom-button-bg').value = '#e0baba';
+}
+
+    function previewThemeColor(cssVar, value) {
+        document.documentElement.style.setProperty('--' + cssVar, value);
+
+        // 同步更新相关变量
+        if (cssVar === 'title-color') {
+            document.documentElement.style.setProperty('--highlight-color', value);
+        }
+        if (cssVar === 'button-bg') {
+            document.documentElement.style.setProperty('--button-hover', value);
+        }
+        if (cssVar === 'primary-bg') {
+            document.documentElement.style.setProperty('--body-bg', value);
+        }
+    }
+
+function loadCustomAvatars() {
+    const saved = localStorage.getItem('GAME_80S_AVATARS');
+    if (saved) { try { CUSTOM_AVATARS = JSON.parse(saved); } catch (e) {} }
+}
+
+function saveCustomAvatars() {
+    localStorage.setItem('GAME_80S_AVATARS', JSON.stringify(CUSTOM_AVATARS));
+}
+
+    function loadGameSave() {
+            const saved = localStorage.getItem('GAME_80S_SAVE');
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    if (data.gameState) {
+                        GAME_STATE = data.gameState;
+                        PLAYER_GENDER = GAME_STATE.player_gender || 'female';
+                        MESSAGES = data.messages || [];
+                        ACTION_POINTS = data.actionPoints || 5;
+                        ACHIEVEMENTS = data.achievements || [];
+                        if (data.avatars) CUSTOM_AVATARS = data.avatars;
+                        if (GAME_STATE.children && !GAME_STATE.family?.children) {
+                            if (!GAME_STATE.family) GAME_STATE.family = {};
+                            GAME_STATE.family.children = GAME_STATE.children;
+                        }
+                        if (!GAME_STATE.relationship) GAME_STATE.relationship = { love_value: 50, harmony_value: 50 };
+                        if (!GAME_STATE.you) GAME_STATE.you = {};
+                        if (!GAME_STATE.husband) GAME_STATE.husband = {};
+                        if (!GAME_STATE.game_info) GAME_STATE.game_info = {};
+                        if (!GAME_STATE.family) GAME_STATE.family = {}; enterGame(); return;
+                    }
+                } catch (e) { console.error('加载存档失败', e); }
+            } showStartPage();
+        }
+
+
+
+    let SAVE_TIMER = null;
+    let LAST_SAVE_TIME = 0;
+
+    function saveSettings() {
+        const themeSelect = document.getElementById('theme-select');
+        if (themeSelect) {
+            changeTheme(themeSelect.value);
+        }
+        closeModal('settings-modal');
+        showToast('设置已保存 ✓', 'success');
+    }
+    function saveGameState(force = false) {
+            const now = Date.now();
+
+            // 🆕 改成1秒，减少丢档风险
+            if (force || now - LAST_SAVE_TIME > 1000) {
+                doSaveGameState();
+                LAST_SAVE_TIME = now;
+                if (SAVE_TIMER) {
+                    clearTimeout(SAVE_TIMER);
+                    SAVE_TIMER = null;
+                }
+            } else {
+                if (!SAVE_TIMER) {
+                    SAVE_TIMER = setTimeout(() => {
+                        doSaveGameState();
+                        LAST_SAVE_TIME = Date.now();
+                        SAVE_TIMER = null;
+                    }, 1000);  // 🆕 3000 → 1000
+                }
+            }
+        }
+
+    function doSaveGameState() {
+            if (!GAME_STATE) return;
+            const saveData = {
+                gameState: GAME_STATE,
+                messages: MESSAGES,
+                actionPoints: ACTION_POINTS,
+                achievements: ACHIEVEMENTS,
+                avatars: CUSTOM_AVATARS,
+                timestamp: new Date().toISOString()
+            };
+            try {
+                localStorage.setItem('GAME_80S_SAVE', JSON.stringify(saveData));
+            } catch (e) {
+                if (e.name === 'QuotaExceededError' && MESSAGES.length > 6) {
+                    MESSAGES = [MESSAGES[0], ...MESSAGES.slice(-4)];
+                    saveData.messages = MESSAGES;
+                    try { localStorage.setItem('GAME_80S_SAVE', JSON.stringify(saveData)); } catch (e2) {
+                        showToast('存储满了，请删旧存档', 'error');
+                    }
+                }
+            }
+        }
+
+
+
+    
+
+
+
+
+
+
+    // ========================================
+    // 统一详情弹窗
+    // ========================================
+
+    
+
+    // ========================================
+    // 成就系统
+    // ========================================
+    function checkAchievements() {
+            if (!GAME_STATE) return;
+
+            // 使用配置表检查
+            for (const [id, config] of Object.entries(ACHIEVEMENTS_CONFIG)) {
+                if (!ACHIEVEMENTS.includes(id)) {
+                    // 有些成就没有condition（如first_month总是满足）
+                    const conditionMet = config.condition ? config.condition() : true;
+                    if (conditionMet) {
+                        ACHIEVEMENTS.push(id);
+                        showAchievement({ id, ...config });
+                        saveGameState();
+                    }
+                }
+            }
+        }
+
+        // 获取成就信息（现在直接从配置表读）
+        function getAchievementInfo(id) {
+            return ACHIEVEMENTS_CONFIG[id] || { name: id, icon: '🎖️', desc: '' };
+        }
+
+
+    // 显示成就解锁弹窗
+        function showAchievement(achievement) {
+            document.getElementById('achievement-modal-body').innerHTML = `
+        <div style="font-size:60px;margin-bottom:15px;">${achievement.icon}</div>
+        <div style="font-size:16px;font-weight:bold;color:var(--title-color);margin-bottom:8px;">
+            ${achievement.name}
+        </div>
+        <div style="font-size:12px;color:#888;">
+            ${achievement.desc}
+        </div>
+    `;
+            openModal('achievement-modal');
+        }
+
+
+  
+
+
+    function showStartPage() {
+        document.getElementById('status-bar').style.display = 'none';
+        document.getElementById('nav-footer').style.display = 'none';
+        document.getElementById('petals').classList.remove('hidden');
+
+        // 检查是否有存档
+        let hasSave = false;
+        for (let i = 1; i <= GAME_CONFIG.SAVE_SLOTS; i++) {
+            if (localStorage.getItem(`GAME_SAVE_SLOT_${i}`)) {
+                hasSave = true;
+                break;
+            }
+        }
+        if (localStorage.getItem('GAME_80S_SAVE')) {
+            hasSave = true;
+        }
+
+        const content = document.getElementById('main-content');
+        content.innerHTML = `
+        <div class="start-choice">
+            <div class="welcome-text">
+                欢迎来到年代模拟器 🌸<br><br>
+                在这里，你将成为一位刚结婚的年轻人<br>
+                从五十年代到九十年代<br>
+                和另一半一起经历柴米油盐<br>
+                从筒子楼到有自己的房子<br>
+                从新婚燕尔到儿孙满堂...<br><br>
+                准备好了吗？
+            </div>
+            
+            ${hasSave ? `
+            <div class="choice-card" onclick="openSaveModal()" style="border-color:var(--title);background:linear-gradient(135deg,#fff8f8,#fff0f5);">
+                <div class="choice-icon">📂</div>
+                <div class="choice-title">继续游戏</div>
+                <div class="choice-desc">读取之前的存档<br>继续你的故事</div>
+            </div>
+            ` : ''}
+            
+            <!-- 性别选择区域 -->
+            <div style="margin:15px 0;padding:15px;background:white;border:2px solid var(--border);border-radius:15px;">
+                <div style="font-size:12px;color:var(--title);font-weight:bold;margin-bottom:10px;text-align:center;">
+                    👤 选择你的角色
+                </div>
+                <div style="display:flex;gap:10px;">
+                    <div id="gender-female" class="choice-card" style="flex:1;margin:0;padding:12px;border-width:2px;${PLAYER_GENDER === 'female' ? 'border-color:var(--accent);background:#fff0f5;' : ''}" onclick="selectGender('female')">
+                        <div style="font-size:28px;">👩</div>
+                        <div style="font-size:12px;font-weight:bold;color:var(--title);margin-top:4px;">女性视角</div>
+                        <div style="font-size:9px;color:#888;">体验妻子的生活</div>
+                    </div>
+                    <div id="gender-male" class="choice-card" style="flex:1;margin:0;padding:12px;border-width:2px;${PLAYER_GENDER === 'male' ? 'border-color:var(--accent);background:#f0f5ff;' : ''}" onclick="selectGender('male')">
+                        <div style="font-size:28px;">👨</div>
+                        <div style="font-size:12px;font-weight:bold;color:var(--title);margin-top:4px;">男性视角</div>
+                        <div style="font-size:9px;color:#888;">体验丈夫的的生活</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="choice-card" onclick="startRandomGame()">
+                <div class="choice-icon">🎲</div>
+                <div class="choice-title">随机开局</div>
+                <div class="choice-desc">让命运决定一切<br>随机生成你的人生开局</div>
+            </div>
+
+            <div style="text-align:center;margin:10px 0;">
+                <span style="font-size:11px;color:#999;">💡 想选择文风预设？请用「自定义开局」</span>
+            </div>
+            
+            <div class="choice-card" onclick="showCustomPage()">
+                <div class="choice-icon">✏️</div>
+                <div class="choice-title">自定义开局</div>
+                <div class="choice-desc">设定你和另一半的基本信息<br>姓名、性格、背景由你决定</div>
+            </div>
+            
+            <div style="margin-top: 12px; display:flex; gap:8px; justify-content:center;">
+    <button class="btn secondary" onclick="openModal('settings-modal')">⚙️ 先配置API</button>
+    <button class="btn secondary" onclick="openSaveModal()">💾 存档管理</button>
+</div>
+
+        </div>
+    `;
+    }
+
+    // 性别选择函数
+    function selectGender(gender) {
+        PLAYER_GENDER = gender;
+        // 更新UI显示
+        document.getElementById('gender-female').style.borderColor = gender === 'female' ? 'var(--accent)' : 'var(--border)';
+        document.getElementById('gender-female').style.background = gender === 'female' ? '#fff0f5' : 'white';
+        document.getElementById('gender-male').style.borderColor = gender === 'male' ? 'var(--accent)' : 'var(--border)';
+        document.getElementById('gender-male').style.background = gender === 'male' ? '#f0f5ff' : 'white';
+
+        showToast(gender === 'female' ? '已选择女性视角 👩' : '已选择男性视角 👨');
+    }
+
+
+    function showCustomPage() {
+            const canPlay = GameAPI.checkCanPlay();
+            if (!canPlay.canPlay) {
+                GameAPI.handleError(new Error('NO_CONFIG'));
+                return;
+            }
+
+        const g = GENDER_CONFIG[PLAYER_GENDER];
+        const isMale = PLAYER_GENDER === 'male';
+
+        const content = document.getElementById('main-content');
+
+        content.innerHTML = `
+    <!-- 当前选择的性别 -->
+    <div style="text-align:center;padding:10px;margin-bottom:10px;background:${isMale ? '#f0f5ff' : '#fff0f5'};border-radius:10px;">
+        <span style="font-size:20px;">${g.selfEmoji}</span>
+        <span style="font-size:12px;color:var(--title);margin-left:6px;">${isMale ? '男性视角' : '女性视角'}</span>
+        <button class="btn small secondary" style="margin-left:10px;" onclick="PLAYER_GENDER='${isMale ? 'female' : 'male'}';showCustomPage();">切换</button>
+    </div>
+    
+    <!-- 文风预设 -->
+    <div class="card">
+        <div class="card-title"><span class="icon">🎭</span><span>文风预设</span></div>
+        <div style="font-size:10px;color:#999;margin-bottom:10px;">选择你喜欢的文风预设，不选则随机</div>
+        <div style="display:flex;flex-direction:column;gap:6px;" id="style-options">
+            <label class="style-option ${STORY_STYLE === 'random' ? 'selected' : ''}" onclick="selectStoryStyle('random')">
+                <input type="radio" name="story-style" value="random" ${STORY_STYLE === 'random' ? 'checked' : ''} style="display:none;">
+                <span class="style-icon">🎲</span>
+                <span class="style-info">
+                    <span class="style-name">随机</span>
+                    <span class="style-desc">什么都可能发生，惊喜or惊吓</span>
+                </span>
+            </label>
+            <label class="style-option ${STORY_STYLE === 'sweet' ? 'selected' : ''}" onclick="selectStoryStyle('sweet')">
+                <input type="radio" name="story-style" value="sweet" ${STORY_STYLE === 'sweet' ? 'checked' : ''} style="display:none;">
+                <span class="style-icon">🍬</span>
+                <span class="style-info">
+                                        <span class="style-name">甜宠</span>
+                    <span class="style-desc">甜甜蜜蜜，岁月静好，偶尔小矛盾</span>
+                </span>
+            </label>
+            <label class="style-option ${STORY_STYLE === 'angst' ? 'selected' : ''}" onclick="selectStoryStyle('angst')">
+                <input type="radio" name="story-style" value="angst" ${STORY_STYLE === 'angst' ? 'checked' : ''} style="display:none;">
+                <span class="style-icon">😢</span>
+                <span class="style-info">
+                    <span class="style-name">虐心</span>
+                    <span class="style-desc">苦情戏，磨难多，但会先苦后甜</span>
+                </span>
+            </label>
+            <label class="style-option ${STORY_STYLE === 'funny' ? 'selected' : ''}" onclick="selectStoryStyle('funny')">
+                <input type="radio" name="story-style" value="funny" ${STORY_STYLE === 'funny' ? 'checked' : ''} style="display:none;">
+                <span class="style-icon">😂</span>
+                <span class="style-info">
+                    <span class="style-name">沙雕</span>
+                    <span class="style-desc">搞笑日常，欢乐吐槽，轻松解压</span>
+                </span>
+            </label>
+            <label class="style-option ${STORY_STYLE === 'realistic' ? 'selected' : ''}" onclick="selectStoryStyle('realistic')">
+                <input type="radio" name="story-style" value="realistic" ${STORY_STYLE === 'realistic' ? 'checked' : ''} style="display:none;">
+                <span class="style-icon">📖</span>
+                <span class="style-info">
+                    <span class="style-name">写实</span>
+                    <span class="style-desc">平淡真实，柴米油盐，生活气息</span>
+                </span>
+            </label>
+            <label class="style-option ${STORY_STYLE === 'dramatic' ? 'selected' : ''}" onclick="selectStoryStyle('dramatic')">
+                <input type="radio" name="story-style" value="dramatic" ${STORY_STYLE === 'dramatic' ? 'checked' : ''} style="display:none;">
+                <span class="style-icon">🔥</span>
+                <span class="style-info">
+                    <span class="style-name">狗血</span>
+                    <span class="style-desc">矛盾冲突多，跌宕起伏，戏剧性强</span>
+                </span>
+            </label>
+            <label class="style-option ${STORY_STYLE === 'custom' ? 'selected' : ''}" onclick="selectStoryStyle('custom')">
+                <input type="radio" name="story-style" value="custom" ${STORY_STYLE === 'custom' ? 'checked' : ''} style="display:none;">
+                <span class="style-icon">✏️</span>
+                <span class="style-info">
+                    <span class="style-name">自定义</span>
+                    <span class="style-desc">自己描述想要的风格</span>
+                </span>
+            </label>
+        </div>
+        <div id="custom-style-input" style="margin-top:10px;${STORY_STYLE === 'custom' ? '' : 'display:none;'}">
+            <textarea class="textarea-field" id="custom-style-text" placeholder="描述你想要的剧情风格，例如：温馨治愈、偏喜剧、不要太虐...">${CUSTOM_STYLE_TEXT}</textarea>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-title"><span class="icon">${g.selfEmoji}</span><span>你的信息</span></div>
+        <div class="input-group">
+            <label>你的姓名</label>
+            <input type="text" class="input-field" id="self-name" placeholder="${isMale ? '例如：周建国' : '例如：李秀兰'}">
+        </div>
+        <div class="input-group">
+            <label>年龄（留空随机20-28岁）</label>
+            <input type="number" class="input-field" id="self-age" placeholder="例如：24" min="18" max="35">
+        </div>
+        <div class="input-group">
+            <label>职业（留空随机）</label>
+            <input type="text" class="input-field" id="self-job" placeholder="${isMale ? '例如：机械厂工人、教师...' : '例如：纺织厂女工、老师...'}">
+        </div>
+        <div class="input-group">
+            <label>性格和背景（留空随机）</label>
+            <textarea class="textarea-field" id="self-bg" placeholder="${isMale ? '例如：老实本分，话不多...' : '例如：性格要强，爱干净...'}"></textarea>
+        </div>
+        <div class="input-group">
+            <label>上传头像（可选）</label>
+            <input type="file" accept="image/*" onchange="previewAvatar(event, '${g.selfAvatarKey}')" style="font-size:11px;">
+            <div id="${g.selfAvatarKey}-avatar-preview" style="margin-top:6px;"></div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-title"><span class="icon">${g.partnerEmoji}</span><span>${g.partnerRole}信息</span></div>
+        <div class="input-group">
+            <label>${g.partnerRole}姓名（留空随机）</label>
+            <input type="text" class="input-field" id="partner-name" placeholder="${isMale ? '例如：李秀兰' : '例如：周建国'}">
+        </div>
+        <div class="input-group">
+            <label>年龄（留空随机）</label>
+            <input type="number" class="input-field" id="partner-age" placeholder="例如：${isMale ? '22' : '27'}" min="18" max="40">
+        </div>
+        <div class="input-group">
+            <label>职业（留空随机）</label>
+            <input type="text" class="input-field" id="partner-job" placeholder="${isMale ? '例如：纺织厂女工...' : '例如：机械厂工人...'}">
+        </div>
+        <div class="input-group">
+            <label>性格和背景（留空随机）</label>
+            <textarea class="textarea-field" id="partner-bg" placeholder="${isMale ? '例如：温柔贤惠...' : '例如：老实本分，话不多...'}"></textarea>
+        </div>
+        <div class="input-group">
+            <label>上传头像（可选）</label>
+            <input type="file" accept="image/*" onchange="previewAvatar(event, '${g.partnerAvatarKey}')" style="font-size:11px;">
+            <div id="${g.partnerAvatarKey}-avatar-preview" style="margin-top:6px;"></div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-title"><span class="icon">🏠</span><span>开局设定</span></div>
+        <div class="input-group">
+            <label>家境（留空随机）</label>
+            <input type="text" class="input-field" id="family-wealth" placeholder="例如：普通、困难、小康、富裕...">
+        </div>
+        <div class="input-group">
+            <label>所在地（留空随机中国某地）</label>
+            <input type="text" class="input-field" id="location" placeholder="例如：山东青岛、四川农村...">
+        </div>
+        <div class="input-group">
+            <label>相识经过（留空随机）</label>
+            <textarea class="textarea-field" id="meet-story" placeholder="例如：经人介绍、从小认识..."></textarea>
+        </div>
+        <div class="input-group">
+            <label>💬 额外想告诉AI的话（可选）</label>
+            <textarea class="textarea-field" id="extra-prompt" placeholder="${isMale ? '例如：我想要个事业有成的线、希望岳母难相处...' : '例如：我想要个苦情开局、希望婆婆难相处...'}"></textarea>
+        </div>
+    </div>
+    
+    <div class="btn-group">
+        <button class="btn secondary" onclick="showStartPage()">返回</button>
+        <button class="btn glow" onclick="startCustomGame()">开始新生活</button>
+    </div>
+    `;
+    }
+
+
+    function previewAvatar(event, type) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                compressImage(e.target.result, 200).then(compressed => {
+                    CUSTOM_AVATARS[type] = compressed;
+                    document.getElementById(type + '-avatar-preview').innerHTML =
+                        `<img src="${compressed}" style="width:50px;height:50px;border-radius:50%;object-fit:cover;border:2px solid var(--border-color);">`;
+                }).catch(() => {
+                    CUSTOM_AVATARS[type] = e.target.result;
+                    document.getElementById(type + '-avatar-preview').innerHTML =
+                        `<img src="${e.target.result}" style="width:50px;height:50px;border-radius:50%;object-fit:cover;border:2px solid var(--border-color);">`;
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+
+
+// ========================================
+// 随机开局
+// ========================================
+
+    async function startRandomGame() {
+        const canPlay = GameAPI.checkCanPlay();
+        if (!canPlay.canPlay) {
+            GameAPI.handleError(new Error('NO_CONFIG'));
+            return;
+        }
+
+
+        // 保存选择的性别
+        GAME_STATE = { player_gender: PLAYER_GENDER };
+
+        const prompt = buildPrompt('newGame', { gender: PLAYER_GENDER });
+
+        MESSAGES = [];
+        await callAI(prompt, '正在编织你的命运...');
+    }
+
+// ========================================
+// 自定义开局
+// ========================================
+
+ async function startCustomGame() {
+        if (STORY_STYLE === 'custom') {
+            CUSTOM_STYLE_TEXT = document.getElementById('custom-style-text')?.value || '';
+            localStorage.setItem('GAME_CUSTOM_STYLE_TEXT', CUSTOM_STYLE_TEXT);
+        }
+        localStorage.setItem('GAME_STORY_STYLE', STORY_STYLE);
+
+        const g = GENDER_CONFIG[PLAYER_GENDER];
+        const isMale = PLAYER_GENDER === 'male';
+
+        const selfName = document.getElementById('self-name').value.trim();
+        const selfAge = document.getElementById('self-age').value;
+        const selfJob = document.getElementById('self-job').value.trim();
+        const selfBg = document.getElementById('self-bg').value.trim();
+        const partnerName = document.getElementById('partner-name').value.trim();
+        const partnerAge = document.getElementById('partner-age').value;
+        const partnerJob = document.getElementById('partner-job').value.trim();
+        const partnerBg = document.getElementById('partner-bg').value.trim();
+        const wealth = document.getElementById('family-wealth').value.trim();
+        const location = document.getElementById('location').value.trim();
+        const meetStory = document.getElementById('meet-story').value.trim();
+        const extraPrompt = document.getElementById('extra-prompt').value.trim();
+
+        if (!selfName) {
+            alert('请至少填写你的姓名！');
+            return;
+        }
+
+        saveCustomAvatars();
+
+        // 保存选择的性别
+        GAME_STATE = { player_gender: PLAYER_GENDER };
+
+        // 根据性别构建参数
+        const params = {
+            gender: PLAYER_GENDER,
+            selfName, selfAge, selfJob, selfBg,
+            partnerName, partnerAge, partnerJob, partnerBg,
+            wealth, location, meetStory, extraPrompt
+        };
+
+        // 兼容旧的参数名（给buildPrompt用）
+        if (isMale) {
+            params.husbandName = selfName;
+            params.husbandAge = selfAge;
+            params.husbandJob = selfJob;
+            params.husbandBg = selfBg;
+            params.wifeName = partnerName;
+            params.wifeAge = partnerAge;
+            params.wifeJob = partnerJob;
+            params.wifeBg = partnerBg;
+        } else {
+            params.wifeName = selfName;
+            params.wifeAge = selfAge;
+            params.wifeJob = selfJob;
+            params.wifeBg = selfBg;
+            params.husbandName = partnerName;
+            params.husbandAge = partnerAge;
+            params.husbandJob = partnerJob;
+            params.husbandBg = partnerBg;
+        }
+
+        const prompt = buildPrompt('newGame', params);
+
+        MESSAGES = [];
+        await callAI(prompt, '正在开启你的新生活...');
+    }
+
+ 
+       // ========================================
+        // 增强版 safeJSONParse - 保持原有接口
+        // ========================================
+        
+
+        // ========================================
+        // 新增：尝试修复不完整的JSON
+        // ========================================
+        
+        // ========================================
+        // 新增：从破损JSON中重建对象
+        // ========================================
+        // ========================================
+            // 状态机提取嵌套JSON字段
+            // ========================================
+            
+
+            // ========================================
+            // 状态机版：从破损JSON中重建对象
+            // ========================================
+            
+    
+
+    // ========================================
+        // AI调用核心函数（流式版本）
+        
+        // ========================================
+            // 应用AI返回的数据（新版精简处理）
+            // ========================================
+            
+        
+
+            
+
+
+        // ========================================
+        // 流式显示相关函数
+        // ========================================
+
+        
+
+       
+
+
+
+
+// ========================================
+// 进入游戏
+// ========================================
+
+    function enterGame() {
+
+        cleanupStreamingCard();
+        // ========== 开局默认值（这些下个月AI会刷新）==========
+        const year = GAME_STATE.game_info?.year || 1985;
+
+        // 技能和孩子默认空数组
+        if (!GAME_STATE.you) GAME_STATE.you = {};
+        if (!GAME_STATE.you.skills) GAME_STATE.you.skills = [];
+        if (!GAME_STATE.family) GAME_STATE.family = {};
+        if (!GAME_STATE.family.children) GAME_STATE.family.children = [];
+
+        // 人际关系默认空（等待点按钮补充）
+        if (!GAME_STATE.neighbors) GAME_STATE.neighbors = [];
+        if (!GAME_STATE.friends) GAME_STATE.friends = [];
+        if (!GAME_STATE.my_siblings) GAME_STATE.my_siblings = [];
+        if (!GAME_STATE.wife_siblings) GAME_STATE.wife_siblings = [];
+        if (!GAME_STATE.husband_siblings) GAME_STATE.husband_siblings = [];
+
+        // 家庭关系默认值（等待点按钮补充）
+        if (!GAME_STATE.family.in_laws) {
+            GAME_STATE.family.in_laws = { distance: null, relationship: null };
+        }
+        if (!GAME_STATE.family.parents) {
+            GAME_STATE.family.parents = { distance: null, relationship: null };
+        }
+
+        // 感情默认值
+        if (!GAME_STATE.relationship) GAME_STATE.relationship = {};
+        if (GAME_STATE.relationship.intimacy_this_month === undefined) {
+            GAME_STATE.relationship.intimacy_this_month = 0;
+        }
+
+                // 票证初始化（开局第一个月）
+        const yearTicket = GAME_STATE.game_info?.year || 1985;
+        const locationCityTicket = GAME_STATE.game_info?.location?.city || '';
+        const noTicketRegions = ['香港', '澳门', '台湾'];
+        const needTickets = yearTicket < 1985 && !noTicketRegions.some(r => locationCityTicket.includes(r));
+
+        if (needTickets && !GAME_STATE.game_info.ticket_inventory) {
+            const familySize = 2 + (GAME_STATE.family?.children?.length || 0);
+            GAME_STATE.game_info.ticket_inventory = {
+                '粮票': familySize * 15,
+                '肉票': familySize * 2,
+                '油票': Math.floor(familySize * 0.5),
+                '布票': Math.floor(Math.random() * 5) + 1,
+                '糖票': Math.floor(Math.random() * 3)
+            };
+        }
+         
+                // 已知地点初始化
+        if (!GAME_STATE.known_places || GAME_STATE.known_places.length === 0) {
+            GAME_STATE.known_places = [];
+            const loc = GAME_STATE.game_info?.location || {};
+            const isMaleKP = GAME_STATE.player_gender === 'male';
+
+            // 当前所在地
+            GAME_STATE.known_places.push({
+                name: `${loc.province || ''}${loc.city || ''}`,
+                type: loc.type || '城市',
+                relation: '家',
+                unlocked_by: '开局',
+                visit_count: 0,
+                contacts: [],
+                specialties: [],
+                distance: '本地',
+                travel_cost: 0,
+                is_home: true
+            });
+
+            // 公婆/岳父母所在地
+            const inLaws = GAME_STATE.family?.in_laws;
+            if (inLaws && inLaws.distance && inLaws.distance !== '同住' && inLaws.distance !== '住一起') {
+                const inLawRole = isMaleKP ? '岳父母家' : '公婆家';
+                GAME_STATE.known_places.push({
+                    name: inLaws.hometown || (isMaleKP ? '岳父母老家' : '公婆老家'),
+                    type: '未知',
+                    relation: inLawRole,
+                    unlocked_by: '开局',
+                    visit_count: 0,
+                    contacts: [inLawRole],
+                    specialties: [],
+                    distance: inLaws.distance === '同城' || inLaws.distance === '同村' ? '近' : '远',
+                    travel_cost: inLaws.distance === '同城' ? 2 : 15
+                });
+            }
+
+            // 娘家/父母所在地
+            const parents = GAME_STATE.family?.parents;
+            if (parents && parents.distance && parents.distance !== '同住' && parents.distance !== '住一起') {
+                const parentRole = isMaleKP ? '父母家' : '娘家';
+                GAME_STATE.known_places.push({
+                    name: parents.hometown || (isMaleKP ? '父母老家' : '娘家'),
+                    type: '未知',
+                    relation: parentRole,
+                    unlocked_by: '开局',
+                    visit_count: 0,
+                    contacts: [parentRole],
+                    specialties: [],
+                    distance: parents.distance === '同城' || parents.distance === '同村' ? '近' : '远',
+                    travel_cost: parents.distance === '同城' ? 2 : 15
+                });
+            }
+        }
+
+        // 年代节点自动解锁新地点
+        const yearKP = GAME_STATE.game_info?.year || 1985;
+        const knownNames = GAME_STATE.known_places.map(p => p.name);
+        const autoUnlocks = [
+            { year: 1980, name: '广东深圳', type: '大城市', relation: '经济特区', distance: '远', cost: 30, specialties: ['电子表', '收录机', '港货'] },
+            { year: 1984, name: '福建厦门', type: '大城市', relation: '经济特区', distance: '远', cost: 25, specialties: ['茶叶', '海鲜干货'] },
+            { year: 1990, name: '上海浦东', type: '大城市', relation: '新区开发', distance: '远', cost: 20, specialties: ['大白兔奶糖', '的确良布'] },
+            { year: 1992, name: '浙江义乌', type: '县城', relation: '小商品之都', distance: '中', cost: 15, specialties: ['袜子', '小百货', '纽扣'] },
+            { year: 1995, name: '广东东莞', type: '大城市', relation: '世界工厂', distance: '远', cost: 30, specialties: ['电子产品', '玩具', '服装'] }
+        ];
+        autoUnlocks.forEach(place => {
+            if (yearKP >= place.year && !knownNames.includes(place.name)) {
+                GAME_STATE.known_places.push({
+                    name: place.name,
+                    type: place.type,
+                    relation: place.relation,
+                    unlocked_by: `${place.year}年解锁`,
+                    visit_count: 0,
+                    contacts: [],
+                    specialties: place.specialties,
+                    distance: place.distance,
+                    travel_cost: place.cost
+                });
+                // 只提示一次
+                if (yearKP === place.year || (yearKP === place.year + 1 && GAME_STATE.game_info?.month <= 2)) {
+                    setTimeout(() => showToast(`🗺️ 听说了一个新地方：${place.name}（${place.relation}）`, 'success'), 2000);
+                }
+            }
+        });
+
+
+        // 出门地点默认值
+        if (!GAME_STATE.random_locations || GAME_STATE.random_locations.length === 0) {
+            const isRural = ['农村', '乡镇'].includes(GAME_STATE.game_info?.location?.type);
+            if (isRural) {
+                GAME_STATE.random_locations = [
+                    { name: '集市', icon: '🏪', cost: 1, functions: ['explore', 'shop_daily'] },
+                    { name: '村口', icon: '🌳', cost: 1, functions: ['explore'] },
+                    { name: '供销社', icon: '🛒', cost: 1, functions: ['shop_daily'] }
+                ];
+            } else {
+                GAME_STATE.random_locations = [
+                    { name: '百货商店', icon: '🏬', cost: 1, functions: ['explore', 'shop_daily', 'shop_clothing'] },
+                    { name: '邮局', icon: '📮', cost: 1, functions: ['explore'] },
+                    { name: '公园', icon: '🌳', cost: 1, functions: ['explore', 'entertainment'] }
+                ];
+            }
+        }
+
+        // ✅ 强制限制地点行动力消耗为1
+        if (GAME_STATE.random_locations) {
+            GAME_STATE.random_locations.forEach(loc => {
+                loc.cost = Math.min(loc.cost || 1, 1);
+            });
+        }
+
+
+        // 八卦默认值
+        if (!GAME_STATE.gossip || GAME_STATE.gossip.length === 0) {
+            GAME_STATE.gossip = [];
+        }
+
+        // 时代新闻默认值
+        if (!GAME_STATE.era_news || GAME_STATE.era_news.length === 0) {
+            if (year < 1966) {
+                GAME_STATE.era_news = ['努力建设社会主义'];
+            } else if (year < 1977) {
+                GAME_STATE.era_news = ['抓革命，促生产'];
+            } else if (year < 1980) {
+                GAME_STATE.era_news = ['拨乱反正，恢复高考'];
+            } else if (year < 1990) {
+                GAME_STATE.era_news = ['改革开放，发展经济'];
+            } else {
+                GAME_STATE.era_news = ['市场经济，机遇与挑战'];
+            }
+        }
+
+        // 本月要事默认值
+        if (!GAME_STATE.daily_events || GAME_STATE.daily_events.length === 0) {
+            GAME_STATE.daily_events = [];
+        }
+
+        // 1. 确保 player_gender 存在
+        if (!GAME_STATE.player_gender) {
+            // 旧存档默认为女性
+            GAME_STATE.player_gender = 'female';
+        }
+        PLAYER_GENDER = GAME_STATE.player_gender;
+
+        // 2. 兼容旧存档：确保配偶数据存在
+        const isMale = GAME_STATE.player_gender === 'male';
+        if (isMale) {
+            // 男性视角：确保 wife 存在
+            if (!GAME_STATE.wife) {
+                GAME_STATE.wife = {};
+            }
+        } else {
+            // 女性视角：确保 husband 存在（旧存档兼容）
+            if (!GAME_STATE.husband) {
+                GAME_STATE.husband = {};
+            }
+        }
+
+        // 🆕 初始化工龄（如果有工作但没有工龄记录）
+        const partnerObj = isMale ? GAME_STATE.wife : GAME_STATE.husband;
+        if (partnerObj && partnerObj.job && !partnerObj.job.includes('无业') && partnerObj.work_years === undefined) {
+            partnerObj.work_years = Math.floor(Math.random() * 3) + 2; // 随机2-4年
+        }
+        if (GAME_STATE.you?.job && !GAME_STATE.you.job.includes('无业') && GAME_STATE.you.work_years === undefined) {
+            GAME_STATE.you.work_years = Math.floor(Math.random() * 3) + 2;
+        }
+                // 文艺技能→魅力加成（每次进游戏重新计算）
+        const artSkills = (GAME_STATE.you?.skills || []).filter(s => {
+            const n = (s.name || '');
+            return /书法|绘画|口琴|二胡|琵琶|舞蹈|唱歌/.test(n);
+        });
+        if (artSkills.length > 0) {
+            const totalArtLevel = artSkills.reduce((sum, s) => sum + (s.level || 1), 0);
+            const artCharmBonus = Math.min(totalArtLevel * 2, 20);
+            // 基础魅力 + 文艺加成，不超过100
+            GAME_STATE.you.charm = Math.min(100, (GAME_STATE.you.base_charm || GAME_STATE.you.charm || 50) + artCharmBonus);
+        }
+
+        const children = GAME_STATE.family?.children || [];
+                children.forEach(child => {
+            const age = getChildAge(child);
+            if (child.education_level === 'kindergarten' && age >= 6) {
+                child.education_level = 'primary';
+                const grade = age - 5;
+                if (grade >= 1 && grade <= 6) {
+                    child.study_status = `小学${['一', '二', '三', '四', '五', '六'][grade - 1]}年级`;
+                } else {
+                    child.study_status = '小学一年级';
+                }
+                console.warn(`🔧 修复：${child.name} ${age}岁还在幼儿园，已升入小学`);
+            }
+
+            // ✅ 技校满3年自动毕业（必须在kindergarten的if外面）
+            if (child.education_level === 'tech' && child.tech_start_age) {
+                const techYears = age - child.tech_start_age;
+                if (techYears > 3) {
+                    child.education_level = 'work';
+                    child.study_status = '技校毕业，已参加工作';
+                }
+            }
+
+            // ✅ 已工作/下乡的不应有待选择
+            if (['work', 'xiaxiang', 'graduated'].includes(child.education_level)) {
+                child.pending_education_choice = null;
+            }
+
+            // ✅ 高考落榜兜底
+            if (child.pending_education_choice === 'gaokao_failed' && !child.gaokao_attempts) {
+                child.gaokao_attempts = 1;
+            }
+        });
+
+
+        repairPregnancyState();
+
+        // ✅ 新增：规范化技能数据格式
+        if (GAME_STATE.you?.skills) {
+            GAME_STATE.you.skills = GAME_STATE.you.skills
+                .filter(s => s) // 过滤空值
+                .map(s => {
+                    // 如果是字符串，转换为对象格式
+                    if (typeof s === 'string') {
+                        return { name: s, level: 1 };
+                    }
+                    // 如果是对象但name为空，过滤掉
+                    if (typeof s === 'object' && !s.name) {
+                        return null;
+                    }
+                    // 确保level存在
+                    if (typeof s === 'object') {
+                        return { ...s, level: s.level || 1 };
+                    }
+                    return s;
+                })
+                .filter(s => s && s.name); // 再次过滤无效数据
+        }
+
+    // 处理杀年猪
+        if (GAME_STATE.pending_pig_slaughter) {
+            const pigData = GAME_STATE.pending_pig_slaughter;
+            delete GAME_STATE.pending_pig_slaughter;
+            setTimeout(() => showPigSlaughterModal(pigData), 800);
+        }
+
+        // 处理结婚纪念日
+        if (GAME_STATE.pending_anniversary) {
+            const annData = GAME_STATE.pending_anniversary;
+            delete GAME_STATE.pending_anniversary;
+            setTimeout(() => showAnniversaryModal(annData), 1200);
+        }
+
+   
+
+        // 超生处罚（修复：防止重复触发）
+        if (GAME_STATE.you?.risking_overpopulation &&
+            GAME_STATE.family?.children?.length > 0) {
+            const lastChild = GAME_STATE.family.children[GAME_STATE.family.children.length - 1];
+            // 添加 !lastChild.overpopulation_handled 防止重复处罚
+            if ((lastChild.age === '0岁' || lastChild.age === 0) && !lastChild.overpopulation_handled) {
+                lastChild.overpopulation_handled = true;  // 标记已处理
+                setTimeout(() => handleOverpopulationPenalty(), 1000);
+            }
+        }
+
+        if (!GAME_STATE.random_interactions || GAME_STATE.random_interactions.length === 0) {
+            const g = gc();
+            GAME_STATE.random_interactions = [
+                { id: 'chat', name: '聊聊今天的事', icon: '💬' },
+                { id: 'care', name: `关心一下${g.partnerShort}`, icon: '❤️' }
+            ];
+        }
+
+        if (!GAME_STATE.random_tonight_interactions || GAME_STATE.random_tonight_interactions.length === 0) {
+            const g = gc();
+            GAME_STATE.random_tonight_interactions = [
+                { id: 'romantic', name: '营造浪漫氛围', icon: '🕯️' },
+                { id: 'massage', name: `给${g.partnerShort}按摩`, icon: '🤲' },
+                { id: 'talk', name: '说说心里话', icon: '💭' }
+            ];
+        }
+
+
+            if (!GAME_STATE.random_family_interactions) {
+            const isMaleFI = GAME_STATE.player_gender === 'male';
+            const inLawsDistance = GAME_STATE.family?.in_laws?.distance || '外地';
+            const parentsDistance = GAME_STATE.family?.parents?.distance || '外地';
+
+            GAME_STATE.random_family_interactions = {
+                in_laws: inLawsDistance === '住一起' || inLawsDistance === '同住'
+                    ? [
+                        { id: 'help_cook', name: isMaleFI ? '帮岳母做饭' : '帮婆婆做饭', icon: '🍳' },
+                        { id: 'chat', name: isMaleFI ? '陪岳父母聊天' : '陪公婆聊天', icon: '💬' }
+                    ]
+                    : inLawsDistance === '同城' || inLawsDistance === '同村'
+                        ? [
+                            { id: 'visit', name: isMaleFI ? '去看看岳父母' : '去看看公婆', icon: '🚶' },
+                            { id: 'bring_gift', name: '带点东西去', icon: '🎁' }
+                        ]
+                        : [
+                            { id: 'write_letter', name: isMaleFI ? '给岳父母写信' : '给公婆写信', icon: '✉️' },
+                            { id: 'send_money', name: '寄点钱回去', icon: '💵' }
+                        ],
+                parents: parentsDistance === '住一起' || parentsDistance === '同住'
+                    ? [
+                        { id: 'help_mom', name: '帮妈妈干活', icon: '🧹' },
+                        { id: 'chat_dad', name: '和爸爸聊天', icon: '💬' }
+                    ]
+                    : parentsDistance === '同城' || parentsDistance === '同村'
+                        ? [
+                            { id: 'visit_home', name: isMaleFI ? '回老家看看' : '回娘家看看', icon: '🏠' },
+                            { id: 'bring_gift', name: '带点东西回去', icon: '🎁' }
+                        ]
+                        : [
+                            { id: 'write_letter', name: '给爸妈写信', icon: '✉️' },
+                            { id: 'send_money', name: isMaleFI ? '寄钱回老家' : '寄钱回娘家', icon: '💵' }
+                        ]
+            };
+        }
+
+
+    // 房产列表初始化
+        if (!GAME_STATE.properties) GAME_STATE.properties = [];
+    // 🆕 给当前住房补 purchase_price（老存档兼容）
+        if (GAME_STATE.home && !GAME_STATE.home.purchase_price) {
+            const year = GAME_STATE.game_info?.year || 1985;
+            GAME_STATE.home.purchase_price = Math.floor((GAME_STATE.home.size || 20) * (year < 1990 ? 10 : 50));
+            GAME_STATE.home.purchase_year = GAME_STATE.home.purchase_year || year;
+        }
+        
+
+
+    if (!GAME_STATE.random_child_interactions || GAME_STATE.random_child_interactions.length === 0) {
+        GAME_STATE.random_child_interactions = [];
+        const children = GAME_STATE.family?.children || [];
+        children.forEach((child, idx) => {
+            const age = parseInt(child.age) || 0;
+            let interactions;
+            if (age < 6) {
+                interactions = [{ id: 'play', name: '陪玩玩具', icon: '🧸' }, { id: 'sing', name: '唱儿歌', icon: '🎵' }];
+            } else if (age < 12) {
+                interactions = [{ id: 'homework', name: '检查作业', icon: '📝' }, { id: 'play', name: '一起玩', icon: '🎮' }];
+            } else {
+                interactions = [{ id: 'talk', name: '聊聊心事', icon: '💬' }, { id: 'pocket_money', name: '给零花钱', icon: '💰' }];
+            }
+            GAME_STATE.random_child_interactions.push({ child_index: idx, interactions: interactions });
+        });
+    }
+
+
+        document.getElementById('status-bar').style.display = 'flex';
+
+    document.getElementById('nav-footer').style.display = 'flex';
+    document.getElementById('petals').classList.add('hidden');
+    updateStatusBar();
+    
+    
+    // 清除临时标记
+    if (GAME_STATE.husband) {
+        delete GAME_STATE.husband.got_raise;
+        delete GAME_STATE.husband.laid_off;
+    }
+
+    // 检查是否该生孩子了
+    if (GAME_STATE.pending_birth) {
+        delete GAME_STATE.pending_birth;
+        setTimeout(() => giveBirth(), 500);
+    }
+
+
+        // 处理待处理的孩子事件
+    if (GAME_STATE.pending_child_events && GAME_STATE.pending_child_events.length > 0) {
+        setTimeout(() => processPendingChildEvents(), 800);
+    }
+
+
+    switchPage('home');
+    saveGameState(true);
+}
+
+   
+    // ========================================
+    // 本地预计算下个月数据（省 Token）
+    // ========================================
+    function localCalculateNextMonth() {
+        
+
+        // 超生处罚检查
+        const isMaleCheck = GAME_STATE?.player_gender === 'male';
+        const pregnantPersonCheck = isMaleCheck ? GAME_STATE.wife : GAME_STATE.you;
+        if (GAME_STATE.you?.risking_overpopulation && pregnantPersonCheck?.pregnancy_status &&
+            pregnantPersonCheck.pregnancy_status !== '无') {
+            // 怀上了，等生完再处罚
+        }
+
+        const info = GAME_STATE.game_info;
+        const you = GAME_STATE.you;
+        const husband = GAME_STATE.husband;
+        const family = GAME_STATE.family;
+
+        // 1. 日期推进
+        let newMonth = (info.month % 12) + 1;
+        let newYear = info.year;
+        let isNewYear = false;
+
+        if (newMonth === 1) {
+            newYear += 1;
+            isNewYear = true;
+        }
+        info.month = newMonth;
+        info.year = newYear;
+        info.date = `${newYear}年${newMonth}月`;
+       
+
+
+        // 2. 年龄+1（跨年时）
+        if (isNewYear) {
+            // 你的年龄
+            you.age = (parseInt(you.age) || 25) + 1;
+
+            // 配偶年龄
+            const isMale = GAME_STATE?.player_gender === 'male';
+            if (isMale && GAME_STATE.wife) {
+                GAME_STATE.wife.age = (parseInt(GAME_STATE.wife.age) || 25) + 1;
+            } else if (!isMale && GAME_STATE.husband) {
+                husband.age = (parseInt(husband.age) || 27) + 1;
+            }
+
+            // 孩子年龄
+            const children = family?.children || [];
+            children.forEach(child => {
+                if (child.age !== undefined && child.age !== null) {
+                    // 提取数字
+                    let ageNum = 0;
+                    if (typeof child.age === 'number') {
+                        ageNum = child.age;
+                    } else if (typeof child.age === 'string') {
+                        // 处理 "5岁"、"5" 等格式
+                        const match = child.age.match(/(\d+)/);
+                        if (match) {
+                            ageNum = parseInt(match[1]);
+                        }
+                    }
+                    // +1岁，统一格式为 "X岁"
+                    child.age = (ageNum + 1) + '岁';
+                } else {
+                    // 没有年龄的孩子，设为1岁（刚出生）
+                    child.age = '1岁';
+                }
+            });
+
+            // 公婆年龄
+            if (family?.in_laws?.father_in_law && family.in_laws.father_in_law.status !== '已故') {
+                const age = parseInt(family.in_laws.father_in_law.age) || 55;
+                family.in_laws.father_in_law.age = age + 1;
+            }
+            if (family?.in_laws?.mother_in_law && family.in_laws.mother_in_law.status !== '已故') {
+                const age = parseInt(family.in_laws.mother_in_law.age) || 52;
+                family.in_laws.mother_in_law.age = age + 1;
+            }
+
+            // 娘家父母年龄
+            if (family?.parents?.father && family.parents.father.status !== '已故') {
+                const age = parseInt(family.parents.father.age) || 53;
+                family.parents.father.age = age + 1;
+            }
+            if (family?.parents?.mother && family.parents.mother.status !== '已故') {
+                const age = parseInt(family.parents.mother.age) || 50;
+                family.parents.mother.age = age + 1;
+            }
+
+            if (GAME_STATE.grandchildren) {
+                GAME_STATE.grandchildren.forEach(gc => {
+                    const ageNum = parseInt(gc.age) || 0;
+                    gc.age = (ageNum + 1) + '岁';
+                });
+            }
+
+            // 邻居年龄+1
+            if (GAME_STATE.neighbors) {
+                GAME_STATE.neighbors.forEach(n => {
+                    if (n.age) n.age = (parseInt(n.age) || 30) + 1;
+                });
+            }
+
+            // 朋友年龄+1
+            if (GAME_STATE.friends) {
+                GAME_STATE.friends.forEach(f => {
+                    if (f.age) f.age = (parseInt(f.age) || 30) + 1;
+                });
+            }
+
+            // 配偶兄弟姐妹年龄+1
+            const partnerSibKey = isMale ? 'wife_siblings' : 'husband_siblings';
+            if (GAME_STATE[partnerSibKey]) {
+                GAME_STATE[partnerSibKey].forEach(s => {
+                    if (s.age) s.age = (parseInt(s.age) || 25) + 1;
+                });
+            }
+
+            // 我的兄弟姐妹年龄+1
+            if (GAME_STATE.my_siblings) {
+                GAME_STATE.my_siblings.forEach(s => {
+                    if (s.age) s.age = (parseInt(s.age) || 25) + 1;
+                });
+            }
+
+
+            // 工龄+1
+            // ✅ 改成这样
+            if (you.work_years !== undefined) {
+                you.work_years += 1;
+            }
+            // 配偶工龄
+            const partnerForWork = isMale ? GAME_STATE.wife : GAME_STATE.husband;
+            if (partnerForWork) {
+                if (partnerForWork.work_years !== undefined) {
+                    partnerForWork.work_years += 1;
+                } else if (partnerForWork.job && !partnerForWork.job.includes('无业')) {
+                    partnerForWork.work_years = 1;
+                }
+            }
+
+
+           
+        }
+        try {
+            processChildrenMonthly();
+        } catch (e) {
+            console.error('processChildrenMonthly 出错：', e);
+        }
+
+
+        // 3. 收入计算
+        const isMale = GAME_STATE?.player_gender === 'male';
+        const partner = isMale ? GAME_STATE.wife : GAME_STATE.husband;
+        let yourSalary = you.salary || 0;
+
+        // 技术/专业技能 → 工资加成
+        const techSkill = (you.skills || []).find(s =>
+            (s.name || '').includes('技术') || (s.name || '').includes('专业') || (s.name || '').includes('管理'));
+        if (techSkill && yourSalary > 0) {
+            yourSalary = Math.floor(yourSalary * (1 + techSkill.level * 0.05));
+        }
+
+        let partnerSalary = partner?.salary || 0;
+
+        // 4. 基础支出估算（根据年代、城乡、家庭情况）
+        const familySize = 2 + (family?.children?.length || 0);
+        const locationType = GAME_STATE.game_info?.location?.type || '城市';
+        const isRuralExpense = locationType === '农村' || locationType === '乡镇';
+        const locationCity = GAME_STATE.game_info?.location?.city || '';
+        const isHKMTW = ['香港', '澳门', '台湾'].some(r => locationCity.includes(r));
+
+        // 农村工分制（1956-1978）：没有固定工资，按工分折算收入
+        const isRuralWorkPoints = isRuralExpense && newYear >= 1956 && newYear <= 1978;
+        if (isRuralWorkPoints) {
+            if (yourSalary <= 0 && you.job && !/无业|待业/.test(you.job)) {
+                const isMalePlayer = GAME_STATE.player_gender === 'male';
+                const basePoints = isMalePlayer ? 10 : 7.5;
+                const pointValue = 0.03 + Math.random() * 0.05;
+                yourSalary = Math.floor(basePoints * 30 * pointValue);
+            }
+            if (partnerSalary <= 0 && partner?.job && !/无业|待业/.test(partner.job)) {
+                const isPartnerMale = GAME_STATE.player_gender !== 'male';
+                const basePoints = isPartnerMale ? 10 : 7.5;
+                const pointValue = 0.03 + Math.random() * 0.05;
+                partnerSalary = Math.floor(basePoints * 30 * pointValue);
+            }
+        }
+        // ✅ 城镇工人工资兜底：有工作但工资为0，按年代给默认工资
+        if (!isRuralWorkPoints) {
+            if (yourSalary <= 0 && you.job && !/无业|待业|家庭主妇|务农/.test(you.job)) {
+                if (newYear < 1960) yourSalary = 28 + Math.floor(Math.random() * 12);
+                else if (newYear < 1970) yourSalary = 35 + Math.floor(Math.random() * 15);
+                else if (newYear < 1980) yourSalary = 42 + Math.floor(Math.random() * 18);
+                else if (newYear < 1990) yourSalary = 80 + Math.floor(Math.random() * 40);
+                else if (newYear < 2000) yourSalary = 300 + Math.floor(Math.random() * 200);
+                else yourSalary = 1500 + Math.floor(Math.random() * 500);
+                you.salary = yourSalary;
+            }
+            if (partnerSalary <= 0 && partner?.job && !/无业|待业|家庭主妇|务农/.test(partner.job)) {
+                if (newYear < 1960) partnerSalary = 25 + Math.floor(Math.random() * 10);
+                else if (newYear < 1970) partnerSalary = 30 + Math.floor(Math.random() * 12);
+                else if (newYear < 1980) partnerSalary = 36 + Math.floor(Math.random() * 15);
+                else if (newYear < 1990) partnerSalary = 60 + Math.floor(Math.random() * 30);
+                else if (newYear < 2000) partnerSalary = 250 + Math.floor(Math.random() * 150);
+                else partnerSalary = 1200 + Math.floor(Math.random() * 400);
+                if (partner) partner.salary = partnerSalary;
+            }
+        }
+
+        // ✅ 现在 totalIncome 包含了工分收入
+        const totalIncome = yourSalary + partnerSalary;
+
+
+
+        // 基础消费系数（根据年代）
+        let baseMultiplier = 1;
+        if (newYear < 1960) baseMultiplier = 0.5;
+        else if (newYear < 1970) baseMultiplier = 0.6;
+        else if (newYear < 1980) baseMultiplier = 0.8;
+        else if (newYear < 1990) baseMultiplier = 1.2;
+        else if (newYear < 2000) baseMultiplier = 2.5;
+        else baseMultiplier = 5;
+
+        // 城乡差异
+        if (isRuralExpense) baseMultiplier *= 0.6;
+        if (isHKMTW) baseMultiplier *= 3;
+
+        // 计算基础开销
+        let baseExpense = Math.floor(familySize * 10 * baseMultiplier + Math.random() * 10 * baseMultiplier);
+
+        // 困难时期（1959-1962）开销反而低，因为没东西买
+        if (newYear >= 1959 && newYear <= 1962 && !isHKMTW) {
+            baseExpense = Math.floor(baseExpense * 0.5);
+        }
+
+        // ✅ 更新账本
+        if (!GAME_STATE.ledger) GAME_STATE.ledger = { income: [], expense: [], balance: 0 };
+        GAME_STATE.ledger.income = [];
+        GAME_STATE.ledger.expense = [];
+
+        if (yourSalary > 0) {
+            GAME_STATE.ledger.income.push({ item: `${you.name || '你'}的工资`, amount: yourSalary });
+        }
+        if (partnerSalary > 0) {
+            const g = gc();
+            GAME_STATE.ledger.income.push({ item: `${partner?.name || g.partnerShort}的工资`, amount: partnerSalary });
+        }
+        GAME_STATE.ledger.expense.push({ item: '日常开销', amount: baseExpense });
+        GAME_STATE.ledger.balance = totalIncome - baseExpense;
+
+        // ✅ 更新存款（不能为负）
+        GAME_STATE.game_info.savings = Math.floor(Math.max(0, Math.min(99999999, (GAME_STATE.game_info.savings || 0) + totalIncome - baseExpense)));
+
+
+       
+        // 5. 票证发放（1980年前，港澳台除外）
+        const noTicketRegions = ['香港', '澳门', '台湾'];
+        
+        const needTicketSystem = !noTicketRegions.some(r => locationCity.includes(r));
+
+        if (newYear < 1980 && needTicketSystem) {
+
+            if (!info.ticket_inventory) info.ticket_inventory = {};
+            const t = info.ticket_inventory;
+
+            // 本月发放量
+            let grainAdd = familySize * 15;
+            let meatAdd = familySize * 2;
+            let oilAdd = Math.floor(familySize * 0.5);
+            let clothAdd = Math.floor(Math.random() * 5) + 1;
+            let sugarAdd = Math.floor(Math.random() * 3);
+
+            // 困难时期（1959-1962）减半
+            if (newYear >= 1959 && newYear <= 1962) {
+                grainAdd = Math.floor(grainAdd * 0.5);
+                meatAdd = Math.floor(meatAdd * 0.5);
+                oilAdd = Math.floor(oilAdd * 0.5);
+                clothAdd = Math.floor(clothAdd * 0.5);
+                sugarAdd = Math.floor(sugarAdd * 0.5);
+            }
+
+            // 累积（上月剩余 + 本月发放）
+            t['粮票'] = (t['粮票'] || 0) + grainAdd;
+            t['肉票'] = (t['肉票'] || 0) + meatAdd;
+            t['油票'] = (t['油票'] || 0) + oilAdd;
+            t['布票'] = (t['布票'] || 0) + clothAdd;
+            t['糖票'] = (t['糖票'] || 0) + sugarAdd;
+        } else {
+            info.ticket_inventory = {};
+        }
+
+        // 6. 月经周期推进（女性角色）
+        const femalePersonCycle = isMale ? GAME_STATE.wife : GAME_STATE.you;
+        if (femalePersonCycle?.cycle?.length) {
+            const len = femalePersonCycle.cycle.length;
+            // 🔧 修复：日历月30天 vs 生理周期28天，每月推进2-4天
+            const advance = 2 + Math.floor(Math.random() * 3);
+            let newDay = ((femalePersonCycle.cycle.current_day || 1) - 1 + advance) % len + 1;
+            femalePersonCycle.cycle.current_day = newDay;
+
+            if (newDay <= 7) femalePersonCycle.cycle.phase = '月事期';
+            else if (newDay >= 12 && newDay <= 16) femalePersonCycle.cycle.phase = '排卵期';
+            else femalePersonCycle.cycle.phase = '安全期';
+        }
+
+
+
+       
+
+        // 8. 重置本月特殊互动次数
+        if (GAME_STATE.relationship) {
+            GAME_STATE.relationship.extra_intimacy_count = 0;
+        }
+
+        // 9. 行动力重置
+        ACTION_POINTS = GAME_CONFIG.MAX_ACTION_POINTS;
+        // 每月清除一次性缓存
+        GAME_STATE.random_partner_jobs = [];
+        GAME_STATE.random_sidejobs = [];
+        GAME_STATE.black_market_items = [];
+
+        // 9.5 养殖收入（农村）
+        const farmIncome = processFarmIncome();
+        // 9.6 房租收入
+        const rentalIncome = processRentalIncome();
+
+                // 9.8 怀孕判定（主动+被动）
+        const intimacyCount = GAME_STATE.relationship?.intimacy_this_month || 0;
+        const extraIntimacy = GAME_STATE.relationship?.extra_intimacy_count || 0;
+        const totalIntimacy = intimacyCount + extraIntimacy;
+        const isTrying = GAME_STATE.you?.birth_strategy === 'trying';
+        const isAvoiding = GAME_STATE.you?.birth_strategy === 'avoid';
+        const femalePerson99 = isMale ? GAME_STATE.wife : GAME_STATE.you;
+
+        if (canGetPregnantNow() && !isActuallyPregnant() && !isInPostpartumPeriod()) {
+            let pregnancyChance = 0;
+
+            if (isTrying) {
+                // 主动造人：基础30%
+                pregnancyChance = 30;
+            } else if (isAvoiding) {
+                // 努力避孕：只有亲密了才有极小概率
+                if (totalIntimacy > 0) {
+                    pregnancyChance = 2 * totalIntimacy;
+                }
+            } else {
+                // 顺其自然：有亲密就有概率
+                if (totalIntimacy > 0) {
+                    // 年代越早避孕越差
+                    if (newYear < 1970) {
+                        pregnancyChance = 15 * totalIntimacy;
+                    } else if (newYear < 1980) {
+                        pregnancyChance = 10 * totalIntimacy;
+                    } else {
+                        pregnancyChance = 6 * totalIntimacy;
+                    }
+                } else {
+                    // 没有记录的亲密也有小概率（夫妻默认有正常生活）
+                    if (newYear < 1970) {
+                        pregnancyChance = 8;
+                    } else if (newYear < 1980) {
+                        pregnancyChance = 5;
+                    } else {
+                        pregnancyChance = 3;
+                    }
+                }
+            }
+
+            // 排卵期加成
+            const cycle99 = femalePerson99?.cycle;
+            if (cycle99?.phase === '排卵期') pregnancyChance *= 2;
+            else if (cycle99?.phase === '安全期') pregnancyChance *= 0.3;
+            else if (cycle99?.phase === '月事期') pregnancyChance = 0;
+
+            // 年龄影响
+            const femaleAge99 = parseInt(femalePerson99?.age) || 25;
+            if (femaleAge99 >= 40) pregnancyChance *= 0.3;
+            else if (femaleAge99 >= 35) pregnancyChance *= 0.6;
+
+            // 判定
+            if (Math.random() * 100 < pregnancyChance) {
+                femalePerson99.pregnancy_status = '怀孕';
+                femalePerson99.pregnancy_month = 1;
+
+                if (isTrying) {
+                    // 主动的，开心
+                } else {
+                    // 被动意外怀孕，看计生政策
+                    const policy99 = checkBirthPolicy();
+                    if (!policy99.allowed) {
+                        GAME_STATE.you.risking_overpopulation = true;
+                    }
+                }
+            }
+        }
+
+
+        // 10. 怀孕进度
+        const pregnancyResult = advancePregnancy();
+        if (pregnancyResult === 'due') {
+            // 该生了，在 enterGame 后触发
+            GAME_STATE.pending_birth = true;
+        }
+        if (GAME_STATE.backpack && GAME_STATE.backpack.length > 0) {
+            const expiredItems = [];
+            GAME_STATE.backpack = GAME_STATE.backpack.filter(item => {
+                if (!item || typeof item === 'string') return true;
+                const itemName = item.name || '';
+                const isFood = /糖|饼|果|肉|蛋|鱼|米|面|油|菜|奶|月饼|粽子|饺子|猪肉/.test(itemName);
+                if (!isFood) return true;
+
+                // 记录获取时间（第一次检查时标记）
+                if (!item.acquired_month) {
+                    item.acquired_month = GAME_STATE.game_info?.month || 1;
+                    item.acquired_year = GAME_STATE.game_info?.year || 1985;
+                    return true;
+                }
+
+                // 计算持有月数
+                const monthsOwned = (newYear - (item.acquired_year || newYear)) * 12 + (newMonth - (item.acquired_month || newMonth));
+
+                if (monthsOwned >= 3) {
+                    // 超过3个月，食物变质
+                    expiredItems.push(itemName);
+                    return false; // 直接移除
+                } else if (monthsOwned >= 2) {
+                    // 2个月，标记快过期
+                    item.expired = false; // 还没过期但快了
+                }
+                return true;
+            });
+
+            if (expiredItems.length > 0) {
+                // 记录到日常事件
+                if (!GAME_STATE.daily_events) GAME_STATE.daily_events = [];
+                GAME_STATE.daily_events.push(`🗑️ ${expiredItems.join('、')}放太久坏掉了`);
+            }
+        }
+        // 11. 坐月子进度
+        advancePostpartum();
+
+       // 🆕 3年避孕期管理
+        if (GAME_STATE.last_birth_year && GAME_STATE.last_birth_month) {
+            const isMaleCheck = GAME_STATE?.player_gender === 'male';
+            const femalePersonCheck = isMaleCheck ? GAME_STATE.wife : GAME_STATE.you;
+
+            if (femalePersonCheck) {
+                const monthsSince = (newYear - GAME_STATE.last_birth_year) * 12 +
+                    (newMonth - GAME_STATE.last_birth_month);
+
+                if (monthsSince >= 36) {
+                    // 不管当前状态是什么，满36个月就解除
+                    femalePersonCheck.pregnancy_status = '无';
+                    delete femalePersonCheck.recovery_months_left;
+                    delete femalePersonCheck.postpartum_month;
+                    delete GAME_STATE.last_birth_year;
+                    delete GAME_STATE.last_birth_month;
+                    showToast(isMaleCheck ? '她终于完全恢复了！' : '3年恢复期结束，可以再次怀孕了！');
+                }
+            }
+        }
+
+
+
+
+
+        return {
+            newYear,
+            newMonth,
+            isNewYear,
+            totalIncome,
+            baseExpense,
+            familySize
+        };
+    }
+
+    
+// ========================================
+// 下一月
+// ========================================
+
+    async function nextMonth() {
+        if (!GameVip.check()) {
+            return;
+        }
+        // ✅ 新增：获取怀孕/坐月子状态
+        const isMaleCheck = GAME_STATE?.player_gender === 'male';
+        const femalePerson = isMaleCheck ? GAME_STATE.wife : GAME_STATE.you;
+        const pregnancyStatus = femalePerson?.pregnancy_status || '无';
+        const isPregnantOrPostpartum = pregnancyStatus && pregnancyStatus !== '无';  // 怀孕中或坐月子
+
+        // ✅ 修复：只有在"努力造人"且没怀孕且不在坐月子时才检查超生
+        if (GAME_STATE.you?.birth_strategy === 'trying' && !isPregnantOrPostpartum) {
+            const policy = checkBirthPolicy();
+            if (!policy.allowed && !GAME_STATE.you.risking_overpopulation) {
+                if (showBirthPolicyWarning()) {
+                    return;
+                }
+            }
+        }
+        
+
+        if (IS_REQUESTING) {
+            showToast('正在处理中，请稍候...');
+            return;
+        }
+
+        if (ACTION_POINTS > 0 && !confirm(`你还有${ACTION_POINTS}点行动力没用完，确定要进入下个月吗？`)) {
+            return;
+        }
+
+        const localResult = localCalculateNextMonth();
+
+        if (GAME_STATE.relationship) {
+            GAME_STATE.relationship.extra_intimacy_count = 0;
+        }
+
+        ACTION_POINTS = GAME_CONFIG.MAX_ACTION_POINTS;
+   
+
+        const prompt = buildPrompt('nextMonth', { localResult });
+
+        await callAI(prompt, '日子一天天过去...');
+    }
+
+
+
+    async function nextMonthWithPlan() {
+        if (!GameVip.check()) return;
+
+        if (IS_REQUESTING) {
+            showToast('正在处理中，请稍候...');
+            return;
+        }
+
+        const plan = document.getElementById('plan-input').value.trim();
+        closeModal('plan-modal');
+
+        // ✅ 关键修复：必须先调本地计算（推进月份、发工资等）
+        const localResult = localCalculateNextMonth();
+
+        ACTION_POINTS = GAME_CONFIG.MAX_ACTION_POINTS;
+
+        // 构建prompt
+        let prompt = buildPrompt('nextMonth', { localResult });
+        if (plan) {
+            prompt += `\n\n玩家希望这个月：${plan}\n（计划不一定能完全实现，要看条件和运气）`;
+        }
+
+        await callAI(prompt, '新的一月，新的故事...');
+    }
+
+
+    // ========================================
+    // 自我提升系统
+    // ========================================
+
+   
+    
+   
+    
+
+
+
+function openPlanModal() {
+    document.getElementById('plan-input').value = '';
+    openModal('plan-modal');
+}
+
+function useActionPoint(cost) {
+    if (ACTION_POINTS < cost) {
+        showToast(`行动力不足！需要${cost}点，只剩${ACTION_POINTS}点`, 'warning');
+        return false;
+    }
+
+    ACTION_POINTS -= cost;
+    updateStatusBar();
+    saveGameState();
+    return true;
+}
+
+// ========================================
+// 存档管理
+// ========================================
+
+function exportSave() {
+    if (!GAME_STATE) { alert('暂无存档！'); return; }
+    const saveData = { gameState: GAME_STATE, messages: MESSAGES, actionPoints: ACTION_POINTS, achievements: ACHIEVEMENTS, avatars: CUSTOM_AVATARS, timestamp: new Date().toISOString() };
+    const blob = new Blob([JSON.stringify(saveData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `年代婚后存档_${GAME_STATE.game_info?.date || '未知'}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('存档已导出 ✓');
+}
+
+function importSave() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    input.onchange = function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const data = JSON.parse(e.target.result);
+                if (!data.gameState) throw new Error('无效存档');
+                GAME_STATE = data.gameState;
+                PLAYER_GENDER = GAME_STATE.player_gender || 'female'; 
+                MESSAGES = data.messages || [];
+                ACTION_POINTS = data.actionPoints || GAME_CONFIG.MAX_ACTION_POINTS;
+                ACHIEVEMENTS = data.achievements || [];
+                if (data.avatars) { CUSTOM_AVATARS = data.avatars; saveCustomAvatars(); }
+                enterGame();
+                showToast('存档已导入 ✓');
+            } catch (err) { alert('存档文件无效！'); }
+        };
+        reader.readAsText(file);
+    };
+    input.click();
+}
+
+    function restartGame() {
+        if (!confirm('确定要重新开始吗？')) return;
+
+        // 🆕 重开前自动备份
+        if (GAME_STATE) {
+            let backupSlot = null;
+            for (let i = 1; i <= GAME_CONFIG.SAVE_SLOTS; i++) {
+                if (!localStorage.getItem(`GAME_SAVE_SLOT_${i}`)) {
+                    backupSlot = i;
+                    break;
+                }
+            }
+            if (!backupSlot) backupSlot = GAME_CONFIG.SAVE_SLOTS;
+
+            try {
+                const saveData = {
+                    gameState: GAME_STATE,
+                    messages: MESSAGES,
+                    actionPoints: ACTION_POINTS,
+                    achievements: ACHIEVEMENTS,
+                    avatars: CUSTOM_AVATARS,
+                    timestamp: new Date().toISOString(),
+                    saveTime: formatSaveTime(new Date()) + '（自动备份）'
+                };
+                localStorage.setItem(`GAME_SAVE_SLOT_${backupSlot}`, JSON.stringify(saveData));
+                console.log(`✅ 重开前自动备份到槽位${backupSlot}`);
+            } catch (e) {
+                console.warn('自动备份失败', e);
+            }
+        }
+
+        MESSAGES = [];
+        GAME_STATE = null;
+        ACTION_POINTS = GAME_CONFIG.MAX_ACTION_POINTS;
+        ACHIEVEMENTS = [];
+        localStorage.removeItem('GAME_80S_SAVE');
+        showStartPage();
+    }
+
+    
+
+
+    
+
+
+
+
+    // ========================================
+        // 渲染"我"页面（重新设计版）
+        // ========================================
+       
+   
+                               
+                                // 帮配偶找工作（替换原来的 helpHusbandFindJob）
+                                
+
+    // 新增：Tab切换函数
+    function switchFamilyTab(tab) {
+        document.getElementById('tab-inlaws').style.cssText = tab === 'inlaws'
+            ? 'flex:1;text-align:center;padding:8px;font-size:12px;cursor:pointer;border-bottom:2px solid var(--title-color);color:var(--title-color);'
+            : 'flex:1;text-align:center;padding:8px;font-size:12px;cursor:pointer;color:#999;border-bottom:none;';
+        document.getElementById('tab-parents').style.cssText = tab === 'parents'
+            ? 'flex:1;text-align:center;padding:8px;font-size:12px;cursor:pointer;border-bottom:2px solid var(--title-color);color:var(--title-color);'
+            : 'flex:1;text-align:center;padding:8px;font-size:12px;cursor:pointer;color:#999;border-bottom:none;';
+        document.getElementById('content-inlaws').style.display = tab === 'inlaws' ? 'block' : 'none';
+        document.getElementById('content-parents').style.display = tab === 'parents' ? 'block' : 'none';
+    }
+
+    
+    
+
+    // 快捷访问器（减少重复代码）
+    const G = {
+        get state() { return GAME_STATE || {}; },
+        get you() { return GAME_STATE?.you || {}; },
+        get husband() { return GAME_STATE?.husband || {}; },
+        get rel() { return GAME_STATE?.relationship || {}; },
+        get info() { return GAME_STATE?.game_info || {}; },
+        get family() { return GAME_STATE?.family || {}; },
+        get children() { return GAME_STATE?.family?.children || []; },
+        get year() { return GAME_STATE?.game_info?.year || 1985; },
+        get month() { return GAME_STATE?.game_info?.month || 1; },
+        get savings() { return GAME_STATE?.game_info?.savings || 0; },
+        set savings(v) { if (GAME_STATE?.game_info) GAME_STATE.game_info.savings = v; }
+    };
+    
+    // ========================================
+        // 通用：生成并打开弹窗
+        // ========================================
+        async function generateAndOpen(type, openFn, ...args) {
+            const success = await generateOptions(type);
+            if (success && openFn) openFn(...args);
+        }
+
+        // ========================================
+            // 通用：获取已生成的选项
+            // ========================================
+            function getOptions(type) {
+                const keyMap = {
+                    'learn': 'random_learn_options',
+                    'entertainment': 'random_entertainment',
+                    'travel': 'random_travel_destinations',
+                    'house': 'random_houses',
+                    'clothing': 'random_clothing',
+                    'interest': 'random_interest_classes',
+                    'job': 'random_job_opportunities',
+                    'invest': 'random_invest_options',
+                    'farm': 'random_farm_options',
+                    'shop': 'shop_items',
+                    'furniture': 'furniture_items'
+                };
+                return GAME_STATE[keyMap[type]] || [];
+            }
+
+    
+    
+        // ========================================
+            // 通用选项生成函数
+            // ========================================
+            async function generateOptions(type, extraParams = {}) {
+                const year = GAME_STATE.game_info?.year || 1985;
+                const locationType = GAME_STATE.game_info?.location?.type || '城市';
+                const isRural = locationType === '农村' || locationType === '乡镇';
+                const loc = GAME_STATE.game_info?.location;
+                const cityName = loc ? `${loc.city || ''}${loc.district || ''}` : (isRural ? '农村' : '城市');
+                const skills = GAME_STATE.you?.skills || [];
+                const currentJob = GAME_STATE.you?.job || '无业';
+
+                // 配置表
+                const configs = {
+                    'shop_general': {
+                        prompt: `生成${year}年${cityName}商店的日用品（5-8个）。返回JSON：{"shop_items":[{"name":"商品名","price":价格,"type":"food/daily/other","desc":"描述","tickets_needed":"粮票/布票或null","ticket_amount":数量}]}`,
+                        key: 'shop_items',
+                        loading: '看看店里有什么...',
+                        fail: '店里没货，改天再来'
+                    },
+                    'shop_furniture': {
+                        prompt: `生成${year}年${isRural ? '农村' : '城市'}能买到的大件家具家电（4-6个）。返回JSON：{"furniture_items":[{"name":"名称","price":价格,"type":"furniture/appliance","desc":"描述","function":"功能"}]}`,
+                        key: 'furniture_items',
+                        loading: '看看有什么大件...',
+                        fail: '今天没什么好货'
+                    },
+                    'shop_clothing': {
+                        prompt: `生成${year}年${isRural ? '农村' : '城市'}能买到的衣服（5-8件）。返回JSON：{"random_clothing":[{"name":"名称","icon":"emoji","price":价格,"charm":魅力值,"type":"日常/时髦/正装","desc":"描述"}]}`,
+                        key: 'random_clothing',
+                        loading: '看看有什么衣服...',
+                        fail: '没有合适的衣服'
+                    },
+                    'learn': {
+                        prompt: `生成${year}年${cityName}能学的技能/课程（4-6个）。玩家已有技能：${skills.map(s => s.name || s).join('、') || '无'}。返回JSON：{"random_learn_options":[{"id":"标识","name":"名称","icon":"emoji","cost":学费,"time":"学习周期","skill":"技能名","desc":"描述"}]}`,
+                        key: 'random_learn_options',
+                        loading: '看看能学点什么...',
+                        fail: '暂时没有合适的学习班'
+                    },
+                    'entertainment': {
+                        prompt: `生成${year}年${cityName}能玩的娱乐活动（5-7个）。返回JSON：{"random_entertainment":[{"id":"标识","name":"名称","icon":"emoji","cost":花费,"mood":心情加成,"desc":"描述","couple":是否适合夫妻一起true/false}]}`,
+                        key: 'random_entertainment',
+                        loading: '看看有什么好玩的...',
+                        fail: '今天没什么好玩的'
+                    },
+                    'travel': {
+                        prompt: `生成${year}年从${loc?.province || ''}${loc?.city || ''}能去的地方（4-6个）。公婆在${GAME_STATE.family?.in_laws?.distance || '外地'}，娘家在${GAME_STATE.family?.parents?.distance || '外地'}。返回JSON：{"random_travel_destinations":[{"id":"标识","name":"名称","icon":"emoji","cost":车费,"actionCost":行动力消耗,"transport":"交通方式","time":"路程时间","desc":"描述"}]}`,
+                        key: 'random_travel_destinations',
+                        loading: '看看能去哪...',
+                        fail: '最近不方便出远门'
+                    },
+                    'house': {
+                        prompt: `生成${year}年${cityName}能买到的房子（3-5套）。当前住${GAME_STATE.home?.size || 20}㎡。返回JSON：{"random_houses":[{"name":"名称","type":"类型","size":面积,"price":价格,"icon":"emoji","desc":"描述"}]}`,
+                        key: 'random_houses',
+                        loading: '看看有什么房子...',
+                        fail: '最近没有合适的房源'
+                    },
+                    'job': {
+                        prompt: `生成${year}年${cityName}的工作机会（3-5个）。玩家当前职业：${currentJob}，技能：${skills.map(s => s.name || s).join('、') || '无'}。
+进厂方式要符合年代：
+- 1950-1996：毕业分配、招工考试、子女顶替、师傅带徒弟、内部推荐
+- 军人可以：退役转业
+- 1980后：可以有个体户、私企招聘
+返回JSON：{"random_job_opportunities":[{"name":"职位名","icon":"emoji","salary":月薪,"entry_method":"进厂方式","desc":"描述","requirement":"要求或null"}]}`,
+
+                    
+                        key: 'random_job_opportunities',
+                        loading: '看看有什么工作机会...',
+                        fail: '最近没有合适的工作机会'
+                    },
+                    'invest': {
+                        prompt: `生成${year}年${cityName}能做的投资理财方式（3-5个）。返回JSON：{"random_invest_options":[{"id":"标识","name":"名称","icon":"emoji","risk":"无/低/高","return_rate":"收益描述","desc":"描述"}]}`,
+                        key: 'random_invest_options',
+                        loading: '看看有什么投资方式...',
+                        fail: '暂时没有合适的投资渠道'
+                    },
+                    'farm': {
+                        prompt: `生成${year}年${cityName}能做的种菜养殖项目（3-5个）。返回JSON：{"random_farm_options":[{"id":"标识","name":"名称","icon":"emoji","cost":启动成本,"income_min":每月最低收入,"income_max":每月最高收入,"yearly_income":年底收入或0,"time":"需要投入的时间"}]}`,
+                        key: 'random_farm_options',
+                        loading: '看看能养点什么...',
+                        fail: '暂时没想好养什么'
+                    },
+                    'interest': {
+                        prompt: `生成${year}年${cityName}孩子能上的兴趣班（4-6个）。返回JSON：{"random_interest_classes":[{"id":"标识","name":"名称","icon":"emoji","cost":每月费用,"talent":"intelligence/art/sports","boost":属性加成,"desc":"描述"}]}`,
+                        key: 'random_interest_classes',
+                        loading: '看看有什么兴趣班...',
+                        fail: '附近没有合适的兴趣班'
+                    }
+                };
+
+                const cfg = configs[type];
+                if (!cfg) {
+                    console.error('未知的生成类型:', type);
+                    return false;
+                }
+
+                const result = await callAISimple(cfg.prompt, cfg.loading);
+
+                if (result && result[cfg.key]) {
+                    // 限制行动力消耗最多2
+                    if (cfg.key === 'random_travel_destinations') {
+                        result[cfg.key].forEach(item => {
+                            if (item.actionCost) item.actionCost = Math.min(item.actionCost, 2);
+                        });
+                    }
+                    GAME_STATE[cfg.key] = result[cfg.key];
+
+                    saveGameState();
+                    return true;
+                } else {
+                    showToast(cfg.fail);
+                    return false;
+                }
+            }
+
+
+    // ========================================
+        // 文风预设系统
+        // ========================================
+
+        function selectStoryStyle(style) {
+            STORY_STYLE = style;
+
+            // 更新选中状态
+            document.querySelectorAll('.style-option').forEach(el => {
+                el.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+
+            // 显示/隐藏自定义输入框
+            const customInput = document.getElementById('custom-style-input');
+            if (customInput) {
+                customInput.style.display = style === 'custom' ? 'block' : 'none';
+            }
+
+            // 保存设置
+            localStorage.setItem('GAME_STORY_STYLE', style);
+        }
+
+       
+    
+
+        // 加载保存的文风设置
+        function loadStoryStyle() {
+            const saved = localStorage.getItem('GAME_STORY_STYLE');
+            if (saved) {
+                STORY_STYLE = saved;
+            }
+            const savedCustom = localStorage.getItem('GAME_CUSTOM_STYLE_TEXT');
+            if (savedCustom) {
+                CUSTOM_STYLE_TEXT = savedCustom;
+            }
+        }
+    
+
+   
+
+    // 打开存档管理界面
+    function openSaveModal() {
+        let html = `
+        <div style="font-size:11px;color:#888;margin-bottom:15px;text-align:center;">
+            选择存档槽位进行保存或读取
+        </div>
+    `;
+
+        for (let i = 1; i <= GAME_CONFIG.SAVE_SLOTS; i++) {
+            const saveData = getSaveSlotData(i);
+
+            html += `
+            <div style="background:white;border:1.5px solid var(--border-color);border-radius:10px;padding:12px;margin-bottom:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                    <div style="font-size:13px;font-weight:bold;color:var(--title-color);">
+                        💾 存档 ${i}
+                    </div>
+                    ${saveData ? `
+                        <div style="font-size:9px;color:#999;">
+                            ${saveData.saveTime || ''}
+                        </div>
+                    ` : ''}
+                </div>
+                
+                ${saveData ? `
+                    <div style="font-size:11px;color:#666;margin-bottom:10px;padding:8px;background:#f8f8f8;border-radius:6px;">
+                        <div>👩 ${saveData.wifeName || '未知'} · ${saveData.date || '未知日期'}</div>
+                        <div style="margin-top:4px;">💰 ${saveData.savings || 0}元 · 👶 ${saveData.childCount || 0}个孩子</div>
+                        <div style="margin-top:4px;font-size:10px;color:#999;">💕 感情${saveData.love || 50} · 游戏时长${saveData.playTime || '未知'}</div>
+                    </div>
+                    <div style="display:flex;gap:8px;">
+                        <button class="btn small" style="flex:1;" onclick="loadFromSlot(${i})">📖 读取</button>
+                        <button class="btn small secondary" style="flex:1;" onclick="saveToSlot(${i})">💾 覆盖</button>
+                        <button class="btn small secondary" style="color:var(--danger-color);" onclick="deleteSlot(${i})">🗑️</button>
+                    </div>
+                ` : `
+                    <div style="text-align:center;padding:15px;color:#ccc;font-size:11px;">
+                        空存档位
+                    </div>
+                    <button class="btn" style="width:100%;" onclick="saveToSlot(${i})" ${!GAME_STATE ? 'disabled' : ''}>
+                        💾 保存到此槽位
+                    </button>
+                `}
+            </div>
+        `;
+        }
+
+        // 导出导入按钮
+        html += `
+        <div style="margin-top:15px;padding-top:15px;border-top:1px dashed var(--border-color);">
+            <div style="font-size:10px;color:#888;margin-bottom:8px;text-align:center;">📁 文件导入导出（换设备用）</div>
+            <div class="btn-group">
+                <button class="btn secondary" onclick="exportSave()">📤 导出文件</button>
+                <button class="btn secondary" onclick="importSave()">📥 导入文件</button>
+            </div>
+        </div>
+    `;
+
+        document.getElementById('save-modal-body').innerHTML = html;
+        openModal('save-modal');
+    }
+
+   
+
+    // 保存到指定槽位
+    function saveToSlot(slotIndex) {
+            if (!GAME_STATE) { showToast('没有游戏进度可保存！'); return; }
+            const existingSave = getSaveSlotData(slotIndex);
+            if (existingSave && !confirm(`存档${slotIndex}已有数据，确定覆盖？`)) return;
+
+            const saveData = {
+                gameState: GAME_STATE, messages: MESSAGES, actionPoints: ACTION_POINTS,
+                achievements: ACHIEVEMENTS, avatars: CUSTOM_AVATARS,
+                timestamp: new Date().toISOString(), saveTime: formatSaveTime(new Date())
+            };
+            try {
+                localStorage.setItem(`GAME_SAVE_SLOT_${slotIndex}`, JSON.stringify(saveData));
+                showToast(`已保存到存档${slotIndex} ✓`, 'success');
+                openSaveModal();
+            } catch (e) {
+                showToast('保存失败，存储空间可能已满', 'error');
+            }
+        }
+
+
+    // 从指定槽位读取
+    function loadFromSlot(slotIndex) {
+            const saved = localStorage.getItem(`GAME_SAVE_SLOT_${slotIndex}`);
+            if (!saved) { showToast('该存档槽位为空！'); return; }
+            if (GAME_STATE && !confirm('读取存档将覆盖当前进度，确定吗？')) return;
+
+            try {
+                const data = JSON.parse(saved);
+                if (!data.gameState) throw new Error('存档数据无效');
+                GAME_STATE = data.gameState;
+                PLAYER_GENDER = GAME_STATE.player_gender || 'female';
+                MESSAGES = data.messages || [];
+                ACTION_POINTS = data.actionPoints || GAME_CONFIG.MAX_ACTION_POINTS;
+                ACHIEVEMENTS = data.achievements || [];
+                if (data.avatars) { CUSTOM_AVATARS = data.avatars; saveCustomAvatars(); }
+                if (!GAME_STATE.relationship) GAME_STATE.relationship = { love_value: 50, harmony_value: 50 };
+                if (!GAME_STATE.you) GAME_STATE.you = {};
+                if (!GAME_STATE.husband) GAME_STATE.husband = {};
+                if (!GAME_STATE.game_info) GAME_STATE.game_info = {};
+                if (!GAME_STATE.family) GAME_STATE.family = {};
+                saveGameState(true);
+                closeModal('save-modal');
+                showToast(`已读取存档${slotIndex} ✓`, 'success');
+                enterGame();
+            } catch (e) { showToast('读取存档失败', 'error'); }
+        }
+
+    function deleteSlot(slotIndex) {
+        const saveData = getSaveSlotData(slotIndex);
+        if (!saveData) {
+            showToast('该槽位已经是空的');
+            return;
+        }
+
+        if (!confirm(`确定要删除存档${slotIndex}吗？\n\n${saveData.wifeName} - ${saveData.date}\n\n此操作无法撤销！`)) {
+            return;
+        }
+
+        localStorage.removeItem(`GAME_SAVE_SLOT_${slotIndex}`);
+        showToast(`存档${slotIndex}已删除`, 'success');
+        openSaveModal(); // 刷新界面
+    }
+
+
+    // 删除指定槽位
+    function getSaveSlotData(slotIndex) {
+            const saved = localStorage.getItem(`GAME_SAVE_SLOT_${slotIndex}`);
+            if (!saved) return null;
+            try {
+                const data = JSON.parse(saved);
+                const state = data.gameState;
+                return {
+                    wifeName: state.you?.name || '未知',
+                    date: state.game_info?.date || `${state.game_info?.year || '?'}年${state.game_info?.month || '?'}月`,
+                    savings: state.game_info?.savings || 0,
+                    childCount: (state.family?.children || []).length,
+                    love: state.relationship?.love_value || 50,
+                    saveTime: data.saveTime || ''
+                };
+            } catch (e) { return null; }
+        }
+
+
+    // 格式化保存时间
+    function formatSaveTime(date) {
+        const month = (date.getMonth() + 1).toString().padStart(2, '0');
+        const day = date.getDate().toString().padStart(2, '0');
+        const hour = date.getHours().toString().padStart(2, '0');
+        const minute = date.getMinutes().toString().padStart(2, '0');
+        return `${month}-${day} ${hour}:${minute}`;
+    }
+
+    // 快速保存（保存到最近使用的槽位或第一个空槽）
+    function quickSave() {
+        if (!GAME_STATE) {
+            showToast('没有游戏进度可保存！');
+            return;
+        }
+
+        // 找到第一个空槽位或使用槽位1
+        let targetSlot = 1;
+        for (let i = 1; i <= GAME_CONFIG.SAVE_SLOTS; i++) {
+            if (!getSaveSlotData(i)) {
+                targetSlot = i;
+                break;
+            }
+        }
+
+        // 如果都有存档，就覆盖槽位1
+        saveToSlot(targetSlot);
+    }
+
+    // 快速读取（读取最新的存档）
+    function quickLoad() {
+        let latestSlot = null;
+        let latestTime = null;
+
+        for (let i = 1; i <= GAME_CONFIG.SAVE_SLOTS; i++) {
+            const saved = localStorage.getItem(`GAME_SAVE_SLOT_${i}`);
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    if (!latestTime || data.timestamp > latestTime) {
+                        latestTime = data.timestamp;
+                        latestSlot = i;
+                    }
+                } catch (e) { }
+            }
+        }
+
+        if (latestSlot) {
+            loadFromSlot(latestSlot);
+        } else {
+            showToast('没有可读取的存档');
+        }
+    }
+
+    
+    // 成分影响计算
+    function getClassInfluence(actionType) {
+        const year = GAME_STATE?.game_info?.year || 1985;
+        const classStatus = GAME_STATE?.you?.family_background?.class_status || '贫农';
+
+        if (year >= 1978) {
+            return { modifier: 1.0, desc: '' };
+        }
+
+        const badClass = ['地主', '富农', '资本家', '右派'].includes(classStatus);
+        const goodClass = ['贫农', '工人', '革命干部', '革命军人'].includes(classStatus);
+
+        if (badClass) {
+            return { modifier: 0.6, desc: '成分不好，机会受限' };
+        } else if (goodClass) {
+            return { modifier: 1.2, desc: '根正苗红，有优势' };
+        }
+
+        return { modifier: 1.0, desc: '' };
+    }
+
+
+        
+   
+    // 强制重置（卡住时用）
+        function forceReset() {
+            IS_REQUESTING = false;
+            window.REQUEST_START_TIME = null;
+            cleanupStreamingCard();
+            showLoading(false);
+            closeModal('event-modal');
+            showToast('已重置，可以继续游戏了', 'success');
+        }
+
+        // ✅ 新增：清除所有数据
+        function clearAllData() {
+            if (!confirm('⚠️ 确定要清除所有数据吗？\n\n这将删除：\n- 所有存档\n- 游戏设置\n- 自定义头像\n- API配置\n\n此操作无法撤销！')) {
+                return;
+            }
+
+            // 二次确认
+            if (!confirm('真的要删除吗？？？\n\n所有数据都会丢失哦！')) {
+                return;
+            }
+
+            // 清除所有localStorage
+            const keysToRemove = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key && (key.startsWith('GAME_') || key.startsWith('CUSTOM_'))) {
+                    keysToRemove.push(key);
+                }
+            }
+
+            keysToRemove.forEach(key => localStorage.removeItem(key));
+
+            // 重置内存中的变量
+            GAME_STATE = null;
+            MESSAGES = [];
+            ACTION_POINTS = 5;
+            ACHIEVEMENTS = [];
+            CUSTOM_AVATARS = { wife: null, husband: null };
+            CONFIG = { url: '', key: '', model: 'gpt-4o' };
+
+            showToast('数据已清除！', 'success');
+
+            // 刷新页面
+            setTimeout(() => {
+                location.reload();
+            }, 1000);
+        }
+
+
+  
+
+    
+    // ========================================
+    // 下月生成设置系统
+    // ========================================
+
+    function loadMonthlySettings() {
+        const saved = localStorage.getItem('GAME_MONTHLY_SETTINGS');
+        if (saved) {
+            try {
+                const parsed = JSON.parse(saved);
+                // 必填项强制为true
+                parsed.monthly_story = true;
+                parsed.changes = true;
+                parsed.descriptions = true;
+                MONTHLY_GENERATE_SETTINGS = parsed;
+            } catch (e) { }
+        }
+    }
+
+    function saveMonthlySettings() {
+        localStorage.setItem('GAME_MONTHLY_SETTINGS', JSON.stringify(MONTHLY_GENERATE_SETTINGS));
+    }
+
+    function openMonthlySettingsModal() {
+        const s = MONTHLY_GENERATE_SETTINGS;
+        const checkedCount = Object.values(s).filter(v => v).length;
+
+        let html = `
+        <div style="font-size:11px;color:#888;margin-bottom:15px;text-align:center;">
+            勾选越多内容越丰富，但生成越慢<br>
+            <span style="color:var(--title);">必填项无法取消</span>
+        </div>
+        
+        <!-- 必填项 -->
+        <div style="margin-bottom:15px;">
+            <div style="font-size:11px;color:var(--title);font-weight:bold;margin-bottom:8px;">📌 必填（不可取消）</div>
+            <label style="display:flex;align-items:center;padding:8px;background:#f0f0f0;border-radius:6px;margin-bottom:4px;opacity:0.7;">
+                <input type="checkbox" checked disabled style="margin-right:8px;">
+                <span style="flex:1;">📖 本月剧情</span>
+            </label>
+            <label style="display:flex;align-items:center;padding:8px;background:#f0f0f0;border-radius:6px;margin-bottom:4px;opacity:0.7;">
+                <input type="checkbox" checked disabled style="margin-right:8px;">
+                <span style="flex:1;">📊 数值变化</span>
+            </label>
+            <label style="display:flex;align-items:center;padding:8px;background:#f0f0f0;border-radius:6px;margin-bottom:4px;opacity:0.7;">
+                <input type="checkbox" checked disabled style="margin-right:8px;">
+                <span style="flex:1;">💭 心情描述</span>
+            </label>
+        </div>
+        
+        <!-- 可选项 -->
+        <div style="margin-bottom:15px;">
+            <div style="font-size:11px;color:var(--title);font-weight:bold;margin-bottom:8px;">✨ 可选内容</div>
+            <label style="display:flex;align-items:center;padding:8px;background:white;border:1px solid var(--border);border-radius:6px;margin-bottom:4px;cursor:pointer;">
+                <input type="checkbox" id="ms_diary" ${s.diary ? 'checked' : ''} style="margin-right:8px;">
+                <span style="flex:1;">📔 日记</span>
+            </label>
+                        <label style="display:flex;align-items:center;padding:8px;background:white;border:1px solid var(--border);border-radius:6px;margin-bottom:4px;cursor:pointer;">
+                <input type="checkbox" id="ms_partner_diary" ${s.partner_diary ? 'checked' : ''} style="margin-right:8px;">
+                <span style="flex:1;">💌 伴侣日记（偷看TA的心里话）</span>
+            </label>
+
+            <label style="display:flex;align-items:center;padding:8px;background:white;border:1px solid var(--border);border-radius:6px;margin-bottom:4px;cursor:pointer;">
+                <input type="checkbox" id="ms_daily_events" ${s.daily_events ? 'checked' : ''} style="margin-right:8px;">
+                <span style="flex:1;">📌 本月要事</span>
+            </label>
+            <label style="display:flex;align-items:center;padding:8px;background:white;border:1px solid var(--border);border-radius:6px;margin-bottom:4px;cursor:pointer;">
+                <input type="checkbox" id="ms_gossip" ${s.gossip ? 'checked' : ''} style="margin-right:8px;">
+                <span style="flex:1;">👂 八卦消息</span>
+            </label>
+            <label style="display:flex;align-items:center;padding:8px;background:white;border:1px solid var(--border);border-radius:6px;margin-bottom:4px;cursor:pointer;">
+                <input type="checkbox" id="ms_era_news" ${s.era_news ? 'checked' : ''} style="margin-right:8px;">
+                <span style="flex:1;">📻 时代新闻</span>
+            </label>
+            <label style="display:flex;align-items:center;padding:8px;background:white;border:1px solid var(--border);border-radius:6px;margin-bottom:4px;cursor:pointer;">
+                <input type="checkbox" id="ms_intimacy_detail" ${s.intimacy_detail ? 'checked' : ''} style="margin-right:8px;">
+                <span style="flex:1;">💕 闺房描写</span>
+            </label>
+        </div>
+        
+        <!-- 刷新选项 -->
+        <div>
+            <div style="font-size:11px;color:var(--title);font-weight:bold;margin-bottom:8px;">🔄 刷新选项（不勾选则复用上月）</div>
+            <label style="display:flex;align-items:center;padding:8px;background:white;border:1px solid var(--border);border-radius:6px;margin-bottom:4px;cursor:pointer;">
+                <input type="checkbox" id="ms_random_locations" ${s.random_locations ? 'checked' : ''} style="margin-right:8px;">
+                <span style="flex:1;">📍 外出地点</span>
+            </label>
+            <label style="display:flex;align-items:center;padding:8px;background:white;border:1px solid var(--border);border-radius:6px;margin-bottom:4px;cursor:pointer;">
+                <input type="checkbox" id="ms_random_interactions" ${s.random_interactions ? 'checked' : ''} style="margin-right:8px;">
+                <span style="flex:1;">💬 配偶互动选项</span>
+            </label>
+            <label style="display:flex;align-items:center;padding:8px;background:white;border:1px solid var(--border);border-radius:6px;margin-bottom:4px;cursor:pointer;">
+                <input type="checkbox" id="ms_random_tonight_interactions" ${s.random_tonight_interactions ? 'checked' : ''} style="margin-right:8px;">
+                <span style="flex:1;">🌙 今晚选项</span>
+            </label>
+            <label style="display:flex;align-items:center;padding:8px;background:white;border:1px solid var(--border);border-radius:6px;margin-bottom:4px;cursor:pointer;">
+                <input type="checkbox" id="ms_random_family_interactions" ${s.random_family_interactions ? 'checked' : ''} style="margin-right:8px;">
+                <span style="flex:1;">👨‍👩‍👧 家人互动选项</span>
+            </label>
+            <label style="display:flex;align-items:center;padding:8px;background:white;border:1px solid var(--border);border-radius:6px;margin-bottom:4px;cursor:pointer;">
+                <input type="checkbox" id="ms_random_child_interactions" ${s.random_child_interactions ? 'checked' : ''} style="margin-right:8px;">
+                <span style="flex:1;">👶 孩子互动选项</span>
+            </label>
+        </div>
+    `;
+
+        document.getElementById('event-modal-title').textContent = '⚙️ 下月生成设置';
+        document.getElementById('event-modal-body').innerHTML = html;
+        document.getElementById('event-modal-footer').innerHTML = `
+        <button class="btn secondary" onclick="resetMonthlySettings()">恢复默认</button>
+        <button class="btn" onclick="confirmMonthlySettings()">确定</button>
+    `;
+        openModal('event-modal');
+    }
+
+    function confirmMonthlySettings() {
+        MONTHLY_GENERATE_SETTINGS = {
+            monthly_story: true,
+            changes: true,
+            descriptions: true,
+            diary: document.getElementById('ms_diary')?.checked || false,
+            partner_diary: document.getElementById('ms_partner_diary')?.checked || false, 
+            daily_events: document.getElementById('ms_daily_events')?.checked || false,
+            gossip: document.getElementById('ms_gossip')?.checked || false,
+            era_news: document.getElementById('ms_era_news')?.checked || false,
+            intimacy_detail: document.getElementById('ms_intimacy_detail')?.checked || false,
+            random_locations: document.getElementById('ms_random_locations')?.checked || false,
+            random_interactions: document.getElementById('ms_random_interactions')?.checked || false,
+            random_tonight_interactions: document.getElementById('ms_random_tonight_interactions')?.checked || false,
+            random_family_interactions: document.getElementById('ms_random_family_interactions')?.checked || false,
+            random_child_interactions: document.getElementById('ms_random_child_interactions')?.checked || false
+        };
+        saveMonthlySettings();
+        closeModal('event-modal');
+        renderPage('home');
+        showToast('设置已保存 ✓', 'success');
+    }
+
+    function resetMonthlySettings() {
+        MONTHLY_GENERATE_SETTINGS = {
+            monthly_story: true,
+            changes: true,
+            descriptions: true,
+            diary: false,
+             partner_diary: false,   
+            daily_events: false,
+            gossip: false,
+            era_news: false,
+            intimacy_detail: false,
+            random_locations: false,
+            random_interactions: false,
+            random_tonight_interactions: false,
+            random_family_interactions: false,
+            random_child_interactions: false
+        };
+        saveMonthlySettings();
+        openMonthlySettingsModal();
+        showToast('已恢复默认');
+    }
+
+    function getMonthlySettingsCount() {
+        return Object.values(MONTHLY_GENERATE_SETTINGS).filter(v => v).length;
+    }
+
+    // ========================================
+    // 完善家庭信息（家庭页按钮）
+    // ========================================
+    async function generateFamilyDetails() {
+        const g = gc();
+        const isMale = GAME_STATE?.player_gender === 'male';
+        const partner = isMale ? GAME_STATE.wife : GAME_STATE.husband;
+        const you = GAME_STATE.you;
+        const rel = GAME_STATE.relationship || {};
+
+        const prompt = `补充生成家庭亲密信息。
+
+当前信息：
+- 玩家：${you.name}，${you.age}岁，性格${(you.personality || []).join('、')}
+- ${g.partnerRole}：${partner?.name}，${partner?.age}岁，性格${(partner?.personality || []).join('、')}
+- 结婚日期：${rel.wedding_date || '不详'}
+- 相识经过：${rel.how_we_met || '不详'}
+- 感情值：${rel.love_value || 50}
+
+请生成：
+1. 本月亲密次数（0-3次）
+2. 闺房描写（80-100字，有情趣但不低俗）
+3. 初次约会经过（50字）
+4. 恋爱时的小故事（2-3件）
+
+直接返回JSON：
+{
+  "intimacy_this_month": 数字0-3,
+  "intimacy_detail": "闺房描写80-100字",
+  "first_date": "初次约会经过50字",
+  "love_story": ["恋爱小事1","恋爱小事2","恋爱小事3"]
+}`;
+
+        const result = await callAISimple(prompt, '💕 完善家庭信息中...');
+
+        if (result) {
+            if (!GAME_STATE.relationship) GAME_STATE.relationship = {};
+
+            if (result.intimacy_this_month !== undefined) {
+                GAME_STATE.relationship.intimacy_this_month = result.intimacy_this_month;
+            }
+            if (result.intimacy_detail) {
+                GAME_STATE.relationship.intimacy_detail = result.intimacy_detail;
+            }
+            if (result.first_date) {
+                GAME_STATE.relationship.first_date = result.first_date;
+            }
+            if (result.love_story) {
+                GAME_STATE.relationship.love_story = result.love_story;
+            }
+
+            saveGameState();
+            showToast('家庭信息已完善 ✓', 'success');
+            renderPage('family');
+        }
+    }
+
+    // ========================================
+    // 完善人际信息（人际页按钮）
+    // ========================================
+    async function generateRelationsDetails() {
+        const g = gc();
+        const isMale = GAME_STATE?.player_gender === 'male';
+        const partner = isMale ? GAME_STATE.wife : GAME_STATE.husband;
+        const you = GAME_STATE.you;
+        const year = GAME_STATE.game_info?.year || 1985;
+        const locationType = GAME_STATE.game_info?.location?.type || '城市';
+        const isRural = locationType === '农村' || locationType === '乡镇';
+
+        const prompt = `补充生成人际关系信息。
+
+当前信息：
+- 年份：${year}年
+- 地点：${GAME_STATE.game_info?.location?.city || ''}（${locationType}）
+- 玩家：${you.name}，${you.age}岁
+- ${g.partnerRole}：${partner?.name}，${partner?.age}岁
+
+请生成完整的人际网络：
+
+直接返回JSON：
+{
+  "you_background": {"class_status":"贫农/工人/知识分子等"},
+  "${isMale ? 'wife' : 'husband'}_background": {"class_status":"贫农/工人等"},
+  "in_laws": {
+    "distance": "同住/同城/外地",
+    "relationship": 40-70,
+    "family_story": "公婆家背景30字",
+    "father_in_law": {"name":"姓名","age":50-65,"status":"健在","personality":"性格","job":"职业","class_status":"成分"},
+    "mother_in_law": {"name":"姓名","age":48-60,"status":"健在","personality":"性格","job":"职业"}
+  },
+  "parents": {
+    "distance": "同城/外地",
+    "relationship": 50-80,
+    "family_story": "娘家背景30字",
+    "father": {"name":"姓名","age":50-60,"status":"健在","personality":"性格","job":"职业","class_status":"成分"},
+    "mother": {"name":"姓名","age":48-58,"status":"健在","personality":"性格","job":"职业"}
+  },
+  "${isMale ? 'wife' : 'husband'}_siblings": [
+    {"name":"姓名","gender":"男/女","age":数字,"relation":"小叔子/大姑子等","personality":"性格"}
+  ],
+  "my_siblings": [
+    {"name":"姓名","gender":"男/女","age":数字,"relation":"哥哥/姐姐/弟弟/妹妹","personality":"性格"}
+  ],
+  "neighbors": [
+    {"name":"邻居名","age":数字,"relation":"隔壁/对门","personality":"性格","favorability":50}
+  ],
+  "friends": [
+    {"name":"朋友名","age":数字,"relation":"${isMale ? '发小/同事' : '闺蜜/同事'}","favorability":60}
+  ]
+}`;
+
+        const result = await callAISimple(prompt, '👥 完善人际信息中...');
+
+        if (result) {
+            // 更新玩家和配偶成分
+            if (result.you_background) {
+                if (!GAME_STATE.you.family_background) GAME_STATE.you.family_background = {};
+                GAME_STATE.you.family_background = result.you_background;
+            }
+            const partnerKey = isMale ? 'wife' : 'husband';
+            if (result[partnerKey + '_background']) {
+                if (!GAME_STATE[partnerKey].family_background) GAME_STATE[partnerKey].family_background = {};
+                GAME_STATE[partnerKey].family_background = result[partnerKey + '_background'];
+            }
+
+            // 更新公婆
+            if (result.in_laws) {
+                GAME_STATE.family.in_laws = result.in_laws;
+            }
+
+            // 更新娘家
+            if (result.parents) {
+                GAME_STATE.family.parents = result.parents;
+            }
+
+            // 更新兄弟姐妹
+            const siblingKey = isMale ? 'wife_siblings' : 'husband_siblings';
+            if (result[siblingKey]) {
+                GAME_STATE[siblingKey] = result[siblingKey];
+            }
+            if (result.my_siblings) {
+                GAME_STATE.my_siblings = result.my_siblings;
+            }
+
+            // 更新邻居和朋友
+            if (result.neighbors) {
+                GAME_STATE.neighbors = result.neighbors;
+            }
+            if (result.friends) {
+                GAME_STATE.friends = result.friends;
+            }
+
+            saveGameState();
+            showToast('人际信息已完善 ✓', 'success');
+            renderPage('relations');
+        }
+    }
+
+    // ========================================
+        // 🐷 杀年猪弹窗
+        // ========================================
+        function showPigSlaughterModal(pigData) {
+            const year = GAME_STATE.game_info?.year || 1985;
+            const feastCost = year < 1980 ? 20 : (year < 1990 ? 50 : 100);
+            const sellPrice = year < 1980 ? 80 : (year < 1990 ? 200 : 500);
+            const savings = GAME_STATE.game_info?.savings || 0;
+
+            let html = `<div style="text-align:center;font-size:50px;margin-bottom:10px;">🐷</div>
+        <div style="font-size:12px;line-height:1.8;margin-bottom:15px;">猪养了${pigData.monthsRaised}个月，膘肥体壮了！该杀年猪了！</div>`;
+
+            html += `<button class="btn" style="width:100%;margin-bottom:8px;" onclick="doPigSlaughter('feast',${pigData.farmIdx},${feastCost})">
+        🔪 杀了办杀猪宴！ <span style="font-size:10px;">（花${feastCost}元办席，全村来吃）</span>
+    </button>`;
+            html += `<button class="btn secondary" style="width:100%;margin-bottom:8px;" onclick="doPigSlaughter('sell',${pigData.farmIdx},0)">
+        💰 卖给猪贩子 <span style="font-size:10px;">（得${sellPrice}元）</span>
+    </button>`;
+            html += `<button class="btn secondary" style="width:100%;margin-bottom:8px;" onclick="doPigSlaughter('keep',${pigData.farmIdx},0)">
+        🥓 杀了自己留着吃 <span style="font-size:10px;">（不请客，省钱）</span>
+    </button>`;
+
+            document.getElementById('event-modal-title').textContent = '🐷 杀年猪！';
+            document.getElementById('event-modal-body').innerHTML = html;
+            document.getElementById('event-modal-footer').innerHTML = '';
+            openModal('event-modal');
+        }
+
+        function doPigSlaughter(choice, farmIdx, feastCost) {
+            closeModal('event-modal');
+            const year = GAME_STATE.game_info?.year || 1985;
+            const sellPrice = year < 1980 ? 80 : (year < 1990 ? 200 : 500);
+            const farms = GAME_STATE.farm_activities || [];
+
+            // 移除猪
+            if (farms[farmIdx]) farms.splice(farmIdx, 1);
+
+            if (!GAME_STATE.backpack) GAME_STATE.backpack = [];
+
+            switch (choice) {
+                case 'feast':
+                    GAME_STATE.game_info.savings -= feastCost;
+                    GAME_STATE.backpack.push({ name: '腊肉5斤', icon: '🥓', type: 'food', description: '杀年猪留的', purchase_price: 30, acquired_month: GAME_STATE.game_info?.month, acquired_year: year });
+                    GAME_STATE.backpack.push({ name: '猪油一罐', icon: '🫙', type: 'food', description: '自家熬的', purchase_price: 10, acquired_month: GAME_STATE.game_info?.month, acquired_year: year, shelf_life: 12 });
+                    GAME_STATE.you.mood_value = Math.min(100, (GAME_STATE.you.mood_value || 50) + 15);
+                    if (GAME_STATE.relationship) GAME_STATE.relationship.love_value = Math.min(100, (GAME_STATE.relationship.love_value || 50) + 5);
+                    (GAME_STATE.neighbors || []).forEach(n => { n.favorability = Math.min(100, (n.favorability || 50) + 8); });
+                    showToast('🐷 杀猪宴热热闹闹！全家开心，邻居好感+8！', 'success');
+                    break;
+                case 'sell':
+                    GAME_STATE.game_info.savings += sellPrice;
+                    (GAME_STATE.neighbors || []).forEach(n => { n.favorability = Math.max(0, (n.favorability || 50) - 3); });
+                    showToast(`💰 卖了${sellPrice}元，邻居有点失望...`, 'success');
+                    break;
+                case 'keep':
+                    GAME_STATE.backpack.push({ name: '腊肉10斤', icon: '🥓', type: 'food', description: '自家猪肉', purchase_price: 50, acquired_month: GAME_STATE.game_info?.month, acquired_year: year });
+                    GAME_STATE.backpack.push({ name: '猪油一罐', icon: '🫙', type: 'food', description: '自家熬的', purchase_price: 10, acquired_month: GAME_STATE.game_info?.month, acquired_year: year, shelf_life: 12 });
+                    GAME_STATE.you.mood_value = Math.min(100, (GAME_STATE.you.mood_value || 50) + 8);
+                    (GAME_STATE.neighbors || []).forEach(n => { n.favorability = Math.max(0, (n.favorability || 50) - 5); });
+                    showToast('🥓 肉留着自家慢慢吃，但邻居觉得你小气...');
+                    break;
+            }
+            updateStatusBar(); saveGameState();
+        }
+
+        // ========================================
+        // 💍 结婚纪念日弹窗
+        // ========================================
+        function showAnniversaryModal(annData) {
+            const year = GAME_STATE.game_info?.year || 1985;
+            const g = gc();
+            const surpriseCost = year < 1980 ? 10 : (year < 1990 ? 30 : 80);
+            const mealCost = year < 1980 ? 5 : (year < 1990 ? 15 : 40);
+            const savings = GAME_STATE.game_info?.savings || 0;
+            const partnerRemember = Math.random() < 0.6;
+
+            let html = `<div style="text-align:center;font-size:50px;margin-bottom:10px;">💍</div>
+        <div style="font-size:12px;line-height:1.8;margin-bottom:15px;">今天是你们结婚${annData.years}周年纪念日！</div>`;
+
+            html += `<button class="btn" style="width:100%;margin-bottom:8px;${savings < surpriseCost ? 'opacity:0.5;' : ''}" onclick="${savings >= surpriseCost ? `handleAnniversary('surprise',${surpriseCost},${partnerRemember})` : "showToast('钱不够...')"}">
+        🎁 准备个惊喜 <span style="font-size:10px;">（${surpriseCost}元，感情大+）</span>
+    </button>`;
+            html += `<button class="btn secondary" style="width:100%;margin-bottom:8px;${savings < mealCost ? 'opacity:0.5;' : ''}" onclick="${savings >= mealCost ? `handleAnniversary('meal',${mealCost},${partnerRemember})` : "showToast('钱不够...')"}">
+        🍲 做顿好的 <span style="font-size:10px;">（${mealCost}元，感情+）</span>
+    </button>`;
+            html += `<button class="btn secondary" style="width:100%;margin-bottom:8px;" onclick="handleAnniversary('forget',0,${partnerRemember})">
+        😐 忘了这回事...
+    </button>`;
+
+            document.getElementById('event-modal-title').textContent = '💍 结婚纪念日';
+            document.getElementById('event-modal-body').innerHTML = html;
+            document.getElementById('event-modal-footer').innerHTML = '';
+            openModal('event-modal');
+        }
+    function handleAnniversary(choice, cost, partnerRemember) {
+        closeModal('event-modal');
+        const g = gc();
+
+        if (cost > 0) GAME_STATE.game_info.savings -= cost;
+
+        switch (choice) {
+            case 'surprise':
+                if (GAME_STATE.relationship) GAME_STATE.relationship.love_value = Math.min(100, (GAME_STATE.relationship.love_value || 50) + 10);
+                GAME_STATE.you.mood_value = Math.min(100, (GAME_STATE.you.mood_value || 50) + 10);
+                showToast(`🎁 ${g.partnerPetName}感动坏了！感情+10！`, 'success');
+                break;
+            case 'meal':
+                if (GAME_STATE.relationship) GAME_STATE.relationship.love_value = Math.min(100, (GAME_STATE.relationship.love_value || 50) + 5);
+                GAME_STATE.you.mood_value = Math.min(100, (GAME_STATE.you.mood_value || 50) + 5);
+                showToast(`🍲 吃了顿好的，温馨！感情+5`, 'success');
+                break;
+            case 'forget':
+                if (partnerRemember) {
+                    if (GAME_STATE.relationship) GAME_STATE.relationship.love_value = Math.max(0, (GAME_STATE.relationship.love_value || 50) - 10);
+                    showToast(`😤 ${g.partnerPetName}记得但你忘了...感情-10`);
+                } else {
+                    showToast(`😅 你们俩都忘了，算了...`);
+                }
+                break;
+        }
+        updateStatusBar(); saveGameState();
+    }
+    //
+    /**
+    * ========================================
+    * 📁 niandai-actions.js
+    * 📌 年代婚后模拟器 - 互动/活动/探索系统
+    * ========================================
+    *
+    * 【本文件包含】
+    * --- 统一互动系统 ---
+    * 1. doUnifiedInteraction() - 统一互动入口
+    * 2. applyInteractionResult() - 应用互动结果
+    * 3. showInteractionResultModal() - 显示互动结果弹窗
+    *
+    * --- 统一活动系统 ---
+    * 4. doUnifiedActivity() - 统一活动入口
+    * 5. buildActivityPromptNew() - 构建活动prompt（从prompts.js）
+    * 6. applyActivityResult() - 应用活动结果
+    * 7. showActivityResultModal() - 显示活动结果弹窗
+    *
+    * --- 自定义互动 ---
+    * 8. openCustomInput() - 打开自定义输入弹窗
+    * 9. submitCustomInteract() - 提交自定义互动
+    * 10. doCustomSideJob() - 自定义副业
+    * 11. doCustomTravel() - 自定义出行
+    *
+    * --- 地点/出行/娱乐 ---
+    * 12. openLocationModal() - 地点功能弹窗
+    * 13. goToLocation() - 去指定地点
+    * 14. openTravelModal() - 出远门弹窗
+    * 15. startTravel() - 开始旅行
+    * 16. openEntertainmentModal() - 娱乐弹窗
+    * 17. doEntertainment() - 执行娱乐
+    *
+    * --- 邻居互动 ---
+    * 18. openNeighborInteractModal() - 邻居互动弹窗
+    * 19. doNeighborInteraction() - 执行邻居互动
+    *
+    * --- 朋友互动 ---
+    * 20. interactWithFriend() - 和朋友互动
+    *
+    * --- 学习系统 ---
+    * 21. openLearnModal() - 学习弹窗
+    * 22. startLearning() - 开始学习
+    *
+    * --- 家庭互动兼容 ---
+    * 23. doRandomFamilyInteraction() - 随机家庭互动
+    * 24. interactWithFamily() - 家庭互动（兼容旧代码）
+    * 25. openCustomChildInteract() - 自定义孩子互动（兼容）
+    *
+    * 【依赖关系】
+    * - 需要 niandai-config.js（gc(), GAME_CONFIG）
+    * - 需要 niandai-ui.js（showToast, formatContent, openModal, closeModal, escapeHtml, addSkill）
+    * - 需要 niandai-prompts.js（buildPrompt, buildActivityPromptNew）
+    * - 需要 niandai-ai.js（callAISimple）
+    * - 需要 niandai-systems.js（canGetPregnantNow）
+    * - 需要主文件：GAME_STATE, ACTION_POINTS, G,
+    * CUSTOM_INTERACT_TYPE, CUSTOM_INTERACT_NEIGHBOR_IDX, CUSTOM_INTERACT_CHILD_IDX,
+    * useActionPoint, updateStatusBar, saveGameState, checkAchievements,
+    * switchPage, getOptions, generateAndOpen, GameVip
+    */
+    /**
+    * ========================================
+    * 📁 niandai-economy.js
+    * 📌 年代婚后模拟器 - 经济/商店/副业/迁居/投资/养殖
+    * ========================================
+    *
+    * 【本文件包含】
+    * --- 商店系统 ---
+    * 1. openShop() - 统一商店入口
+    * 2. buyItem() - 购买商品
+    * 3. getBigItemGoal() - 获取大件目标
+    * 4. buyBigItem() - 购买大件
+    * 5. getBigItemIcon() - 大件图标
+    *
+    * --- 背包物品 ---
+    * 6. openItemActions() - 物品操作弹窗
+    * 7. useItem() - 使用物品
+    * 8. giveItemTo() - 送礼
+    * 9. discardItem() - 扔掉物品
+    * 10. customUseItem() - 自定义使用
+    *
+    * --- 服装系统 ---
+    * 11. openWardrobeModal() - 衣柜弹窗
+    * 12. wearClothing() - 换衣服
+    * 13. buyClothing() - 买衣服
+    * 14. openMakeClothingModal() - 做衣服弹窗
+    * 15. makeClothingFromList() - 从列表做衣服
+    * 16. makeClothing() - 做衣服
+    * 17. getDefaultMakeableClothing()- 默认可做衣服
+    *
+    * --- 副业系统 ---
+    * 18. openSideJobModal() - 副业选择弹窗
+    * 19. showSideJobOptions() - 显示副业选项
+    * 20. getDefaultSideJobs() - 默认副业
+    * 21. selectSideJob() - 选择副业
+    *
+    * --- 工作系统 ---
+    * 22. openJobModal() - 找工作弹窗
+    * 23. applyJob() - 应聘工作
+    * 24. applyPromotion() - 申请晋升
+    * 25. helpPartnerFindJob() - 帮配偶找工作
+    * 26. helpPartnerPromote() - 帮配偶升职
+    *
+    * --- 投资系统 ---
+    * 27. openInvestModal() - 投资弹窗
+    * 28. doInvest() - 执行投资
+    *
+    * --- 养殖系统 ---
+    * 29. openFarmModal() - 养殖弹窗
+    * 30. startFarm() - 开始养殖
+    * 31. stopFarm() - 停止养殖
+    * 32. processFarmIncome() - 每月养殖收入
+    *
+    * --- 住房系统 ---
+    * 33. openHouseMarket() - 看房弹窗
+    * 34. buyHouse() - 买房
+    * 35. applyForPublicHouse() - 申请公房
+    *
+    * --- 迁居系统 ---
+    * 36. openRelocationModal() - 迁居弹窗
+    * 37. showRelocationOptions() - 显示迁居选项
+    * 38. getDefaultRelocationOptions()- 默认迁居选项
+    * 39. tryRelocationNew() - 尝试迁居
+    * 40. executeRelocationNew() - 执行迁居
+    * 41. localRelocate() - 本地迁居（AI失败备用）
+    * 42. showRelocationSuccess() - 迁居成功弹窗
+    * 43. showRelocationFailure() - 迁居失败弹窗
+    *
+    * --- 私房钱 ---
+    * 44. openPrivateMoneyModal() - 私房钱弹窗
+    * 45. takeFromSavings() - 偷拿家用
+    * 46. returnToSavings() - 放回家用
+    * 47. spendPrivateMoney() - 偷偷花掉
+    * 48. hidePartAsSavings() - 藏钱
+    *
+    * 【依赖关系】
+    * - 需要 niandai-config.js（gc(), GAME_CONFIG）
+    * - 需要 niandai-ui.js（showToast, formatContent, openModal, closeModal, escapeHtml, isEmoji, isTailorSkill, addSkill）
+    * - 需要 niandai-prompts.js（buildPrompt）
+    * - 需要 niandai-ai.js（callAISimple）
+    * - 需要主文件：GAME_STATE, ACTION_POINTS, useActionPoint, updateStatusBar, saveGameState,
+    * checkAchievements, renderPage, getOptions, generateAndOpen, getClassInfluence
+    */
+    /**
+    * ========================================
+    * 📁 niandai-systems.js
+    * 📌 年代婚后模拟器 - 生育/孩子/健康/计生系统
+    * ========================================
+    *
+    * 【本文件包含】
+    * --- 怀孕守门 ---
+    * 1. canGetPregnantNow() - 判断能否怀孕（唯一入口）
+    * 2. isActuallyPregnant() - 判断是否真的在怀孕
+    * 3. isInPostpartumPeriod() - 判断是否在产后期
+    * 4. forceCorrectPregnancyState()- 强制修正怀孕状态
+    * 5. repairPregnancyState() - 修复怀孕状态（进游戏时）
+    *
+    * --- 怀孕生产 ---
+    * 6. checkPregnancyProgress() - 检查怀孕进度
+    * 7. advancePregnancy() - 推进怀孕月份
+    * 8. advancePostpartum() - 推进产后恢复
+    * 9. giveBirth() - 生孩子
+    * 10. goForPrenatalCheckup() - 产检（女性视角）
+    * 11. accompanyPrenatalCheckup() - 陪产检（男性视角）
+    * 12. changeBirthStrategy() - 切换生育策略
+    * 13. considerAbortion() - 考虑终止妊娠
+    * 14. confirmAbortion() - 确认终止妊娠
+    *
+    * --- 计划生育 ---
+    * 15. checkBirthPolicy() - 检查计生政策
+    * 16. calculateFine() - 计算超生罚款
+    * 17. showBirthPolicyWarning() - 显示计生警告
+    * 18. riskPregnancy() - 冒险生育
+    * 19. handleOverpopulationPenalty() - 超生处罚
+    *
+    * --- 孩子养成 ---
+    * 20. processChildrenMonthly() - 每月处理孩子事件
+    * 21. updateChildEducation() - 更新教育状态
+    * 22. generateChildGrade() - 生成成绩
+    * 23. showChildEducation() - 教育选择弹窗
+    * 24. makeEducationChoice() - 做教育决定
+    * 25. takeGaokao() - 高考
+    * 26. openChildrenManagement() - 孩子管理弹窗
+    * 27. openInterestClassModal() - 兴趣班弹窗
+    * 28. enrollInterestClass() - 报名兴趣班
+    * 29. quitInterestClass() - 退出兴趣班
+    * 30. processInterestClasses() - 每月处理兴趣班
+    * 31. checkTeenProblems() - 检查青春期问题
+    * 32. showTeenProblemModal() - 青春期问题弹窗
+    * 33. handleTeenProblemChoice() - 处理青春期选择
+    * 34. handleRebellion() - 处理叛逆
+    * 35. processPendingChildEvents() - 处理待处理事件
+    *
+    * --- 孙辈 ---
+    * 36. addGrandchild() - 添加孙子
+    * 37. openGrandchildrenView() - 查看孙辈
+    * 38. interactWithGrandchild() - 和孙辈互动
+    *
+    * --- 健康医疗 ---
+    * 39. goToHospital() - 看病选择
+    * 40. seeDoctor() - 看医生
+    *
+    * 【依赖关系】
+    * - 需要 niandai-config.js（GAME_CONFIG, gc(), getStageInfo, ACHIEVEMENTS_CONFIG）
+    * - 需要 niandai-ui.js（showToast, showSimpleModal, showEventModal, formatContent, openModal, closeModal, getChildAge,
+    addSkill）
+    * - 需要 niandai-prompts.js（buildPrompt）
+    * - 需要 niandai-ai.js（callAISimple）
+    * - 需要主文件全局变量：GAME_STATE, ACTION_POINTS, PLAYER_GENDER
+    * - 需要主文件函数：useActionPoint, updateStatusBar, saveGameState, checkAchievements, renderPage
+    */
+    /**
+    * ========================================
+    * 📁 niandai-ai.js
+    * 📌 年代婚后模拟器 - AI调用与数据处理系统
+    * ========================================
+    *
+    * 【本文件包含】
+    * --- JSON解析 ---
+    * 1. safeJSONParse() - 增强版JSON解析（处理AI各种异常返回）
+    * 2. tryRepairIncompleteJSON() - 修复不完整JSON（补全括号）
+    * 3. extractJsonField() - 状态机提取嵌套JSON字段
+    * 4. extractBalanced() - 提取匹配的括号内容
+    * 5. extractString() - 提取JSON字符串值
+    * 6. extractPrimitive() - 提取基本类型值
+    * 7. buildObjectFromBrokenJSON() - 从破损JSON重建对象
+    *
+    * --- AI调用 ---
+    * 8. callAI() - 流式AI调用（用于nextMonth等主要请求）
+    * 9. callAISimple() - 非流式AI调用（用于互动、事件等小请求）
+    *
+    * --- 流式显示 ---
+    * 10. showStreamingCard() - 显示流式生成卡片
+    * 11. updateStreamingDisplay() - 更新流式内容显示
+    * 12. cleanupStreamingCard() - 清理流式卡片
+    * 13. showStreamingError() - 显示流式解析错误
+    * 14. showRetryModal() - 显示重试弹窗
+    * 15. retryLastRequest() - 重试上次失败的请求
+    *
+    * --- 数据处理 ---
+    * 16. applyAIResponse() - 应用AI返回的数据到游戏状态
+    * 17. deepMergeGameState() - 深度合并游戏状态（保护关键字段）
+    *
+    * --- 历史管理 ---
+    * 18. compressHistory() - 手动压缩对话历史
+    * 19. autoCompressHistory() - 自动压缩（后台静默）
+    * 20. submitStoryCorrection() - 提交剧情修正
+    *
+    * 【依赖关系】
+    * - 需要 niandai-config.js（GAME_CONFIG, THINKING_TIPS, STYLE_PROMPTS）
+    * - 需要 niandai-prompts.js（getSystemPrompt, buildPrompt）
+    * - 需要 niandai-ui.js（showToast, showLoading, openModal, formatContent 等）
+    * - 需要主文件全局变量：
+    * GAME_STATE, MESSAGES, CONFIG, IS_REQUESTING, STREAM_TIMER_ID,
+    * THINKING_SECONDS, ACTION_POINTS, STORY_STYLE, CUSTOM_STYLE_TEXT,
+    * MONTHLY_GENERATE_SETTINGS
+    * - 需要主文件函数：
+    * enterGame, checkAchievements, saveGameState, updateStatusBar,
+    * forceCorrectPregnancyState, isInPostpartumPeriod, canGetPregnantNow
+    *
+    * 【被谁使用】
+    * - niandai.html 主文件（所有需要调AI的地方）
+    * - 互动系统、商店系统、事件系统等
+    */
+    /**
+    * ========================================
+    * 📁 niandai-ui.js
+    * 📌 年代婚后模拟器 - UI工具函数与模板
+    * ========================================
+    *
+    * 【本文件包含】
+    * 1. renderPersonCard() - 人物卡片模板
+    * 2. renderProgressBar() - 进度条模板
+    * 3. renderActionBtn() - 互动按钮模板
+    * 4. renderActionItem() - 操作网格项模板
+    * 5. renderItemCard() - 商品/物品卡片模板
+    * 6. renderInfoBlock() - 信息卡片区块模板
+    * 7. renderValueChange() - 数值变化标签
+    * 8. getSelfAvatarHTML() - 获取玩家头像HTML
+    * 9. getPartnerAvatarHTML() - 获取配偶头像HTML
+    * 10. formatContent() - 内容格式化（换行处理）
+    * 11. isEmoji() - 判断字符串是否为emoji
+    * 12. isTailorSkill() - 裁缝技能模糊匹配
+    * 13. escapeHtml() - HTML转义（防XSS）
+    * 14. formatMoney() - 金钱数字格式化（万/亿）
+    * 15. showToast() - 浮动提示
+    * 16. showLoading() - 加载遮罩
+    * 17. openModal() - 打开弹窗
+    * 18. closeModal() - 关闭弹窗
+    * 19. showSimpleModal() - 简化版事件弹窗
+    * 20. showEventModal() - 事件结果弹窗
+    * 21. toggleCollapse() - 折叠展开
+    * 22. getAvatarHTML() - 通用头像HTML
+    * 23. openAvatarModal() - 打开换头像弹窗
+    * 24. handleAvatarChange() - 处理头像上传
+    * 25. compressImage() - 图片压缩
+    * 26. confirmAvatar() - 确认头像
+    * 27. addSkill() - 添加/升级技能
+    * 28. getChildAge() - 获取孩子年龄（统一）
+    *
+    * 【依赖关系】
+    * - 需要 niandai-config.js（gc(), GAME_CONFIG, THINKING_TIPS）
+    * - 需要主文件的全局变量：
+    * GAME_STATE, ACTION_POINTS, CUSTOM_AVATARS,
+    * CURRENT_AVATAR_TYPE, TEMP_AVATAR,
+    * IS_REQUESTING, STREAM_TIMER_ID, THINKING_SECONDS
+    *
+    * 【被谁使用】
+    * - niandai.html 主文件（所有页面渲染都用到这些模板）
+    * - niandai-systems.js（子系统弹窗也用）
+    */
+    /**
+    * ========================================
+    * 📁 niandai-style.css
+    * 📌 年代婚后模拟器 - 全部样式
+    * ========================================
+    *
+    * 【本文件包含】
+    * 1. CSS变量（6套主题：粉色/怀旧/报纸/绿色/票证/自定义）
+    * 2. 基础重置
+    * 3. 游戏容器布局
+    * 4. 头部+状态栏
+    * 5. 主内容区
+    * 6. 卡片系统（普通卡片、日记卡片、可折叠卡片）
+    * 7. 按钮系统（主按钮、次按钮、小按钮、发光按钮）
+    * 8. 表单元素（输入框、文本域）
+    * 9. 进度条（感情/默契/心情/技能）
+    * 10. 底部导航栏
+    * 11. 弹窗系统
+    * 12. 加载动画
+    * 13. 操作网格（日常操作、地图网格）
+    * 14. 人物头像+人物卡片
+    * 15. 标签（技能标签、性格标签、成就徽章）
+    * 16. 背包物品
+    * 17. 八卦列表
+    * 18. 生理周期指示器
+    * 19. 开始页/选择卡片
+    * 20. 主题编辑器
+    * 21. 流式显示
+    * 22. 欢迎弹窗
+    * 23. 离线提示
+    * 24. 花瓣动画
+    * 25. 动画关键帧
+    * 26. 工具类
+    /**
+    * ========================================
+    * 📁 niandai-render.js
+    * 📌 年代婚后模拟器 - 页面渲染系统
+    * ========================================
+    *
+    * 【本文件包含】
+    * 1. switchPage() - 页面切换
+    * 2. renderPage() - 页面路由
+    * 3. updateStatusBar() - 更新顶部状态栏
+    * 4. renderMePage() - 渲染"我"页面
+    * 5. renderFamilyPage() - 渲染"家庭"页面
+    * 6. renderRelationsPage() - 渲染"人际"页面
+    * 7. renderOutsidePage() - 渲染"外面"页面
+    * 8. renderAssetsPage() - 渲染"家当"页面
+    * 9. renderFamilyMemberMini() - 家庭成员小卡片
+    * 10. renderFamilyInteractionButtons() - 家庭互动按钮
+    * 11. renderFertilitySection() - 生育状态区域
+    * 12. getPregnancyStatus() - 获取怀孕状态文本
+    * 13. showDetailModal() - 统一详情弹窗
+    * 14. showSiblingDetail() - 兄弟姐妹详情
+    * 15. showFriendDetail() - 朋友详情
+    * 16. getEraTag() - 年代标签
+    * 17. getLoveEmoji() - 感情emoji
+    * 18. getProgressClass() - 进度条样式类
+    * 19. getNewsInfo() - 新闻信息
+    * 20. playNews() - 播放新闻
+    * 21. getClassColor() - 成分颜色
+    * 22. getClassEffect() - 成分影响描述
+    *
+    * 【依赖关系】
+    * - 需要 niandai-config.js（gc(), GAME_CONFIG, GROWTH_STAGES, getStageInfo 等）
+    * - 需要 niandai-ui.js（formatContent, escapeHtml, getSelfAvatarHTML 等）
+    * - 需要主文件全局变量：GAME_STATE, ACTION_POINTS, ACHIEVEMENTS, PLAYER_GENDER 等
+    * - 需要主文件函数：openModal, isActuallyPregnant, isInPostpartumPeriod,
+    * forceCorrectPregnancyState, checkAchievements 等
+    *
+    * 【被谁使用】
+    * - niandai.html 主文件（enterGame, nextMonth 等调用 renderPage）
+    */
+    //
+</script>
+</body>
+</html>

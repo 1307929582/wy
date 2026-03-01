@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🐱 小猫变成人养成记 - 游戏介绍</title>
+    <script src="../js/game-common.js"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --c-primary: #FFB347;
+            --c-bg: #FDF6E3;
+            --c-text: #5D4037;
+            --c-accent: #F4A460;
+            --c-white: #FFFFFF;
+            --c-light: #FFF8E7;
+            --c-pink: #FFE4EC;
+            --c-success: #81C784;
+            --c-danger: #E57373;
+            --border: 3px solid var(--c-text);
+            --shadow: 4px 4px 0px var(--c-text);
+            --radius-lg: 20px;
+            --radius-sm: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'ZCOOL KuaiLe', cursive;
+            background: linear-gradient(135deg, #FDF6E3 0%, #F5E6D3 100%);
+            background-image: 
+                url("data:image/svg+xml,%3Csvg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");
+            display: flex;
+            justify-content: center;
+            color: var(--c-text);
+        }
+
+        .window-container {
+            width: 100%;
+            max-width: 440px;
+            height: 100%;
+            background: var(--c-bg);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 40px rgba(93, 64, 55, 0.15);
+        }
+
+        @media (min-width: 500px) {
+            .window-container {
+                border-radius: 20px;
+                height: 96vh;
+                margin: 2vh 0;
+                border: var(--border);
+            }
+        }
+
+        /* 顶部导航 */
+        .top-bar {
+            background: linear-gradient(135deg, var(--c-primary), #FFD59A);
+            color: var(--c-text);
+            padding: 14px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: var(--border);
+            flex-shrink: 0;
+        }
+
+        .back-btn {
+            font-size: 18px;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .top-title {
+            font-size: 16px;
+            font-weight: 700;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .bounce {
+            animation: bounce 1.5s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* 内容区域 */
+        .content-area {
+            padding: 18px;
+            padding-bottom: 100px;
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .content-area::-webkit-scrollbar {
+            width: 6px;
+        }
+        .content-area::-webkit-scrollbar-track {
+            background: var(--c-light);
+        }
+        .content-area::-webkit-scrollbar-thumb {
+            background: var(--c-accent);
+            border-radius: 3px;
+        }
+
+        /* 头图区域 */
+        .hero-section {
+            background: linear-gradient(135deg, #FFFFFF, var(--c-light));
+            border: var(--border);
+            border-radius: var(--radius-lg);
+            padding: 30px 20px;
+            text-align: center;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '🌸';
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            font-size: 20px;
+            opacity: 0.5;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .hero-section::after {
+            content: '✨';
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            font-size: 20px;
+            opacity: 0.5;
+            animation: float 4s ease-in-out infinite reverse;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(5deg); }
+        }
+
+        /* 猫咪头像 */
+        .cat-avatar {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 15px;
+            position: relative;
+        }
+
+        .cat-avatar svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .game-title {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--c-text);
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 0 rgba(255,255,255,0.5);
+        }
+
+        .game-subtitle {
+            font-size: 13px;
+            color: #8B7355;
+            margin-bottom: 16px;
+            line-height: 1.8;
+        }
+
+        .tag-row {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .tag-item {
+            font-size: 11px;
+            padding: 5px 12px;
+            border-radius: 12px;
+            background: var(--c-pink);
+            border: 2px solid var(--c-text);
+            color: var(--c-text);
+            font-weight: 600;
+            box-shadow: 2px 2px 0 var(--c-text);
+        }
+
+        .tag-item:nth-child(odd) { transform: rotate(-2deg); }
+        .tag-item:nth-child(even) { transform: rotate(2deg); }
+
+        .price-tag {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--c-pink), #FFF0F5);
+            color: var(--c-text);
+            padding: 10px 28px;
+            border-radius: var(--radius-sm);
+            font-size: 16px;
+            font-weight: 700;
+            border: var(--border);
+            box-shadow: var(--shadow);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+
+        /* 通用卡片 */
+        .card {
+            background: var(--c-white);
+            border: var(--border);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .card-title {
+            font-size: 16px;
+            color: var(--c-text);
+            font-weight: 700;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-bottom: 10px;
+            border-bottom: 2px dashed var(--c-light);
+        }
+
+        .card-content {
+            font-size: 14px;
+            color: #8B7355;
+            line-height: 1.9;
+        }
+
+        .highlight {
+            color: #C77B6B;
+            font-weight: bold;
+        }
+
+        /* 故事便签 */
+        .story-note {
+            background: linear-gradient(135deg, #FFF8E7, #FFF);
+            border: 2px dashed var(--c-text);
+            border-radius: 3px;
+            padding: 20px;
+            font-size: 14px;
+            line-height: 2;
+            position: relative;
+            margin-top: 15px;
+            font-style: italic;
+            color: #8B7355;
+        }
+
+        .story-note::before {
+            content: "📜";
+            position: absolute;
+            top: -15px;
+            left: 20px;
+            font-size: 24px;
+        }
+
+        /* 性格展示 */
+        .personality-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .personality-item {
+            background: var(--c-light);
+            border: 2px solid var(--c-text);
+            border-radius: var(--radius-sm);
+            padding: 10px 5px;
+            text-align: center;
+            box-shadow: 2px 2px 0 var(--c-text);
+            transition: all 0.2s;
+        }
+
+        .personality-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 4px 4px 0 var(--c-text);
+        }
+
+        .personality-icon {
+            font-size: 22px;
+            margin-bottom: 4px;
+        }
+
+        .personality-name {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--c-text);
+        }
+
+        /* 特色网格 */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .feature-item {
+            background: linear-gradient(135deg, var(--c-light), #FFF);
+            border: 2px dashed var(--c-text);
+            border-radius: var(--radius-sm);
+            padding: 14px 10px;
+            text-align: center;
+        }
+
+        .feature-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .feature-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--c-text);
+            margin-bottom: 4px;
+        }
+
+        .feature-desc {
+            font-size: 10px;
+            color: #8B7355;
+            line-height: 1.5;
+        }
+
+        /* 玩法标签 */
+        .play-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .play-item {
+            background: var(--c-white);
+            border: 2px solid var(--c-text);
+            border-radius: var(--radius-sm);
+            padding: 12px 6px;
+            text-align: center;
+            font-size: 11px;
+            box-shadow: 2px 2px 0 var(--c-text);
+            transition: all 0.2s;
+        }
+
+        .play-item:hover {
+            transform: translate(2px, 2px);
+            box-shadow: 0 0 0 var(--c-text);
+        }
+
+        .play-item .icon {
+            font-size: 24px;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        /* 结局展示 */
+        .ending-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .ending-item {
+            background: linear-gradient(135deg, var(--c-pink), #FFF);
+            border: 2px solid var(--c-text);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            text-align: center;
+            box-shadow: 2px 2px 0 var(--c-text);
+        }
+
+        .ending-item.hidden-ending {
+            background: linear-gradient(135deg, #E8D5E8, #F5E6F5);
+        }
+
+        .ending-icon {
+            font-size: 28px;
+            margin-bottom: 6px;
+        }
+
+        .ending-name {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--c-text);
+        }
+
+        .ending-desc {
+            font-size: 10px;
+            color: #8B7355;
+            margin-top: 4px;
+        }
+
+        /* 系统标签 */
+        .system-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .system-tag {
+            font-size: 12px;
+            padding: 6px 14px;
+            border-radius: 12px;
+            background: var(--c-light);
+            border: 2px solid var(--c-text);
+            color: var(--c-text);
+            box-shadow: 2px 2px 0 var(--c-text);
+        }
+
+        .system-tag:nth-child(odd) { transform: rotate(-1deg); }
+        .system-tag:nth-child(even) { transform: rotate(1deg); }
+
+        .system-tag.new {
+            background: linear-gradient(135deg, var(--c-primary), #FFD59A);
+            animation: pulse 2s infinite;
+        }
+
+        .system-tag.ai {
+            background: linear-gradient(135deg, #D4E5ED, #E8F4F8);
+        }
+
+        /* 警告卡片 */
+        .warning-card {
+            background: linear-gradient(135deg, #FFF8E7, #FFF);
+            border-color: var(--c-accent);
+        }
+
+        .warning-list {
+            list-style: none;
+        }
+
+        .warning-list li {
+            padding: 10px 0;
+            font-size: 13px;
+            color: #8B7355;
+            border-bottom: 1px dashed var(--c-accent);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            line-height: 1.7;
+        }
+
+        .warning-list li:last-child {
+            border-bottom: none;
+        }
+
+        .warning-list li span {
+            font-size: 18px;
+        }
+
+        /* 底部按钮 */
+        .bottom-buttons {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 440px;
+            background: var(--c-bg);
+            padding: 12px 18px;
+            padding-bottom: calc(12px + env(safe-area-inset-bottom, 0));
+            border-top: var(--border);
+            display: flex;
+            gap: 12px;
+            z-index: 100;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: var(--shadow);
+            transition: all 0.1s;
+            font-family: inherit;
+        }
+
+        .btn:active {
+            transform: translate(3px, 3px);
+            box-shadow: 1px 1px 0 var(--c-text);
+        }
+
+        .btn-secondary {
+            background: var(--c-white);
+            color: var(--c-text);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--c-pink), #FFF0F5);
+            color: var(--c-text);
+        }
+
+        /* 亲密度等级 */
+        .intimacy-levels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+            padding: 10px;
+            background: linear-gradient(90deg, #9E9E9E, #8BC34A, #FF9800, #E91E63, #F44336);
+            border-radius: var(--radius-sm);
+            border: 2px solid var(--c-text);
+        }
+
+        .intimacy-level {
+            text-align: center;
+            color: #FFF;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .intimacy-level .name {
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        /* 水印 */
+        .watermark {
+            text-align: center;
+            padding: 25px;
+            color: #8B7355;
+            font-size: 12px;
+        }
+
+        /* 装饰 */
+        .decor {
+            position: fixed;
+            font-size: 24px;
+            opacity: 0.15;
+            pointer-events: none;
+            animation: floatDecor 8s ease-in-out infinite;
+        }
+
+        @keyframes floatDecor {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        /* 猫咪尾巴动画 */
+        .tail-wag {
+            animation: tailWag 2s ease-in-out infinite;
+            transform-origin: bottom center;
+        }
+
+        @keyframes tailWag {
+            0%, 100% { transform: rotate(-10deg); }
+            50% { transform: rotate(10deg); }
+        }
+
+        /* 耳朵抖动 */
+        .ear-twitch {
+            animation: earTwitch 3s ease-in-out infinite;
+        }
+
+        @keyframes earTwitch {
+            0%, 90%, 100% { transform: rotate(0deg); }
+            93% { transform: rotate(-5deg); }
+            96% { transform: rotate(5deg); }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 漂浮装饰 -->
+    <div class="decor" style="left: 5%; top: 20%; animation-delay: 0s;">🐾</div>
+    <div class="decor" style="right: 8%; top: 35%; animation-delay: 2s;">💕</div>
+    <div class="decor" style="left: 10%; bottom: 30%; animation-delay: 4s;">🌸</div>
+    <div class="decor" style="right: 12%; bottom: 45%; animation-delay: 1s;">✨</div>
+
+    <div class="window-container">
+        <!-- 顶部导航 -->
+        <div class="top-bar">
+            <span class="back-btn" onclick="history.back()">←</span>
+            <span class="top-title">
+                <span class="bounce">🐱</span>
+                游戏详情
+            </span>
+        </div>
+
+        <!-- 内容区域 -->
+        <div class="content-area">
+            <!-- 头图区域 -->
+            <div class="hero-section">
+                <!-- 可爱猫咪头像 -->
+                <div class="cat-avatar">
+                    <svg viewBox="0 0 120 120">
+                        <!-- 尾巴 -->
+                        <path class="tail-wag" d="M95 85 Q115 75, 110 55 Q108 45, 100 50" fill="none" stroke="#F4A460" stroke-width="8" stroke-linecap="round"/>
+                        <!-- 左耳 -->
+                        <g class="ear-twitch">
+                            <polygon points="20,50 35,15 50,50" fill="#FFB347" stroke="#5D4037" stroke-width="3"/>
+                            <polygon points="28,45 35,25 42,45" fill="#FFC0CB"/>
+                        </g>
+                        <!-- 右耳 -->
+                        <polygon points="70,50 85,15 100,50" fill="#FFB347" stroke="#5D4037" stroke-width="3"/>
+                        <polygon points="78,45 85,25 92,45" fill="#FFC0CB"/>
+                        <!-- 脸 -->
+                        <circle cx="60" cy="70" r="40" fill="#FFB347" stroke="#5D4037" stroke-width="3"/>
+                        <ellipse cx="60" cy="80" rx="25" ry="20" fill="#FFD59A"/>
+                        <!-- 眼睛 -->
+                        <ellipse cx="45" cy="65" rx="8" ry="10" fill="#FFF"/>
+                        <ellipse cx="45" cy="66" rx="5" ry="7" fill="#2C1810"/>
+                        <circle cx="43" cy="63" r="2" fill="#FFF"/>
+                        <ellipse cx="75" cy="65" rx="8" ry="10" fill="#FFF"/>
+                        <ellipse cx="75" cy="66" rx="5" ry="7" fill="#2C1810"/>
+                        <circle cx="73" cy="63" r="2" fill="#FFF"/>
+                        <!-- 鼻子和嘴 -->
+                        <ellipse cx="60" cy="78" rx="4" ry="3" fill="#FF9999"/>
+                        <path d="M52 83 Q56 88, 60 83 Q64 88, 68 83" fill="none" stroke="#5D4037" stroke-width="2" stroke-linecap="round"/>
+                        <!-- 腮红 -->
+                        <ellipse cx="32" cy="78" rx="6" ry="4" fill="#FFB5B5" opacity="0.6"/>
+                        <ellipse cx="88" cy="78" rx="6" ry="4" fill="#FFB5B5" opacity="0.6"/>
+                        <!-- 爱心 -->
+                        <path d="M100 25 C100 20, 105 18, 108 22 C111 18, 116 20, 116 25 C116 30, 108 38, 108 38 C108 38, 100 30, 100 25" fill="#FF9999" opacity="0.8">
+                            <animate attributeName="opacity" values="0.8;0.4;0.8" dur="2s" repeatCount="indefinite"/>
+                        </path>
+                    </svg>
+                </div>
+                
+                <div class="game-title">小猫变成人养成记</div>
+                <div class="game-subtitle">
+                    当你的猫咪突然变成了人...<br>
+                    AI驱动 × 恋爱养成 × 每局都不一样
+                </div>
+                <div class="tag-row">
+                    <span class="tag-item">🐱 猫娘男孩</span>
+                    <span class="tag-item">🤖 AI剧情</span>
+                    <span class="tag-item">💕 恋爱养成</span>
+                    <span class="tag-item">🎭 多结局</span>
+                </div>
+                <div class="price-tag">💖 免费体验中</div>
+            </div>
+
+            <!-- 游戏介绍 -->
+            <div class="card">
+                <div class="card-title">📖 故事背景</div>
+                <div class="card-content">
+                    某天早上，你醒来发现床边多了一个人——<br><br>
+                    那是一个有着<span class="highlight">橘色头发</span>、<span class="highlight">琥珀色眼睛</span>的男孩子。<br><br>
+                    他头顶有一对<span class="highlight">毛茸茸的猫耳朵</span>，身后还有一条<span class="highlight">会摇的尾巴</span>。<br><br>
+                    他茫然地看着自己的手，然后抬头看向你——<br><br>
+                    <span class="highlight">"喵...？"</span>
+                </div>
+                <div class="story-note">
+                    你的猫...变成人了！<br>
+                    他保留着猫的习性和记忆，却有了人类的身体。<br>
+                    现在，你需要教他如何做一个"人"...<br>
+                    以及，面对逐渐萌生的感情。
+                </div>
+            </div>
+
+            <!-- 性格选择 -->
+            <div class="card">
+                <div class="card-title">😺 他的性格是...</div>
+                <div class="card-content">
+                    每只猫咪都有独特的性格，你可以选择预设，或让AI随机生成专属性格！
+                </div>
+                <div class="personality-grid">
+                    <div class="personality-item">
+                        <div class="personality-icon">😤</div>
+                        <div class="personality-name">傲娇</div>
+                    </div>
+                    <div class="personality-item">
+                        <div class="personality-icon">🥺</div>
+                        <div class="personality-name">黏人</div>
+                    </div>
+                    <div class="personality-item">
+                        <div class="personality-icon">😐</div>
+                        <div class="personality-name">高冷</div>
+                    </div>
+                    <div class="personality-item">
+                        <div class="personality-icon">🧐</div>
+                        <div class="personality-name">好奇</div>
+                    </div>
+                    <div class="personality-item">
+                        <div class="personality-icon">😊</div>
+                        <div class="personality-name">呆萌</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 核心特色 -->
+            <div class="card">
+                <div class="card-title">✨ 核心特色</div>
+                <div class="feature-grid">
+                    <div class="feature-item">
+                        <div class="feature-icon">🤖</div>
+                        <div class="feature-title">AI无限剧情</div>
+                        <div class="feature-desc">每次对话都由AI生成<br>体验独一无二的故事</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">💕</div>
+                        <div class="feature-title">亲密度养成</div>
+                        <div class="feature-desc">从陌生到恋人<br>见证感情升温</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">🐾</div>
+                        <div class="feature-title">猫性人性平衡</div>
+                        <div class="feature-desc">是变得更像人<br>还是保留猫的天性？</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">🎭</div>
+                        <div class="feature-title">8种结局</div>
+                        <div class="feature-desc">真爱、家人、离别...<br>还有隐藏结局等你发现</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 日常行动 -->
+            <div class="card">
+                <div class="card-title">🎮 日常行动</div>
+                <div class="play-grid">
+                    <div class="play-item">
+                        <span class="icon">🍳</span>
+                        做饭
+                    </div>
+                    <div class="play-item">
+                        <span class="icon">💬</span>
+                        聊天
+                    </div>
+                    <div class="play-item">
+                        <span class="icon">📖</span>
+                        教说话
+                    </div>
+                    <div class="play-item">
+                        <span class="icon">👕</span>
+                        教穿衣
+                    </div>
+                    <div class="play-item">
+                        <span class="icon">🎮</span>
+                        玩游戏
+                    </div>
+                    <div class="play-item">                        <span class="icon">🪶</span>
+                        逗猫棒
+                    </div>
+                    <div class="play-item">
+                        <span class="icon">✋</span>
+                        摸头
+                    </div>
+                    <div class="play-item">
+                        <span class="icon">🤗</span>
+                        抱抱
+                    </div>
+                    <div class="play-item">
+                        <span class="icon">😴</span>
+                        一起睡
+                    </div>
+                    <div class="play-item">
+                        <span class="icon">🚿</span>
+                        洗澡
+                    </div>
+                    <div class="play-item">
+                        <span class="icon">💼</span>
+                        打工
+                    </div>
+                    <div class="play-item">
+                        <span class="icon">💑</span>
+                        约会
+                    </div>
+                </div>
+            </div>
+
+            <!-- 亲密度等级 -->
+            <div class="card">
+                <div class="card-title">💖 亲密度等级</div>
+                <div class="card-content">
+                    随着相处时间增加，你们的关系会逐渐升温...
+                </div>
+                <div class="intimacy-levels">
+                    <div class="intimacy-level">
+                        <div class="name">陌生</div>
+                    </div>
+                    <div class="intimacy-level">
+                        <div class="name">熟悉</div>
+                    </div>
+                    <div class="intimacy-level">
+                        <div class="name">暧昧</div>
+                    </div>
+                    <div class="intimacy-level">
+                        <div class="name">心动</div>
+                    </div>
+                    <div class="intimacy-level">
+                        <div class="name">恋人</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 多结局 -->
+            <div class="card">
+                <div class="card-title">🎬 多种结局</div>
+                <div class="ending-grid">
+                    <div class="ending-item">
+                        <div class="ending-icon">💕</div>
+                        <div class="ending-name">TRUE LOVE END</div>
+                        <div class="ending-desc">真爱结局</div>
+                    </div>
+                    <div class="ending-item">
+                        <div class="ending-icon">🐱</div>
+                        <div class="ending-name">CAT LOVER END</div>
+                        <div class="ending-desc">猫系恋人</div>
+                    </div>
+                    <div class="ending-item">
+                        <div class="ending-icon">👨‍👩‍👦</div>
+                        <div class="ending-name">FAMILY END</div>
+                        <div class="ending-desc">家人结局</div>
+                    </div>
+                    <div class="ending-item">
+                        <div class="ending-icon">🐈</div>
+                        <div class="ending-name">BACK TO CAT</div>
+                        <div class="ending-desc">回归结局</div>
+                    </div>
+                    <div class="ending-item hidden-ending">
+                        <div class="ending-icon">🔮</div>
+                        <div class="ending-name">???</div>
+                        <div class="ending-desc">隐藏结局</div>
+                    </div>
+                    <div class="ending-item hidden-ending">
+                        <div class="ending-icon">❓</div>
+                        <div class="ending-name">???</div>
+                        <div class="ending-desc">隐藏结局</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 已实装系统 -->
+            <div class="card">
+                <div class="card-title">🎮 已实装系统</div>
+                <div class="system-tags">
+                    <span class="system-tag">🎲 随机性格</span>
+                    <span class="system-tag">✏️ 自定义名字</span>
+                    <span class="system-tag">💾 自动存档</span>
+                    <span class="system-tag">📊 属性养成</span>
+                    <span class="system-tag">🎁 礼物系统</span>
+                    <span class="system-tag">🏠 房间装饰</span>
+                    <span class="system-tag">🏆 成就收集</span>
+                    <span class="system-tag">📜 剧情日志</span>
+                    <span class="system-tag ai">🤖 AI对话</span>
+                    <span class="system-tag ai">🌙 梦境系统</span>
+                    <span class="system-tag ai">👥 访客事件</span>
+                    <span class="system-tag new">💼 打工系统</span>
+                    <span class="system-tag new">📱 短信系统</span>
+                    <span class="system-tag new">🎭 伪装系统</span>
+                    <span class="system-tag new">⚠️ 暴露风险</span>
+                </div>
+            </div>
+
+            <!-- 随机事件 -->
+            <div class="card">
+                <div class="card-title">🎲 随机事件</div>
+                <div class="card-content">
+                    在日常相处中，会随机触发各种有趣的事件：
+                </div>
+                <div class="play-grid" style="margin-top: 12px;">
+                    <div class="play-item">
+                        <span class="icon">🐦</span>
+                        窗外小鸟
+                    </div>
+                    <div class="play-item">
+                        <span class="icon">☕</span>
+                        打翻杯子
+                    </div>
+                    <div class="play-item">
+                        <span class="icon">😤</span>
+                        吃醋事件
+                    </div>
+                    <div class="play-item">
+                        <span class="icon">🚿</span>
+                        浴室意外
+                    </div>
+                    <div class="play-item">
+                        <span class="icon">🌙</span>
+                        午夜凝视
+                    </div>
+                    <div class="play-item">
+                        <span class="icon">🌧️</span>
+                        雨天依偎
+                    </div>
+                    <div class="play-item">
+                        <span class="icon">⚡</span>
+                        害怕打雷
+                    </div>
+                    <div class="play-item">
+                        <span class="icon">☀️</span>
+                        一起晒太阳
+                    </div>
+                    <div class="play-item">
+                        <span class="icon">💋</span>
+                        突然告白
+                    </div>
+                </div>
+            </div>
+
+            <!-- 重要提示 -->
+            <div class="card warning-card">
+                <div class="card-title">⚠️ 游玩须知</div>
+                <ul class="warning-list">
+                    <li>
+                        <span>🔑</span>
+                        <div><strong>需要自备API</strong> — 本游戏由AI实时生成剧情，需要填写自己的 API Key</div>
+                    </li>
+                    <li>
+                        <span>💾</span>
+                        <div><strong>自动存档</strong> — 游戏自动保存进度，刷新页面可继续</div>
+                    </li>
+                    <li>
+                        <span>⚡</span>
+                        <div><strong>推荐模型</strong> — GPT-4o / Claude / DeepSeek 效果最佳</div>
+                    </li>
+                    <li>
+                        <span>📱</span>
+                        <div><strong>全平台支持</strong> — 手机、平板、电脑浏览器均可游玩</div>
+                    </li>
+                    <li>
+                        <span>🔄</span>
+                        <div><strong>AI失败重试</strong> — 如果AI生成失败，可以点击重试按钮</div>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- 特别说明 -->
+            <div class="card">
+                <div class="card-title">💡 小提示</div>
+                <div class="card-content">
+                    🐱 <strong>他的性格会影响反应</strong> — 傲娇会嘴硬心软，黏人会主动贴贴<br><br>
+                    💕 <strong>亲密度影响互动尺度</strong> — 刚开始只能摸头，关系好了才能抱抱亲亲<br><br>
+                    🎭 <strong>出门记得伪装</strong> — 不戴帽子出门会增加暴露风险！<br><br>
+                    🌙 <strong>晚上一起睡可能做梦</strong> — 梦境会揭示他内心的想法<br><br>
+                    📱 <strong>外出时会收到短信</strong> — 他在家等你回去哦~
+                </div>
+            </div>
+
+            <!-- 水印 -->
+            <div class="watermark">
+                🐱 小猫变成人养成记 🐱<br>
+                当猫咪变成人，你会如何照顾他？<br><br>
+                <span style="font-size: 10px; opacity: 0.7;">❤️ 愿你们幸福 ❤️</span>
+            </div>
+        </div>
+
+                <!-- 固定底部按钮 -->
+                <div class="bottom-buttons">
+                    <a href="../games/xiaomao.html" onclick="return startGame()" class="btn btn-primary" style="width: 100%;">
+                        🐱 开始游戏
+                    </a>
+                </div>
+                </div>
+                
+                <script>
+                    function startGame() {
+                        var check = GameAPI.checkCanPlay();
+                        if (check.canPlay) {
+                            return true;
+                        } else {
+                            if (confirm('请先配置API或购买羽翎，是否前往设置？')) {
+                                window.location.href = '../index.html#settings';
+                            }
+                            return false;
+                        }
+                    }
+                </script>
+                </body>
+                
+                </html>

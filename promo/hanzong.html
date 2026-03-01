@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>同床异梦模拟器 - 纸鸢物语</title>
+    <script src="../js/game-common.js"></script>
+    <!-- 引入适合现代综艺风格的字体 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* 韩综风格配色：粉色 + 薄荷绿 */
+            --primary-bg: #fff;
+            --card-bg: #ffffff;
+            --border-color: #ffe0e6;
+            --text-color: #333;
+            --title-color: #e91e63;  /* 综艺粉 */
+            --highlight-color: #2196f3; /* 综艺蓝 */
+            --gradient-main: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            --button-bg: #ff80ab;
+            --button-hover: #ff4081;
+            --success-color: #4caf50;
+            --warning-color: #ff9800;
+            --danger-color: #f44336;
+            --body-bg: #f2f4f6;
+            --pixel-pink: #fed6e3;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background-color: var(--body-bg);
+            /* 背景装饰：淡粉色波点 */
+            background-image: radial-gradient(#ffe0e6 15%, transparent 16%), radial-gradient(#e0f7fa 15%, transparent 16%);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+            display: flex;
+            justify-content: center;
+            color: var(--text-color);
+        }
+
+        .window-container {
+            width: 100%;
+            max-width: 420px;
+            height: 100%;
+            background: var(--primary-bg);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 40px rgba(233, 30, 99, 0.15);
+        }
+
+        @media (min-width: 500px) {
+            .window-container {
+                border-radius: 30px;
+                height: 96vh;
+                margin: 2vh 0;
+                border: 6px solid #fff;
+            }
+        }
+
+        /* 顶部导航栏 */
+        .top-bar {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            color: var(--text-color);
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            flex-shrink: 0;
+            z-index: 10;
+        }
+
+        .back-btn {
+            font-size: 18px;
+            cursor: pointer;
+            padding: 5px;
+            color: var(--text-color);
+        }
+
+        .top-title {
+            font-size: 16px;
+            font-weight: 700;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'ZCOOL KuaiLe', cursive; /* 可爱字体 */
+        }
+
+        .heart-beat {
+            animation: heartBeat 1.5s ease-in-out infinite;
+            color: #e91e63;
+        }
+
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        /* 内容区域 */
+        .content-area {
+            padding: 15px;
+            padding-bottom: 100px;
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .content-area::-webkit-scrollbar {
+            width: 0;
+        }
+
+        /* 头图区域 */
+        .hero-section {
+            background: var(--gradient-main);
+            border-radius: 20px;
+            padding: 30px 20px;
+            text-align: center;
+            margin-bottom: 16px;
+            box-shadow: 0 8px 20px rgba(168, 237, 234, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 气泡装饰 */
+        .hero-section::before {
+            content: '💕';
+            position: absolute;
+            top: 10%;
+            left: 10%;
+            font-size: 20px;
+            opacity: 0.6;
+            animation: float 3s ease-in-out infinite;
+        }
+        .hero-section::after {
+            content: '✨';
+            position: absolute;
+            bottom: 20%;
+            right: 10%;
+            font-size: 24px;
+            opacity: 0.8;
+            animation: float 4s ease-in-out infinite reverse;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .game-icon {
+            font-size: 64px;
+            margin-bottom: 12px;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .game-title {
+            font-family: 'ZCOOL KuaiLe', cursive;
+            font-size: 26px;
+            color: #fff;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.1);
+        }
+
+        .game-subtitle {
+            font-size: 13px;
+            color: rgba(255,255,255,0.9);
+            margin-bottom: 16px;
+            font-weight: 500;
+        }
+
+        .tag-row {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .tag-item {
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.3);
+            border: 1px solid rgba(255,255,255,0.5);
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .price-tag {
+            display: inline-block;
+            background: #fff;
+            color: #e91e63;
+            padding: 8px 24px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 800;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(255, 255, 255, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+        }
+
+        /* 通用卡片 */
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            border: 1px solid #f0f0f0;
+        }
+
+        .card-title {
+            font-size: 15px;
+            color: var(--text-color);
+            font-weight: 700;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        /* 综艺风标题装饰 */
+        .title-deco {
+            display: inline-block;
+            background: linear-gradient(135deg, #fff9c4 0%, #ffecb3 100%);
+            padding: 2px 8px;
+            border-radius: 8px;
+            transform: rotate(-2deg);
+            margin-right: 4px;
+            box-shadow: 2px 2px 0 rgba(0,0,0,0.1);
+        }
+
+        .card-content {
+            font-size: 13px;
+            color: #555;
+            line-height: 1.8;
+            text-align: justify;
+        }
+
+        /* 综艺元素展示（替代年代展示） */
+        .era-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .era-card {
+            background: #fdfdfd;
+            border: 1px solid #f0f0f0;
+            border-radius: 14px;
+            padding: 14px;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .era-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--button-bg);
+            box-shadow: 0 5px 15px rgba(233, 30, 99, 0.1);
+        }
+
+        .era-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .era-name {
+            font-size: 13px;
+            color: var(--text-color);
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .era-desc {
+            font-size: 11px;
+            color: #999;
+        }
+
+        /* 核心特色 */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .feature-item {
+            background: linear-gradient(135deg, #f0f8ff 0%, #ecf9f1 100%);
+            border-radius: 12px;
+            padding: 16px 10px;
+            text-align: center;
+        }
+        
+        .feature-item:nth-child(even) {
+            background: linear-gradient(135deg, #fff0f5 0%, #fffbfb 100%);
+        }
+
+        .feature-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .feature-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-color);
+            margin-bottom: 4px;
+        }
+
+        .feature-desc {
+            font-size: 10px;
+            color: #888;
+        }
+
+        /* 系统标签 */
+        .system-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .system-tag {
+            font-size: 11px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            background: #f5f5f5;
+            color: #666;
+            border: 1px solid transparent;
+            transition: all 0.2s;
+        }
+        
+        .system-tag:hover {
+            background: #fff;
+            border-color: var(--button-bg);
+            color: var(--title-color);
+        }
+
+        /* 设备支持 */
+        .device-note {
+            text-align: center;
+            font-size: 11px;
+            color: var(--success-color);
+            margin-top: 10px;
+            padding: 10px;
+            background: #e8f5e9;
+            border-radius: 10px;
+        }
+
+        /* 重要提示 */
+        .warning-card {
+            background: #fff8e1; /* 浅黄色背景 */
+            border-color: #ffe0b2;
+        }
+
+        .warning-list {
+            list-style: none;
+        }
+
+        .warning-list li {
+            padding: 10px 0;
+            font-size: 12px;
+            color: #795548;
+            border-bottom: 1px dashed #ffe0b2;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            line-height: 1.6;
+        }
+
+        .warning-list li:last-child { border-bottom: none; }
+        
+        .warning-list li span { font-size: 16px; }
+
+        .api-link {
+            color: var(--title-color);
+            text-decoration: underline;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        /* 常见问题 & 更新日志 */
+        .faq-item, .update-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+        .faq-item:last-child, .update-item:last-child { border-bottom: none; }
+
+        .faq-q {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-color);
+            margin-bottom: 6px;
+            display: flex;
+            gap: 6px;
+        }
+        .faq-a {
+            font-size: 12px;
+            color: #888;
+            padding-left: 20px;
+            line-height: 1.6;
+        }
+
+        .update-date {
+            font-size: 10px;
+            color: #bbb;
+            margin-bottom: 4px;
+        }
+        .update-content { font-size: 12px; color: #555; line-height: 1.8; }
+        .update-tag {
+            display: inline-block;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-right: 4px;
+            font-weight: 700;
+        }
+        .tag-new { background: #e3f2fd; color: #2196f3; }
+        .tag-fix { background: #ffebee; color: #f44336; }
+
+        /* 底部按钮 */
+        /* ========== 新版底部按钮 ========== */
+.bottom-buttons {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 420px;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(10px);
+    padding: 12px 16px;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0));
+    border-top: 1px solid rgba(0,0,0,0.05);
+    display: flex;
+    gap: 10px;
+    z-index: 100;
+}
+
+.btn-demo {
+    flex: 1;
+    padding: 12px 10px;
+    border: 2px dashed #b0bec5;
+    border-radius: 14px;
+    background: #fafafa;
+    color: #607d8b;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    transition: all 0.2s;
+}
+
+.btn-demo:hover {
+    border-color: #78909c;
+    background: #f5f5f5;
+}
+
+.btn-demo .demo-tag {
+    font-size: 10px;
+    color: #4caf50;
+    font-weight: 600;
+}
+
+.btn-unlock {
+    flex: 1.2;
+    padding: 12px 10px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #ff6b9d 0%, #ff8a65 100%);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    box-shadow: 0 4px 15px rgba(255, 107, 157, 0.4);
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-unlock::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(
+        45deg,
+        transparent 30%,
+        rgba(255,255,255,0.3) 50%,
+        transparent 70%
+    );
+    animation: shine 3s infinite;
+}
+
+@keyframes shine {
+    0% { transform: translateX(-100%) rotate(45deg); }
+    100% { transform: translateX(100%) rotate(45deg); }
+}
+
+.btn-unlock:active {
+    transform: scale(0.98);
+}
+
+.btn-unlock .price {
+    font-size: 16px;
+    font-weight: 900;
+}
+
+.btn-unlock .unlock-desc {
+    font-size: 10px;
+    opacity: 0.9;
+}
+
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: transform 0.2s;
+        }
+        .btn:active { transform: scale(0.98); }
+
+        .btn-secondary {
+            background: #fff;
+            color: var(--text-color);
+            border: 1px solid #e0e0e0;
+        }
+        .btn-primary {
+            background: var(--gradient-main);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(233, 30, 99, 0.3);
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        /* 水印 */
+        .watermark {
+            text-align: center;
+            padding: 30px;
+            color: #ddd;
+            font-size: 11px;
+        }
+        .watermark a { color: #ccc; text-decoration: none; }
+
+        /* 漂浮表情 */
+        .emoji-float {
+            position: fixed;
+            font-size: 20px;
+            opacity: 0.2;
+            pointer-events: none;
+            animation: floatUp 10s linear infinite;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            20% { opacity: 0.3; }
+            80% { opacity: 0.3; }
+            100% { transform: translateY(-20px) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 漂浮装饰 -->
+    <div class="emoji-float" style="left: 10%; animation-duration: 8s;">💕</div>
+    <div class="emoji-float" style="left: 30%; animation-duration: 12s; animation-delay: 2s;">📺</div>
+    <div class="emoji-float" style="left: 60%; animation-duration: 9s; animation-delay: 5s;">✨</div>
+    <div class="emoji-float" style="left: 85%; animation-duration: 10s; animation-delay: 1s;">🍳</div>
+
+    <div class="window-container">
+        <!-- 顶部导航 -->
+        <div class="top-bar">
+            <span class="back-btn" onclick="history.back()">◀</span>
+            <span class="top-title">
+                <span class="heart-beat">❤️</span>
+                SAME BED, DIFF DREAMS
+            </span>
+        </div>
+
+        <!-- 内容区域 -->
+        <div class="content-area">
+            <!-- 头图区域 -->
+            <div class="hero-section">
+                <div class="game-icon">🎬</div>
+                <div class="game-title">
+                    同床异梦模拟器
+                </div>
+                <div class="game-subtitle">体验明星夫妻日常 × 观察室犀利吐槽 × 全网吃瓜热评</div>
+                <div class="tag-row">
+                    <span class="tag-item">📺 韩国综艺风</span>
+                    <span class="tag-item">🤖 AI无限剧情</span>
+                    <span class="tag-item">💕 恋爱养成</span>
+                    <span class="tag-item">🤯 狗血反转</span>
+                </div>
+                <div class="price-tag">✨ 免费体验中</div>
+            </div>
+
+            <!-- 游戏介绍 -->
+            <div class="card">
+                <div class="card-title"><span class="title-deco">📖</span> 游戏介绍</div>
+                <div class="card-content">
+                    如果你是一档大热观察类综艺的主角，你的婚姻经得起镜头考验吗？<br><br>
+                    在这里，你将化身明星妻子，与AI扮演的丈夫展开一段或甜蜜、或抓马的录制生活。<br>
+                    不仅仅是两个人过日子，更有<b>演播室嘉宾</b>实时点评，<b>弹幕网友</b>在线吃瓜！<br><br>
+                    是成为全网磕疯了的“神仙眷侣”，还是变成热搜上的“窒息夫妻”？全看你的选择！
+                </div>
+            </div>
+
+            <!-- 综艺元素（替代年代展示） -->
+            <div class="card">
+                <div class="card-title"><span class="title-deco">📺</span> 沉浸式综艺体验</div>
+                
+                <div class="era-grid">
+                    <div class="era-card">
+                        <div class="era-icon">📹</div>
+                        <div class="era-name">VCR 视角</div>
+                        <div class="era-desc">第一人称沉浸<br>体验甜蜜日常</div>
+                    </div>
+                    <div class="era-card">
+                        <div class="era-icon">🛋️</div>
+                        <div class="era-name">观察室</div>
+                        <div class="era-desc">MC犀利吐槽<br>嘉宾真实反应</div>
+                    </div>
+                    <div class="era-card">
+                        <div class="era-icon">💬</div>
+                        <div class="era-name">弹幕热评</div>
+                        <div class="era-desc">全网实时吃瓜<br>舆论风暴眼</div>
+                    </div>
+                    <div class="era-card">
+                        <div class="era-icon">🎤</div>
+                        <div class="era-name">后采环节</div>
+                        <div class="era-desc">小黑屋真心话<br>剖析内心世界</div>
+                    </div>
+                    <div class="era-card">
+                        <div class="era-icon">📋</div>
+                        <div class="era-name">导演任务</div>
+                        <div class="era-desc">随机触发任务<br>赚取爱情值</div>
+                    </div>
+                    <div class="era-card">
+                        <div class="era-icon">🔞</div>
+                        <div class="era-name">拉灯模式</div>
+                        <div class="era-desc">私密心动时刻<br>(不播出的画面)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 核心特色 -->
+            <div class="card">
+                <div class="card-title"><span class="title-deco">✨</span> 核心特色</div>
+                <div class="feature-grid">
+                    <div class="feature-item">
+                        <div class="feature-icon">🤖</div>
+                        <div class="feature-title">AI驱动剧情</div>
+                        <div class="feature-desc">没有剧本<br>一切皆有可能</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">🎲</div>
+                        <div class="feature-title">随机主题</div>
+                        <div class="feature-desc">从甜蜜早晨<br>到突发争吵</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">📊</div>
+                        <div class="feature-title">数值养成</div>
+                        <div class="feature-desc">爱情/心情/冲突<br>决定最终结局</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">📝</div>
+                        <div class="feature-title">自定义开局</div>
+                        <div class="feature-desc">捏造你理想中的<br>完美（或奇葩）老公</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 已实装系统 -->
+            <div class="card">
+                <div class="card-title"><span class="title-deco">🎮</span> 已实装系统</div>
+                <div class="system-tags">
+                    <span class="system-tag">🎲 随机开局</span>
+                    <span class="system-tag">📝 自定义角色</span>
+                    <span class="system-tag">💾 存档/读档</span>
+                    <span class="system-tag">🏠 动态地点</span>
+                    <span class="system-tag">⏰ 时间流逝</span>
+                    <span class="system-tag">📷 头像上传</span>
+                    <span class="system-tag">🏆 名场面收集</span>
+                    <span class="system-tag">🔚 多结局系统</span>
+                </div>
+            </div>
+
+            <!-- 重要提示 -->
+            <div class="card warning-card">
+                <div class="card-title">⚠️ 游玩须知</div>
+                <ul class="warning-list">
+                    <li>
+                        <span>🔑</span>
+                        <div><strong>需要自备API</strong> — 本游戏由AI实时生成剧情，需要您填写自己的 API Key (推荐 DeepSeek-V3 或 SiliconFlow)。</div>
+                    </li>
+                    <li>
+                        <span>💾</span>
+                        <div><strong>存档说明</strong> — 游戏支持自动存档，数据保存在您的浏览器本地，清除缓存可能会导致存档丢失。</div>
+                    </li>
+                    <li>
+                        <span>🚧</span>
+                        <div><strong>体验阶段</strong> — 游戏正在完善中，若遇到观察室反应加载稍慢，属于正常现象，请耐心等待AI思考~</div>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- 更新日志 -->
+            <div class="card">
+                <div class="card-title"><span class="title-deco">📝</span> 更新日志</div>
+                
+                <div class="update-item">
+                    <div class="update-date">2026.01.13 (v3.1)</div>
+                    <div class="update-content">
+                        <span class="update-tag tag-new">新增</span> 导演任务卡系统，随机触发奖励任务<br>
+                        <span class="update-tag tag-new">新增</span> 小黑屋后采环节<br>
+                        <span class="update-tag tag-new">新增</span> 亲密互动“拉灯”模式<br>
+                        <span class="update-tag tag-fix">优化</span> 观察室热评加载逻辑
+                    </div>
+                </div>
+                
+                <div class="update-item">
+                    <div class="update-date">2026.01.12 (v3.0)</div>
+                    <div class="update-content">
+                        <span class="update-tag tag-new">重构</span> 全新UI界面，韩综风格大改版<br>
+                        <span class="update-tag tag-new">新增</span> 动态地点系统<br>
+                        <span class="update-tag tag-new">新增</span> 流式输出体验
+                    </div>
+                </div>
+            </div>
+
+            <!-- 关于作者 -->
+            <div class="card">
+                <div class="card-title"><span class="title-deco">🪁</span> 关于作者</div>
+                <div class="card-content" style="text-align:center;">
+                    <div style="font-size:40px;margin-bottom:10px;">🪁</div>
+                    <div style="font-size:14px;font-weight:700;margin-bottom:5px;">纸鸢工作室</div>
+                    <div style="font-size:12px;color:#999;">专注于好玩的AI文字游戏</div>
+                    <div style="margin-top:15px;">
+                        <span class="system-tag">纸鸢工作室</span>
+                    </div>
+                </div>
+            </div>
+
+                                    <!-- 水印 -->
+                                    <div class="watermark">
+                                        🌸 同床异梦模拟器 🌸<br>
+                                        Made with ❤️ by Rabbit Production
+                                    </div>
+                                    </div>
+                                    
+                                    <!-- 固定底部按钮 -->
+                                    <div class="bottom-buttons">
+                                        <a href="../games/hanzong.html" onclick="return startGame()" class="btn btn-primary" style="width: 100%;">
+                                            🎮 开始游戏
+                                        </a>
+                                    </div>
+                                    </div>
+                                    
+                                    <script>
+                                        function startGame() {
+                                            var check = GameAPI.checkCanPlay();
+                                            if (check.canPlay) {
+                                                return true;
+                                            } else {
+                                                if (confirm('请先配置API或购买羽翎，是否前往设置？')) {
+                                                    window.location.href = '../index.html#settings';
+                                                }
+                                                return false;
+                                            }
+                                        }
+                                    </script>
+                                    </body>
+                                    
+                                    </html>

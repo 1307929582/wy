@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>💕 相性100问 - 游戏介绍</title>
+    <script src="../js/game-common.js"></script>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Nunito:wght@400;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --my-color: #ff9a9e;
+            --partner-color: #a18cd1;
+            --bg-gradient-1: #ff9a9e;
+            --bg-gradient-2: #fad0c4;
+            --bg-gradient-3: #a18cd1;
+            --bg-gradient-4: #fbc2eb;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Nunito', 'Noto Serif SC', sans-serif;
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* 动态背景 */
+        .background-blobs {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            background: linear-gradient(180deg, #fff1eb 0%, #ace0f9 100%);
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.5;
+            animation: float 12s infinite ease-in-out alternate;
+        }
+
+        .blob:nth-child(1) {
+            width: 350px;
+            height: 350px;
+            background: var(--bg-gradient-1);
+            top: -100px;
+            left: -100px;
+            animation-duration: 15s;
+        }
+
+        .blob:nth-child(2) {
+            width: 450px;
+            height: 450px;
+            background: var(--bg-gradient-3);
+            bottom: -150px;
+            right: -150px;
+            animation-duration: 18s;
+            animation-delay: -3s;
+        }
+
+        .blob:nth-child(3) {
+            width: 250px;
+            height: 250px;
+            background: var(--bg-gradient-2);
+            top: 40%;
+            left: 50%;
+            animation-duration: 12s;
+            animation-delay: -6s;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate(40px, 60px) scale(1.15);
+            }
+        }
+
+        /* 手机框架 */
+        .phone-frame {
+            width: 100%;
+            max-width: 420px;
+            height: 100vh;
+            min-height: 600px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 0;
+            border: none;
+            box-shadow: none;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (min-width: 500px) {
+            .phone-frame {
+                height: 90vh;
+                max-height: 800px;
+                border-radius: 40px;
+                border: 1px solid rgba(255, 255, 255, 0.6);
+                box-shadow:
+                    0 20px 60px rgba(0, 0, 0, 0.15),
+                    inset 0 0 0 2px rgba(255, 255, 255, 0.3);
+            }
+        }
+
+        @media (max-width: 499px) {
+            body {
+                padding: 0;
+            }
+
+            .phone-frame {
+                max-width: 100%;
+                height: 100vh;
+                border-radius: 0;
+            }
+
+            .background-blobs {
+                display: none;
+            }
+        }
+
+        /* 顶部导航 */
+        .page-header {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(5px);
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .page-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .back-btn {
+            background: #f0f0f0;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        /* 内容区域 */
+        .page-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            padding-bottom: 100px;
+        }
+
+        /* 头图区域 */
+        .hero-section {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(5px);
+            border-radius: 20px;
+            padding: 30px 20px;
+            text-align: center;
+            margin-bottom: 16px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .game-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 15px;
+        }
+
+        .game-icon svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .game-title {
+            font-size: 26px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--my-color), var(--partner-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .game-subtitle {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 16px;
+            line-height: 1.8;
+        }
+
+        .tag-row {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .tag-item {
+            font-size: 11px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, rgba(255, 154, 158, 0.15), rgba(161, 140, 209, 0.15));
+            border: 1px solid rgba(255, 154, 158, 0.3);
+            color: #666;
+        }
+
+        /* 通用卡片 */
+        .card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(5px);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .card-content {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.9;
+        }
+
+        .card-content b {
+            color: var(--partner-color);
+        }
+
+        /* 引用样式 */
+        .quote-box {
+            background: linear-gradient(135deg, rgba(255, 154, 158, 0.15), rgba(161, 140, 209, 0.15));
+            border-left: 4px solid var(--my-color);
+            border-radius: 0 15px 15px 0;
+            padding: 15px 18px;
+            font-size: 14px;
+            color: #666;
+            line-height: 1.8;
+            font-style: italic;
+            margin: 15px 0;
+        }
+
+        /* 模式对比卡片 */
+        .mode-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .mode-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7));
+            border-radius: 16px;
+            padding: 18px;
+            border: 2px solid rgba(255, 154, 158, 0.2);
+            transition: all 0.3s;
+        }
+
+        .mode-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 154, 158, 0.2);
+            border-color: var(--my-color);
+        }
+
+        .mode-card.interactive {
+            border-color: rgba(255, 154, 158, 0.4);
+            background: linear-gradient(135deg, rgba(255, 154, 158, 0.1), rgba(255, 255, 255, 0.9));
+        }
+
+        .mode-card.watch {
+            border-color: rgba(161, 140, 209, 0.4);
+            background: linear-gradient(135deg, rgba(161, 140, 209, 0.1), rgba(255, 255, 255, 0.9));
+        }
+
+        .mode-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .mode-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .mode-card.interactive .mode-icon {
+            background: linear-gradient(135deg, var(--my-color), #fbc2eb);
+        }
+
+        .mode-card.watch .mode-icon {
+            background: linear-gradient(135deg, var(--partner-color), #667eea);
+        }
+
+        .mode-info {
+            flex: 1;
+        }
+
+        .mode-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 3px;
+        }
+
+        .mode-badge {
+            display: inline-block;
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 10px;
+            background: var(--my-color);
+            color: white;
+        }
+
+        .mode-card.watch .mode-badge {
+            background: var(--partner-color);
+        }
+
+        .mode-desc {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.7;
+            margin-bottom: 12px;
+        }
+
+        .mode-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .mode-feature {
+            font-size: 11px;
+            padding: 5px 10px;
+            border-radius: 15px;
+            background: rgba(0, 0, 0, 0.05);
+            color: #555;
+        }
+
+        /* 题库网格 */
+        .database-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .database-card {
+            background: linear-gradient(135deg, rgba(255, 154, 158, 0.1), rgba(161, 140, 209, 0.1));
+            border: 2px solid rgba(255, 154, 158, 0.2);
+            border-radius: 15px;
+            padding: 16px 12px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .database-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 154, 158, 0.2);
+            border-color: var(--my-color);
+        }
+
+        .database-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .database-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .database-desc {
+            font-size: 10px;
+            color: #888;
+            line-height: 1.5;
+        }
+
+        /* 特色网格 */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .feature-item {
+            background: rgba(255, 255, 255, 0.5);
+            border: 2px dashed rgba(255, 154, 158, 0.3);
+            border-radius: 15px;
+            padding: 16px 12px;
+            text-align: center;
+        }
+
+        .feature-icon {
+            font-size: 26px;
+            margin-bottom: 8px;
+        }
+
+        .feature-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .feature-desc {
+            font-size: 10px;
+            color: #888;
+            line-height: 1.5;
+        }
+
+        /* 对比表格 */
+        .compare-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .compare-table th {
+            background: linear-gradient(135deg, rgba(255, 154, 158, 0.2), rgba(161, 140, 209, 0.2));
+            padding: 12px 8px;
+            text-align: center;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .compare-table th:first-child {
+            border-radius: 10px 0 0 0;
+        }
+
+        .compare-table th:last-child {
+            border-radius: 0 10px 0 0;
+        }
+
+        .compare-table td {
+            padding: 12px 8px;
+            text-align: center;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            color: #555;
+        }
+
+        .compare-table tr:last-child td:first-child {
+            border-radius: 0 0 0 10px;
+        }
+
+        .compare-table tr:last-child td:last-child {
+            border-radius: 0 0 10px 0;
+        }
+
+        .compare-table .highlight {
+            color: var(--partner-color);
+            font-weight: 700;
+        }
+
+        /* 警告卡片 */
+        .warning-card {
+            background: rgba(255, 248, 240, 0.9);
+            border-color: #ffa726;
+        }
+
+        .warning-list {
+            list-style: none;
+        }
+
+        .warning-list li {
+            padding: 10px 0;
+            font-size: 13px;
+            color: #555;
+            border-bottom: 1px dashed rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            line-height: 1.7;
+        }
+
+        .warning-list li:last-child {
+            border-bottom: none;
+        }
+
+        .warning-list li span {
+            font-size: 18px;
+        }
+
+        .warning-list li b {
+            color: #e65100;
+        }
+
+        /* 省钱提示 */
+        .save-money-tip {
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            border: 2px solid #4caf50;
+            border-radius: 15px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .save-money-tip .tip-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #2e7d32;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .save-money-tip .tip-content {
+            font-size: 12px;
+            color: #388e3c;
+            line-height: 1.7;
+        }
+
+        /* 底部按钮 */
+        .bottom-buttons {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 420px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px 20px;
+            padding-bottom: calc(15px + env(safe-area-inset-bottom, 0));
+            border-top: 2px solid rgba(0, 0, 0, 0.05);
+            display: flex;
+            gap: 12px;
+            z-index: 100;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 15px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--my-color), var(--partner-color));
+            color: white;
+            box-shadow: 0 6px 20px rgba(255, 154, 158, 0.4);
+        }
+
+        /* 水印 */
+        .watermark {
+            text-align: center;
+            padding: 25px;
+            color: #bbb;
+            font-size: 12px;
+        }
+
+        /* 数字统计 */
+        .stats-row {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--my-color), var(--partner-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #888;
+            margin-top: 4px;
+        }
+
+        /* 分隔线 */
+        .divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin: 20px 0;
+            color: var(--my-color);
+            font-size: 12px;
+        }
+
+        .divider-line {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 154, 158, 0.3), transparent);
+        }
+
+        /* 演示对话 */
+        .demo-chat {
+            background: linear-gradient(135deg, rgba(255, 154, 158, 0.08), rgba(161, 140, 209, 0.08));
+            border-radius: 15px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .demo-bubble {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 15px;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .demo-bubble.question {
+            background: rgba(161, 140, 209, 0.2);
+            color: #555;
+            text-align: center;
+            max-width: 100%;
+            font-weight: 600;
+        }
+
+        .demo-bubble.me {
+            background: linear-gradient(135deg, rgba(255, 154, 158, 0.3), rgba(251, 194, 235, 0.3));
+            margin-left: auto;
+            color: #333;
+        }
+
+        .demo-bubble.partner {
+            background: white;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            color: #333;
+        }
+
+        .demo-label {
+            font-size: 10px;
+            color: #999;
+            margin-bottom: 4px;
+        }
+
+        .demo-label.right {
+            text-align: right;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 动态背景 -->
+    <div class="background-blobs">
+        <div class="blob"></div>
+        <div class="blob"></div>
+        <div class="blob"></div>
+    </div>
+
+    <div class="phone-frame">
+        <!-- 顶部导航 -->
+        <div class="page-header">
+            <button class="back-btn" onclick="history.back()">←</button>
+            <div class="page-title">游戏介绍</div>
+            <div style="width: 35px;"></div>
+        </div>
+
+        <!-- 内容区域 -->
+        <div class="page-content">
+            <!-- 头图区域 -->
+            <div class="hero-section">
+                <div class="game-icon">
+                    <svg viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="45" fill="white" opacity="0.3" />
+                        <path d="M35 45 Q50 25, 65 45 T 65 65 Q50 85, 35 65 T 35 45" fill="url(#heartGrad)" />
+                        <defs>
+                            <linearGradient id="heartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#ff9a9e" />
+                                <stop offset="100%" style="stop-color:#a18cd1" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="game-title">相性100问</div>
+                <div class="game-subtitle">
+                    与AI恋人一起回答100个问题<br>
+                    在问答中发现彼此的心意 💕
+                </div>
+                <div class="tag-row">
+                    <span class="tag-item">🎭 双模式</span>
+                    <span class="tag-item">🤖 AI扮演</span>
+                    <span class="tag-item">📚 16个题库</span>
+                    <span class="tag-item">🉑自定义题库题库</span>
+                </div>
+            </div>
+
+            <!-- 数字统计 -->
+            <div class="card">
+                <div class="stats-row">
+                    <div class="stat-item">
+                        <div class="stat-number">2</div>
+                        <div class="stat-label">游戏模式</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">16</div>
+                        <div class="stat-label">题库数量</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">1600+</div>
+                        <div class="stat-label">问题总数</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 双模式介绍 -->
+            <div class="card">
+                <div class="card-title">🎮 双模式任选</div>
+                <div class="mode-cards">
+                    <!-- 互动模式 -->
+                    <div class="mode-card interactive">
+                        <div class="mode-header">
+                            <div class="mode-icon">🎭</div>
+                            <div class="mode-info">
+                                <div class="mode-name">互动模式</div>
+                                <span class="mode-badge">深度体验</span>
+                            </div>
+                        </div>
+                        <div class="mode-desc">
+                            你亲自回答每个问题，AI扮演你设定的恋人角色进行互动。就像真的在一起玩相性测试~
+                        </div>
+                        <div class="mode-features">
+                            <span class="mode-feature">✍️ 自己回答</span>
+                            <span class="mode-feature">💬 AI互动</span>
+                            <span class="mode-feature">🎯 沉浸体验</span>
+                        </div>
+                    </div>
+
+                    <!-- 观战模式 -->
+                    <div class="mode-card watch">
+                        <div class="mode-header">
+                            <div class="mode-icon">🎬</div>
+                            <div class="mode-info">
+                                <div class="mode-name">观战模式</div>
+                                <span class="mode-badge">吃瓜推荐</span>
+                            </div>
+                        </div>
+                        <div class="mode-desc">
+                            AI同时扮演双方自动对话，你只需设定人设，躺着看TA们秀恩爱就好~
+                        </div>
+                        <div class="mode-features">
+                            <span class="mode-feature">👀 纯看戏</span>
+                            <span class="mode-feature">⚡ 批量生成</span>
+                            <span class="mode-feature">😋 磕CP</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 演示对话 -->
+            <div class="card">
+                <div class="card-title">💬 对话示例</div>
+                <div class="demo-chat">
+                    <div class="demo-bubble question">Q23: 你最喜欢TA什么？</div>
+
+                    <div class="demo-label right">小糖 💗</div>
+                    <div class="demo-bubble me">喜欢他笑起来眼睛弯弯的样子，每次看到都心跳加速...</div>
+
+                    <div class="demo-label">阿泽 💙</div>
+                    <div class="demo-bubble partner">喜欢她撒娇的时候，明明嘴上说着讨厌，眼睛却亮晶晶地看着我，太可爱了~</div>
+                </div>
+                <div style="text-align: center; font-size: 11px; color: #999;">
+                    ↑ 根据你设定的人设，AI会生成符合角色的回答
+                </div>
+            </div>
+
+            <!-- 模式对比 -->
+            <div class="card">
+                <div class="card-title">📊 模式对比</div>
+                <table class="compare-table">
+                    <tr>
+                        <th>对比项</th>
+                        <th>互动模式</th>
+                        <th>观战模式</th>
+                    </tr>
+                    <tr>
+                        <td>你的参与</td>
+                        <td>亲自回答</td>
+                        <td>躺着看</td>
+                    </tr>
+                    <tr>
+                        <td>AI角色</td>
+                        <td>扮演对方</td>
+                        <td>扮演双方</td>
+                    </tr>
+                    <tr>
+                        <td>适合场景</td>
+                        <td>深度体验</td>
+                        <td>吃瓜/找灵感</td>
+                    </tr>
+                </table>
+
+            </div>
+
+            <!-- 题库展示 -->
+            <div class="card">
+                <div class="card-title">📚 16个主题题库</div>
+                <div class="database-grid">
+                    <div class="database-card">
+                        <div class="database-icon">💖</div>
+                        <div class="database-name">经典相性100问</div>
+                        <div class="database-desc">网络流传最广的标准版</div>
+                    </div>
+                    <div class="database-card">
+                        <div class="database-icon">🍬</div>
+                        <div class="database-name">甜蜜恋爱100问</div>
+                        <div class="database-desc">恋爱中的甜蜜日常</div>
+                    </div>
+                    <div class="database-card">
+                        <div class="database-icon">🏫</div>
+                        <div class="database-name">校园暧昧100问</div>
+                        <div class="database-desc">青涩心动的校园时光</div>
+                    </div>
+                    <div class="database-card">
+                        <div class="database-icon">💗</div>
+                        <div class="database-name">心动瞬间收集</div>
+                        <div class="database-desc">记录每一次心跳</div>
+                    </div>
+                    <div class="database-card">
+                        <div class="database-icon">🌙</div>
+                        <div class="database-name">深夜真心话</div>
+                        <div class="database-desc">灵魂深处的拷问</div>
+                    </div>
+                    <div class="database-card">
+                        <div class="database-icon">😈</div>
+                        <div class="database-name">二选一地狱</div>
+                        <div class="database-desc">没有正确答案</div>
+                    </div>
+                    <div class="database-card">
+                        <div class="database-icon">🍋</div>
+                        <div class="database-name">吃醋档案</div>
+                        <div class="database-desc">酸酸甜甜的占有欲</div>
+                    </div>
+                    <div class="database-card">
+                        <div class="database-icon">🔥</div>
+                        <div class="database-name">更多题库...</div>
+                        <div class="database-desc">共16个主题</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 核心特色 -->
+            <div class="card">
+                <div class="card-title">✨ 核心特色</div>
+                <div class="feature-grid">
+                    <div class="feature-item">
+                        <div class="feature-icon">🤖</div>
+                        <div class="feature-title">AI智能回复</div>
+                        <div class="feature-desc">根据人设生成<br>独特的回答</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">👤</div>
+                        <div class="feature-title">自定义人设</div>
+                        <div class="feature-desc">名字/性格/背景<br>完全自定义</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">🧠</div>
+                        <div class="feature-title">记忆系统</div>
+                        <div class="feature-desc">AI记住之前回答<br>对话更连贯</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">📷</div>
+                        <div class="feature-title">导出分享</div>
+                        <div class="feature-desc">图片/JSON<br>一键导出</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 游玩须知 -->
+            <div class="card warning-card">
+                <div class="card-title">🪶 游玩须知</div>
+                <ul class="warning-list">
+                    <li>
+                        <span>🎭</span>
+                        <div><b>互动模式</b> — 和AI对方回答</div>
+                    </li>
+                    <li>
+                        <span>🎬</span>
+                        <div><b>观战模式</b> — 批量生成超省！</div>
+                    </li>
+                    <li>
+                        <span>💾</span>
+                        <div><b>自动存档</b> — 进度自动保存，随时可继续</div>
+                    </li>
+                    <li>
+                        <span>📚</span>
+                        <div><b>题库管理</b> — 可自建题库或导入JSON/TXT</div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="divider">
+                <span class="divider-line"></span>
+                💕
+                <span class="divider-line"></span>
+            </div>
+
+            <!-- 水印 -->
+            <div class="watermark">
+                💕 相性100问 💕<br>
+                在问答中发现彼此
+            </div>
+        </div>
+
+        <!-- 固定底部按钮 -->
+        <div class="bottom-buttons">
+            <a href="../games/quiz.html" onclick="return startGame()" class="btn btn-primary" style="width: 100%;">
+                💕 开始游戏
+            </a>
+        </div>
+    </div>
+
+    <script>
+        function startGame() {
+            var check = GameAPI.checkCanPlay();
+            if (check.canPlay) {
+                return true;
+            } else {
+                if (confirm('请先配置API或购买羽翎，是否前往设置？')) {
+                    window.location.href = '../index.html#settings';
+                }
+                return false;
+            }
+        }
+    </script>
+</body>
+
+</html>

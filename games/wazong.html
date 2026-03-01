@@ -1,0 +1,2505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🍼 娃综模拟器</title>
+    <script src="../js/anti-debug.js"></script>
+    <script src="../js/game-common.js?v=1"></script>
+    <script src="../js/game-ui.js"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --c-primary: #FBBF24;
+            --c-bg: #FEFCE8;
+            --c-text: #78350F;
+            --c-accent: #F59E0B;
+            --c-white: #FFFFFF;
+            --c-light: #FEF3C7;
+            --c-success: #22C55E;
+            --c-danger: #EF4444;
+            
+            --border: 3px solid var(--c-text);
+            --shadow: 4px 4px 0px var(--c-text);
+            --shadow-hover: 2px 2px 0px var(--c-text);
+            --radius-lg: 20px;
+            --radius-sm: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', system-ui, sans-serif;
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            min-height: 100vh;
+            color: var(--c-text);
+            overflow-x: hidden;
+        }
+
+        .page {
+            display: none;
+            min-height: 100vh;
+            padding: 15px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .page.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .game-card {
+            width: 100%;
+            max-width: 440px;
+            margin: 0 auto;
+            background-color: var(--c-bg);
+            border: var(--border);
+            border-radius: var(--radius-lg);
+            box-shadow: 10px 10px 0px rgba(120, 53, 15, 0.2);
+            position: relative;
+            overflow: hidden;
+            background-image: 
+                linear-gradient(rgba(120, 53, 15, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(120, 53, 15, 0.04) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .washi-header {
+            background-color: var(--c-primary);
+            color: var(--c-text);
+            padding: 14px 20px;
+            text-align: center;
+            font-size: 1.15rem;
+            font-weight: bold;
+            border-bottom: var(--border);
+            transform: rotate(-0.8deg) scale(1.02);
+            margin: -3px -3px 15px -3px;
+            position: relative;
+        }
+
+        .washi-header::after { content: "✨"; position: absolute; right: 15px; top: 50%; transform: translateY(-50%); }
+        .washi-header::before { content: "♡"; position: absolute; left: 15px; top: 50%; transform: translateY(-50%); }
+        .washi-header.clean::before, .washi-header.clean::after { display: none; }
+
+        .content-area {
+            padding: 0 18px 22px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .sticky-note {
+            background-color: #FFFBEB;
+            border: 2px dashed var(--c-text);
+            padding: 16px 14px;
+            border-radius: 3px;
+            position: relative;
+            font-size: 0.92rem;
+            line-height: 1.75;
+        }
+
+        .sticky-note.with-clip::before {
+            content: "";
+            position: absolute;
+            top: -12px;
+            right: 18px;
+            width: 10px;
+            height: 30px;
+            border-radius: 8px;
+            border: 3px solid #9CA3AF;
+            transform: rotate(8deg);
+        }
+
+        .highlight-text {
+            background: linear-gradient(to bottom, transparent 55%, #FCD34D 55%);
+            padding: 0 3px;
+            font-weight: bold;
+        }
+
+        .status-panel {
+            display: flex;
+            justify-content: space-around;
+            background: var(--c-white);
+            border: var(--border);
+            border-radius: var(--radius-sm);
+            padding: 10px 8px;
+            box-shadow: var(--shadow);
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.72rem;
+            min-width: 55px;
+        }
+
+        .stat-value {
+            font-size: 0.95rem;
+            font-weight: bold;
+            color: #D97706;
+        }
+
+        .tag {
+            display: inline-block;
+            font-size: 0.72rem;
+            padding: 4px 10px;
+            background-color: var(--c-white);
+            border: 2px solid var(--c-text);
+            border-radius: 12px;
+            box-shadow: 2px 2px 0px var(--c-text);
+            margin: 3px;
+        }
+
+        .tag:nth-child(odd) { transform: rotate(-2deg); }
+        .tag:nth-child(even) { transform: rotate(2deg); background: var(--c-light); }
+
+        .btn {
+            background-color: var(--c-primary);
+            color: var(--c-text);
+            border: var(--border);
+            border-radius: var(--radius-sm);
+            padding: 13px 18px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.95rem;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: all 0.1s ease;
+            font-family: inherit;
+            width: 100%;
+        }
+
+        .btn:hover {
+            background-color: #FCD34D;
+            transform: translate(2px, 2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .btn:active {
+            transform: translate(4px, 4px);
+            box-shadow: none;
+        }
+
+        .btn.secondary { background-color: var(--c-light); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .btn-row {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-row .btn { flex: 1; }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .input-group label {
+            font-weight: bold;
+            font-size: 0.88rem;
+        }
+
+        .input-field {
+            background: var(--c-white);
+            border: var(--border);
+            border-radius: var(--radius-sm);
+            padding: 11px 13px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            color: var(--c-text);
+        }
+
+        .input-field:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.4);
+        }
+
+        .choice-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .choice-cards.cols-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .choice-card {
+            background: var(--c-white);
+            border: var(--border);
+            border-radius: var(--radius-sm);
+            padding: 14px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.12s ease;
+            box-shadow: var(--shadow);
+        }
+
+        .choice-card:hover {
+            transform: translate(2px, 2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .choice-card.selected {
+            background: var(--c-primary);
+            transform: translate(2px, 2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .choice-card .icon { font-size: 1.8rem; display: block; margin-bottom: 6px; }
+        .choice-card .title { font-weight: bold; font-size: 0.95rem; }
+        .choice-card .desc { font-size: 0.7rem; margin-top: 3px; opacity: 0.75; }
+
+        .character-card {
+            background: #FFFBEB;
+            border: 2px dashed var(--c-text);
+            border-radius: var(--radius-sm);
+            padding: 14px;
+            position: relative;
+        }
+
+        .character-card.you {
+            border: 3px solid var(--c-accent);
+            background: var(--c-light);
+        }
+
+        .character-card .badge {
+            position: absolute;
+            top: -8px;
+            right: 12px;
+            background: var(--c-primary);
+            border: 2px solid var(--c-text);
+            border-radius: 8px;
+            padding: 2px 8px;
+            font-size: 0.68rem;
+            font-weight: bold;
+        }
+
+        .character-card .header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .character-card .icon { font-size: 1.8rem; }
+        .character-card .name { font-weight: bold; font-size: 1.05rem; }
+        .character-card .title { font-size: 0.78rem; opacity: 0.8; }
+        .character-card .desc { font-size: 0.82rem; line-height: 1.5; margin: 8px 0; }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 8px 0;
+            font-size: 0.82rem;
+            font-weight: bold;
+        }
+
+        .divider::before, .divider::after {
+            content: "";
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--c-text), transparent);
+            opacity: 0.25;
+        }
+
+        /* 弹幕 */
+        .danmu-layer {
+            position: fixed;
+            top: 70px;
+            left: 0;
+            right: 0;
+            height: 140px;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 999;
+        }
+        
+        .typing-cursor {
+    animation: blink 0.7s infinite;
+    color: var(--c-accent);
+}
+
+@keyframes blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0; }
+}
+
+        .danmu {
+            position: absolute;
+            padding: 5px 12px;
+            background: rgba(255,255,255,0.93);
+            border: 2px solid var(--c-text);
+            border-radius: 12px;
+            box-shadow: 2px 2px 0px var(--c-text);
+            font-size: 0.78rem;
+            font-weight: bold;
+            white-space: nowrap;
+            animation: danmu-move 12s linear forwards;
+        }
+
+        .danmu:nth-child(odd) { transform: rotate(-2deg); }
+        .danmu:nth-child(even) { transform: rotate(2deg); background: var(--c-light); }
+
+        @keyframes danmu-move {
+            from { right: -220px; opacity: 1; }
+            to { right: 105%; opacity: 0.7; }
+        }
+
+        /* 游戏主界面 */
+        .game-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            background: var(--c-primary);
+            border-bottom: var(--border);
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .story-box {
+            background: #FFFBEB;
+            border: 2px dashed var(--c-text);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            min-height: 180px;
+            max-height: 320px;
+            overflow-y: auto;
+            line-height: 1.85;
+            font-size: 0.92rem;
+        }
+
+        .story-box .subtitle {
+            display: inline-block;
+            background: var(--c-text);
+            color: var(--c-bg);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            margin: 6px 0;
+        }
+
+        .expert-box {
+            background: var(--c-white);
+            border: var(--border);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+        }
+
+        .expert-header {
+            background: var(--c-light);
+            padding: 10px 12px;
+            font-weight: bold;
+            font-size: 0.82rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 2px solid var(--c-text);
+        }
+
+        .expert-body {
+            padding: 12px;
+            font-size: 0.82rem;
+            line-height: 1.6;
+            display: none;
+        }
+
+        .expert-body.show { display: block; }
+
+        .choice-btn {
+            background: var(--c-white);
+            border: var(--border);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            text-align: left;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            box-shadow: var(--shadow);
+            font-family: inherit;
+            color: var(--c-text);
+            width: 100%;
+            margin-bottom: 8px;
+        }
+
+        .choice-btn:hover {
+            background: var(--c-light);
+            transform: translate(2px, 2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .custom-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .custom-row input { flex: 1; }
+        .custom-row .btn { width: auto; padding: 11px 16px; }
+
+        /* 总结页 */
+        .summary-block {
+            background: var(--c-white);
+            border: var(--border);
+            border-radius: var(--radius-sm);
+            padding: 14px;
+            box-shadow: var(--shadow);
+        }
+
+        .summary-block h3 {
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .summary-list {
+            list-style: none;
+            font-size: 0.85rem;
+        }
+
+        .summary-list li {
+            padding: 5px 0;
+            border-bottom: 1px dashed rgba(120,53,15,0.2);
+        }
+
+        .summary-list li:last-child { border-bottom: none; }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 0.85rem;
+        }
+
+        .stat-row .up { color: var(--c-success); font-weight: bold; }
+        .stat-row .down { color: var(--c-danger); font-weight: bold; }
+
+        .emoji-grid {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .emoji-item {
+            width: 50px;
+            height: 50px;
+            background: var(--c-light);
+            border: 2px solid var(--c-text);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 3px solid var(--c-light);
+            border-top-color: var(--c-text);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .back-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            font-size: 1.4rem;
+            cursor: pointer;
+            opacity: 0.7;
+        }
+
+        .back-btn:hover { opacity: 1; }
+
+        .hidden { display: none !important; }
+
+        .status-msg {
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+        }
+
+        .status-msg.ok { background: #D1FAE5; color: #065F46; }
+        .status-msg.err { background: #FEE2E2; color: #991B1B; }
+        .status-msg.wait { background: var(--c-light); }
+
+        .logo-box {
+            text-align: center;
+            padding: 25px 15px;
+        }
+
+        .logo-icon { font-size: 3.5rem; display: block; margin-bottom: 12px; }
+        .logo-title { font-size: 2rem; font-weight: bold; margin-bottom: 6px; }
+        .logo-sub { font-size: 0.95rem; opacity: 0.8; }
+
+        .decor {
+            position: absolute;
+            font-size: 1.4rem;
+            opacity: 0.12;
+            pointer-events: none;
+        }
+        
+
+        .modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 15px;
+}
+
+.modal.hidden {
+    display: none;
+}
+
+.modal-content {
+    max-height: 85vh;
+    overflow-y: auto;
+    animation: modalIn 0.2s ease;
+}
+
+@keyframes modalIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.modal-close {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+    opacity: 0.7;
+}
+
+.modal-close:hover {
+    opacity: 1;
+}
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--c-light); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb { background: var(--c-accent); border-radius: 3px; }
+.stat-change {
+    position: absolute;
+    font-size: 0.85rem;
+    font-weight: bold;
+    pointer-events: none;
+    animation: floatUp 1.2s ease-out forwards;
+    z-index: 100;
+}
+
+.stat-change.up {
+    color: #22C55E;
+}
+
+.stat-change.down {
+    color: #EF4444;
+}
+
+@keyframes floatUp {
+    0% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-30px);
+    }
+}
+
+.stat-item {
+    position: relative;
+}
+
+    </style>
+</head>
+<body>
+
+    <!-- ==================== 页面1：启动页 ==================== -->
+    <div id="page-start" class="page active">
+        <div class="game-card">
+            <div class="decor" style="top:80px;left:12px;transform:rotate(-15deg)">🧸</div>
+            <div class="decor" style="top:120px;right:15px;transform:rotate(12deg)">🍼</div>
+            <div class="decor" style="bottom:180px;left:20px;transform:rotate(8deg)">🎀</div>
+            <div class="decor" style="bottom:140px;right:18px;transform:rotate(-10deg)">⭐</div>
+
+            <div class="washi-header">
+                🎬 欢迎来到娃综世界
+            </div>
+
+            <div class="content-area">
+                <div class="logo-box">
+                    <span class="logo-icon">👶🎥</span>
+                    <div class="logo-title">娃综模拟器</div>
+                    <div class="logo-sub">体验明星带娃的酸甜苦辣</div>
+                </div>
+
+                <div class="sticky-note with-clip" style="text-align:center;">
+                    <p>在这里，你可以成为<span class="highlight-text">萌娃</span>、<span class="highlight-text">奶爸</span>或<span class="highlight-text">辣妈</span>！</p>
+                    <p style="margin-top:8px;font-size:0.85rem;opacity:0.8;">📺 去哪儿旅行 or 居家带娃，你的综艺你做主~</p>
+                </div>
+
+                <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px;">
+                    <button class="btn" id="btn-continue" class="hidden" onclick="continueGame()">▶️ 继续游戏</button>
+                    <button class="btn" onclick="goPage('page-mode')">🎮 开始新游戏</button>
+                    <button class="btn secondary" onclick="goPage('page-api')">⚙️ API 设置</button>
+                    <button class="btn secondary" onclick="goPage('page-help')">📖 游戏说明</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 页面2：API设置页 ==================== -->
+    <div id="page-api" class="page">
+        <div class="game-card">
+            <div class="washi-header clean">
+                ⚙️ API 设置
+            </div>
+    
+            <div class="content-area">
+                <div class="back-row">
+                    <button class="back-btn" onclick="goPage('page-start')">←</button>
+                    <span>返回首页</span>
+                </div>
+    
+                <div class="sticky-note with-clip" style="text-align:center;">
+                    <p style="font-size:1.1rem;margin-bottom:12px;">🔑 API 统一在首页设置</p>
+                    <p style="font-size:0.9rem;opacity:0.8;">设置一次，所有游戏都能用！</p>
+                </div>
+    
+                <button class="btn" onclick="window.location.href='../index.html#settings'" style="margin-top:15px;">
+                    ⚙️ 去首页设置 API
+                </button>
+    
+                <div id="api-status-display" class="status-msg" style="margin-top:15px;text-align:center;"></div>
+    
+                <div class="sticky-note" style="margin-top:15px;font-size:0.82rem;">
+                    <p>💡 <strong>提示：</strong></p>
+                    <p>• 支持 OpenAI、Claude、DeepSeek 等接口</p>
+                    <p>• 支持直连和代理两种模式</p>
+                    <p>• 设置保存在浏览器本地</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ==================== 页面3：游戏说明页 ==================== -->
+    <div id="page-help" class="page">
+        <div class="game-card">
+            <div class="washi-header clean">
+                📖 游戏说明
+            </div>
+
+            <div class="content-area">
+                <div class="back-row">
+                    <button class="back-btn" onclick="goPage('page-start')">←</button>
+                    <span>返回首页</span>
+                </div>
+
+                <div class="sticky-note with-clip">
+                    <p><strong>🎬 这是什么游戏？</strong></p>
+                    <p style="margin-top:6px;">这是一款 AI 驱动的<span class="highlight-text">亲子综艺模拟器</span>！你可以扮演萌娃、奶爸或辣妈，体验明星家庭的带娃日常。</p>
+                </div>
+
+                <div class="summary-block">
+                    <h3>🎮 游戏模式</h3>
+                    <ul class="summary-list">
+                        <li>🏕️ <strong>去哪儿模式</strong>：外出旅行、多家庭互动、选房大战</li>
+                        <li>🏠 <strong>在家模式</strong>：居家带娃、日常琐事、温馨搞笑</li>
+                    </ul>
+                </div>
+
+                <div class="summary-block">
+                    <h3>👤 可选身份</h3>
+                    <ul class="summary-list">
+                        <li>👶 <strong>萌娃</strong>：用孩子视角看世界，卖萌捣乱随你选</li>
+                        <li>👨 <strong>爸爸</strong>：手忙脚乱的奶爸生存挑战</li>
+                        <li>👩 <strong>妈妈</strong>：温柔与智慧的育儿之路</li>
+                    </ul>
+                </div>
+
+                <div class="summary-block">
+                    <h3>✨ 特色玩法</h3>
+                    <ul class="summary-list">
+                        <li>📱 <strong>实时弹幕</strong>：网友评论飘过屏幕</li>
+                        <li>🔥 <strong>热搜系统</strong>：你的行为可能上热搜</li>
+                        <li>🖼️ <strong>表情包收集</strong>：宝宝名场面变成表情包</li>
+                        <li>💬 <strong>宝宝语录</strong>：收集童言童语</li>
+                        <li>🎭 <strong>恶意剪辑</strong>：小心被节目组坑</li>
+                        <li>💕 <strong>CP乱炖</strong>：网友磕的CP你来演</li>
+                    </ul>
+                </div>
+
+                <button class="btn" onclick="goPage('page-start')">👌 知道了</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 页面4：模式选择页 ==================== -->
+    <div id="page-mode" class="page">
+        <div class="game-card">
+            <div class="washi-header">
+                🎬 选择你的综艺体验
+            </div>
+
+            <div class="content-area">
+                <div class="back-row">
+                    <button class="back-btn" onclick="goPage('page-start')">←</button>
+                    <span>返回首页</span>
+                </div>
+
+                <div class="divider">📺 游戏模式</div>
+
+                <div class="choice-cards" id="mode-cards">
+                    <div class="choice-card" data-value="travel" onclick="selectChoice('mode', 'travel', this)">
+                        <span class="icon">🏕️</span>
+                        <span class="title">去哪儿</span>
+                        <span class="desc">外出旅行录制<br>多家庭互动</span>
+                    </div>
+                    <div class="choice-card" data-value="home" onclick="selectChoice('mode', 'home', this)">
+                        <span class="icon">🏠</span>
+                        <span class="title">在家</span>
+                        <span class="desc">居家日常<br>独自带娃</span>
+                    </div>
+                </div>
+
+                <div class="divider">👤 扮演身份</div>
+
+                <div class="choice-cards cols-3" id="role-cards">
+                    <div class="choice-card" data-value="baby" onclick="selectChoice('role', 'baby', this)">
+                        <span class="icon">👶</span>
+                        <span class="title">萌娃</span>
+                    </div>
+                    <div class="choice-card" data-value="dad" onclick="selectChoice('role', 'dad', this)">
+                        <span class="icon">👨</span>
+                        <span class="title">爸爸</span>
+                    </div>
+                    <div class="choice-card" data-value="mom" onclick="selectChoice('role', 'mom', this)">
+                        <span class="icon">👩</span>
+                        <span class="title">妈妈</span>
+                    </div>
+                </div>
+
+                <div class="divider">🎲 家庭生成</div>
+
+                <div class="choice-cards" id="gen-cards">
+                    <div class="choice-card" data-value="random" onclick="selectChoice('gen', 'random', this)">
+                        <span class="icon">🎲</span>
+                        <span class="title">随机生成</span>
+                        <span class="desc">AI随机明星家庭</span>
+                    </div>
+                    <div class="choice-card" data-value="custom" onclick="selectChoice('gen', 'custom', this)">
+                        <span class="icon">✏️</span>
+                        <span class="title">自定义</span>
+                        <span class="desc">自己设定家庭</span>
+                    </div>
+                </div>
+
+                <button class="btn" style="margin-top:12px;" onclick="goToFamily()" id="btn-next-family">
+                    ▶️ 下一步
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 页面5：家庭生成页 ==================== -->
+    <div id="page-family" class="page">
+        <div class="game-card">
+            <div class="washi-header" id="family-header">
+                🎲 你的明星家庭
+            </div>
+
+            <div class="content-area">
+                <div class="back-row">
+                    <button class="back-btn" onclick="goPage('page-mode')">←</button>
+                    <span>返回选择</span>
+                </div>
+
+                <!-- 随机模式内容 -->
+                <div id="family-random">
+                    <div id="family-cards-container">
+                        <!-- JS动态填充 -->
+                    </div>
+
+                    <div class="btn-row" style="margin-top:15px;">
+                        <button class="btn secondary" onclick="regenerateFamily()">🎲 重新随机</button>
+                        <button class="btn" onclick="confirmFamily()">✅ 就这个</button>
+                    </div>
+                </div>
+
+                <!-- 自定义模式内容 -->
+                <div id="family-custom" class="hidden">
+                    <div class="sticky-note" style="margin-bottom:12px;font-size:0.85rem;">
+                        ✏️ 请填写家庭信息，你选择扮演的角色会在游戏中由你控制
+                    </div>
+
+                    <div class="summary-block" style="margin-bottom:12px;">
+                        <h3>👨 爸爸</h3>
+                        <div class="input-group">
+                            <input type="text" id="custom-dad-name" class="input-field" placeholder="名字（如：周深深）">
+                        </div>
+                        <div class="input-group" style="margin-top:8px;">
+                            <input type="text" id="custom-dad-job" class="input-field" placeholder="职业（选填，如：歌手、演员）">
+                        </div>
+                        <div class="input-group" style="margin-top:8px;">
+                            <input type="text" id="custom-dad-personality" class="input-field" placeholder="性格（选填，如：温柔体贴、搞笑幽默）">
+                        </div>
+                        <label style="font-size:0.8rem;margin-top:8px;display:flex;align-items:center;gap:6px;">
+                            <input type="checkbox" id="custom-dad-absent"> 爸爸不参与（单亲妈妈模式）
+                        </label>
+                    </div>
+
+                    <div class="summary-block" style="margin-bottom:12px;">
+                        <h3>👩 妈妈</h3>
+                        <div class="input-group">
+                            <input type="text" id="custom-mom-name" class="input-field" placeholder="名字（如：林小艺）">
+                        </div>
+                        <div class="input-group" style="margin-top:8px;">
+                            <input type="text" id="custom-mom-job" class="input-field" placeholder="职业（选填，如：演员、模特）">
+                        </div>
+                        <div class="input-group" style="margin-top:8px;">
+                            <input type="text" id="custom-mom-personality" class="input-field" placeholder="性格（选填，如：温柔贤惠、佛系随和）">
+                        </div>
+                        <label style="font-size:0.8rem;margin-top:8px;display:flex;align-items:center;gap:6px;">
+                            <input type="checkbox" id="custom-mom-absent"> 妈妈不参与（单亲爸爸模式）
+                        </label>
+                    </div>
+
+                    <div class="summary-block" style="margin-bottom:12px;">
+                        <h3>👶 宝宝</h3>
+                        <div class="input-group">
+                            <input type="text" id="custom-baby-name" class="input-field" placeholder="小名（如：小年糕）">
+                        </div>
+                        <div class="input-group" style="margin-top:8px;">
+                            <input type="text" id="custom-baby-age" class="input-field" placeholder="年龄（选填，如：3岁、5岁半、7岁）">
+                        </div>
+                        <div class="input-group" style="margin-top:8px;">
+                            <input type="text" id="custom-baby-gender" class="input-field" placeholder="性别（选填，如：男宝、女宝）">
+                        </div>
+                        <div class="input-group" style="margin-top:8px;">
+                            <input type="text" id="custom-baby-personality" class="input-field" placeholder="性格（选填，如：调皮捣蛋、乖巧懂事）">
+                        </div>
+                        <div class="input-group" style="margin-top:8px;">
+                            <input type="text" id="custom-baby-trait" class="input-field" placeholder="特点（选填，如：爱抱着小熊睡觉）">
+                        </div>
+                        <label style="font-size:0.8rem;margin-top:8px;display:flex;align-items:center;gap:6px;">
+                            <input type="checkbox" id="custom-twins"> 双胞胎（生成两个宝宝）
+                        </label>
+                    </div>
+
+                    <button class="btn" onclick="submitCustomFamily()">✅ 确认开始</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 页面6：游戏主界面 ==================== -->
+    <div id="page-game" class="page">
+        <div class="danmu-layer" id="danmu-layer"></div>
+
+        <div class="game-card" style="min-height:auto;">
+            <div class="game-top-bar">
+                <span id="game-time">📺 第1天 · 上午</span>
+                <span style="cursor:pointer;" onclick="showFamilyModal()">👨‍👩‍👧 家庭</span>
+                <span style="cursor:pointer;" onclick="showHistoryModal()">📜 回顾</span>
+                <span style="cursor:pointer;" onclick="toggleSound()" id="sound-toggle">🔊</span>
+                <span id="game-mode-display">🏕️ 去哪儿</span>
+                <span id="game-rating">收视率 65%🔥</span>
+            </div>
+
+
+
+            <div class="content-area" style="padding-top:12px;">
+                <div class="status-panel" id="game-stats">
+                    <div class="stat-item">
+                        <span>❤️好感</span>
+                        <span class="stat-value" id="stat-favor">+0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>👨‍👩‍👧亲密</span>
+                        <span class="stat-value" id="stat-bond">50</span>
+                    </div>
+                    <div class="stat-item">
+                        <span id="stat-mood-label">😊情绪</span>
+                        <span class="stat-value" id="stat-mood">😊</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>🎬镜头</span>
+                        <span class="stat-value" id="stat-screen">50</span>
+                    </div>
+                </div>
+
+                <div class="story-box" id="story-box">
+                    <p>正在生成剧情...</p>
+                </div>
+
+                <div class="expert-box" id="expert-box">
+                    <div class="expert-header" onclick="toggleExpert()">
+                        <span>🎬 节目组旁白</span>
+                        <span id="expert-toggle">▼</span>
+                    </div>
+                    <div class="expert-body" id="expert-body">
+                        节目组点评内容...
+                    </div>
+                </div>
+
+                <div id="choices-container">
+                    <!-- JS动态填充选项 -->
+                </div>
+
+                <div class="custom-row">
+                    <input type="text" id="custom-action" class="input-field" placeholder="4️⃣ 自定义行动...">
+                    <button class="btn" onclick="submitCustomAction()">发送</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 页面7：每日总结页 ==================== -->
+    <div id="page-summary" class="page">
+        <div class="game-card">
+            <div class="washi-header">
+                📺 第<span id="summary-day">1</span>天录制结束
+            </div>
+
+            <div class="content-area">
+                <div class="summary-block">
+                    <h3>✨ 今日精彩回顾</h3>
+                    <ul class="summary-list" id="summary-events">
+                        <li>加载中...</li>
+                    </ul>
+                </div>
+
+                <div class="summary-block">
+                    <h3>📈 数值变化</h3>
+                    <div id="summary-stats">
+                        <div class="stat-row">
+                            <span>全网好感</span>
+                            <span class="up" id="summary-favor">+0</span>
+                        </div>
+                        <div class="stat-row">
+                            <span>亲密度</span>
+                            <span class="up" id="summary-bond">+0</span>
+                        </div>
+                        <div class="stat-row">
+                            <span>收视率</span>
+                            <span class="up" id="summary-rating">+0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="summary-block">
+                    <h3>🔥 今日热搜</h3>
+                    <div id="summary-trending">
+                        <span class="tag">#加载中#</span>
+                    </div>
+                </div>
+
+                <div class="summary-block">
+                    <h3>🖼️ 解锁表情包</h3>
+                    <div class="emoji-grid" id="summary-emoji">
+                        <div class="emoji-item">❓</div>
+                    </div>
+                </div>
+
+                <div class="summary-block">
+                    <h3>💬 宝宝语录</h3>
+                    <div class="sticky-note" id="summary-quote" style="font-style:italic;">
+                        "加载中..."
+                    </div>
+                </div>
+
+                <button class="btn" onclick="nextDay()">▶️ 进入下一天</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 页面8：大结局页 ==================== -->
+    <div id="page-ending" class="page">
+        <div class="game-card">
+            <div class="washi-header">
+                🎉 本季娃综圆满收官！
+            </div>
+
+            <div class="content-area">
+                <div class="sticky-note with-clip" id="ending-story">
+                    <p>正在生成结局...</p>
+                </div>
+
+                <div class="summary-block">
+                    <h3>🏆 获得成就</h3>
+                    <div id="ending-achievements">
+                        <span class="tag">🏅 加载中</span>
+                    </div>
+                </div>
+
+                <div class="summary-block">
+                    <h3>📊 最终数据</h3>
+                    <div id="ending-stats">
+                        <div class="stat-row">
+                            <span>总收视率</span>
+                            <span id="ending-rating">--</span>
+                        </div>
+                        <div class="stat-row">
+                            <span>全网好感</span>
+                            <span id="ending-favor">--</span>
+                        </div>
+                        <div class="stat-row">
+                            <span>表情包收集</span>
+                            <span id="ending-emoji">--</span>
+                        </div>
+                        <div class="stat-row">
+                            <span>宝宝语录</span>
+                            <span id="ending-quotes">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="summary-block">
+                    <h3>💬 全部语录</h3>
+                    <ul class="summary-list" id="ending-all-quotes">
+                        <li>"加载中..."</li>
+                    </ul>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn secondary" onclick="restartGame()">🔄 再玩一次</button>
+                    <button class="btn" onclick="goPage('page-start')">🏠 返回首页</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 家庭信息浮层 -->
+    <div id="family-modal" class="modal hidden">
+        <div class="modal-content game-card">
+            <div class="washi-header clean">
+                👨‍👩‍👧 我的家庭
+                <button class="modal-close" onclick="closeFamilyModal()">✕</button>
+            </div>
+            <div class="content-area" id="family-modal-body">
+                <!-- JS动态填充 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 历史记录浮层 -->
+    <div id="history-modal" class="modal hidden">
+        <div class="modal-content game-card" style="max-width:440px;">
+            <div class="washi-header clean">
+                📜 剧情回顾
+                <button class="modal-close" onclick="closeHistoryModal()">✕</button>
+            </div>
+            <div class="content-area" id="history-modal-body" style="max-height:60vh;overflow-y:auto;">
+                <!-- JS动态填充 -->
+            </div>
+        </div>
+    </div>
+
+    
+
+
+
+
+
+    <!-- ==================== JavaScript ==================== -->
+    <script>
+
+        // ==================== API代理 ====================
+        
+        // ==================== 游戏状态 ====================
+        const GameState = {
+            // API 配置
+            api: {
+                url: '',
+                key: '',
+                model: 'gpt-4o'
+            },
+            
+            // 游戏设置
+            settings: {
+                mode: '',      // 'travel' | 'home'
+                role: '',      // 'baby' | 'dad' | 'mom'
+                genType: ''    // 'random' | 'custom'
+            },
+            
+            // 家庭信息
+            family: {
+                dad: null,
+                mom: null,
+                baby: null,
+                twins: false
+            },
+
+            // 其他家庭（去哪儿模式）
+            otherFamilies: [],
+            
+            // 游戏进度
+            progress: {
+                day: 1,
+                period: 0,      // 0=早上, 1=中午, 2=下午, 3=晚上
+                totalDays: 7
+            },
+            
+            // 数值
+            stats: {
+                favor: 0,       // 全网好感 -100 ~ +100
+                bond: 50,       // 亲密度 0-100
+                mood: 'happy',  // 情绪 happy/neutral/sad/angry
+                screen: 50,     // 镜头分量 0-100
+                rating: 65,     // 收视率 0-100
+                energy: 100     // 体力 0-100
+            },
+            
+            // 收集
+            collections: {
+                emojis: [],     // 表情包
+                quotes: [],     // 宝宝语录
+                trending: []    // 上过的热搜
+            },
+            
+            // 对话历史
+            chatHistory: [],
+
+            // 历史剧情记录
+            storyHistory: [],
+
+            contextSummary: '',
+            
+            // 当前回合数据
+            currentRound: {
+                story: '',
+                choices: [],
+                expert: '',
+                danmu: []
+            }
+        };
+
+        const PERIODS = ['上午', '中午', '下午', '晚上'];
+        const MOOD_EMOJI = { happy: '😊', neutral: '😐', sad: '😢', angry: '😠', excited: '😆' };
+
+        // ==================== 页面切换 ====================
+        function goPage(pageId) {
+            playSound('whoosh');
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // 检查并显示 API 状态
+            function checkAPIStatus() {
+                const statusEl = document.getElementById('api-status-display');
+                if (!statusEl) return;
+
+                if (GameAPI.isConfigured()) {
+                    const settings = GameAPI.getSettings();
+                    statusEl.className = 'status-msg ok';
+                    statusEl.textContent = '✅ API 已配置：' + settings.model;
+                } else {
+                    statusEl.className = 'status-msg err';
+                    statusEl.textContent = '❌ 未配置 API，请先去首页设置';
+                }
+            }
+
+
+        // ==================== 选择逻辑 ====================
+        function selectChoice(group, value, el) {
+            const containerId = `${group}-cards`;
+            document.querySelectorAll(`#${containerId} .choice-card`).forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+            GameState.settings[group] = value;
+        }
+
+        function goToFamily() {
+            const { mode, role, gen } = GameState.settings;
+            if (!mode || !role || !gen) {
+                alert('请完成所有选择！');
+                return;
+            }
+            
+            const check = GameAPI.checkCanPlay();
+            if (!check.canPlay) {
+                if (confirm('请先配置API或购买羽翎，是否前往设置？')) {
+                    window.location.href = '../index.html#settings';
+                }
+                return;
+            }
+
+
+            
+            goPage('page-family');
+            
+            if (gen === 'random') {
+                document.getElementById('family-random').classList.remove('hidden');
+                document.getElementById('family-custom').classList.add('hidden');
+                document.getElementById('family-header').innerHTML = '🎲 你的明星家庭';
+                regenerateFamily();
+            } else {
+                document.getElementById('family-random').classList.add('hidden');
+                document.getElementById('family-custom').classList.remove('hidden');
+                document.getElementById('family-header').innerHTML = '✏️ 创建你的家庭';
+            }
+        }
+
+
+
+        function renderFamilyCards(playerRole) {
+            const { dad, mom, baby } = GameState.family;
+            const container = document.getElementById('family-cards-container');
+            
+            let html = '';
+            
+            // 爸爸卡片
+            html += `
+                <div class="character-card ${playerRole === 'dad' ? 'you' : ''}" style="margin-bottom:12px;">
+                    ${playerRole === 'dad' ? '<div class="badge">⭐ 你扮演</div>' : ''}
+                    <div class="header">
+                        <span class="icon">👨</span>
+                        <div>
+                            <div class="name">${dad.name}</div>
+                            <div class="title">${dad.job} · ${'🔥'.repeat(dad.heat)}</div>
+                        </div>
+                    </div>
+                    <div class="desc">性格：${dad.personality}</div>
+                    <div><span class="tag">#${dad.personality}</span><span class="tag">#${dad.job}</span></div>
+                </div>
+            `;
+            
+            // 妈妈卡片
+            html += `
+                <div class="character-card ${playerRole === 'mom' ? 'you' : ''}" style="margin-bottom:12px;">
+                    ${playerRole === 'mom' ? '<div class="badge">⭐ 你扮演</div>' : ''}
+                    <div class="header">
+                        <span class="icon">👩</span>
+                        <div>
+                            <div class="name">${mom.name}</div>
+                            <div class="title">${mom.job} · ${'🔥'.repeat(mom.heat)}</div>
+                        </div>
+                    </div>
+                    <div class="desc">性格：${mom.personality}</div>
+                    <div><span class="tag">#${mom.personality}</span><span class="tag">#${mom.job}</span></div>
+                </div>
+            `;
+            
+            // 宝宝卡片
+            const genderIcon = baby.gender === '男宝' ? '👦' : '👧';
+            html += `
+                <div class="character-card ${playerRole === 'baby' ? 'you' : ''}" style="margin-bottom:12px;">
+                    ${playerRole === 'baby' ? '<div class="badge">⭐ 你扮演</div>' : ''}
+                    <div class="header">
+                        <span class="icon">${genderIcon}</span>
+                        <div>
+                            <div class="name">${baby.name}</div>
+                            <div class="title">${baby.age}岁 · ${baby.gender}</div>
+                        </div>
+                    </div>
+                    <div class="desc">性格：${baby.personality}<br>特点：${baby.trait}</div>
+                    <div><span class="tag">#${baby.personality}</span><span class="tag">#萌娃</span></div>
+                </div>
+            `;
+            
+            container.innerHTML = html;
+        }
+
+        async function regenerateFamily() {
+                const container = document.getElementById('family-cards-container');
+                container.innerHTML = '<p style="text-align:center;padding:40px;"><span class="loading"></span> AI正在生成明星家庭...</p>';
+
+                try {
+                    const content = await GameAPI.gameChat('wazong', 'random_family', {}, {
+                        stream: false, maxTokens: 1024, temperature: 0.9, antiRepeat: false
+                    });
+
+                    console.log('=== AI 原始回复 ===');
+                    console.log(content);
+
+                    const family = safeJSONParse(content);
+                    if (family) {
+                        GameState.family = { ...family, twins: false };
+                        renderFamilyCards(GameState.settings.role);
+                    } else {
+                        throw new Error('JSON解析失败');
+                    }
+                } catch (e) {
+                    console.error('生成家庭失败:', e);
+                    if (e.message === 'NO_CONFIG' || e.message === 'NO_CARROTS') {
+                        GameAPI.handleError(e);
+                    } else {
+                        container.innerHTML = '<p style="text-align:center;padding:20px;color:#991B1B;">生成失败，点击重新随机再试一次</p>';
+                    }
+                }
+            }
+        
+
+        function confirmFamily() {
+            startGame();
+        }
+
+        // ==================== 自定义家庭 ====================
+        async function submitCustomFamily() {
+                const dadAbsent = document.getElementById('custom-dad-absent').checked;
+                const momAbsent = document.getElementById('custom-mom-absent').checked;
+
+                if (dadAbsent && momAbsent) {
+                    alert('爸爸妈妈不能都不参与哦！');
+                    return;
+                }
+
+                const babyName = document.getElementById('custom-baby-name').value.trim();
+                if (!babyName) {
+                    alert('请至少填写宝宝的小名！');
+                    return;
+                }
+
+                // 收集用户填写的内容
+                const userInput = {
+                    dad: dadAbsent ? null : {
+                        name: document.getElementById('custom-dad-name').value.trim(),
+                        job: document.getElementById('custom-dad-job').value.trim(),
+                        personality: document.getElementById('custom-dad-personality').value.trim()
+                    },
+                    mom: momAbsent ? null : {
+                        name: document.getElementById('custom-mom-name').value.trim(),
+                        job: document.getElementById('custom-mom-job').value.trim(),
+                        personality: document.getElementById('custom-mom-personality').value.trim()
+                    },
+                    baby: {
+                        name: babyName,
+                        age: document.getElementById('custom-baby-age').value.trim(),
+                        gender: document.getElementById('custom-baby-gender').value.trim(),
+                        personality: document.getElementById('custom-baby-personality').value.trim(),
+                        trait: document.getElementById('custom-baby-trait').value.trim()
+                    },
+                    twins: document.getElementById('custom-twins').checked
+                };
+
+                // 检查是否有空字段需要AI补全
+                const needAI = (userInput.dad && (!userInput.dad.name || !userInput.dad.job || !userInput.dad.personality)) ||
+                    (userInput.mom && (!userInput.mom.name || !userInput.mom.job || !userInput.mom.personality)) ||
+                    !userInput.baby.age || !userInput.baby.gender || !userInput.baby.personality || !userInput.baby.trait;
+
+                if (needAI) {
+                    const btn = document.querySelector('#family-custom .btn');
+                    btn.disabled = true;
+                    btn.innerHTML = '<span class="loading"></span> AI补全中...';
+
+                    try {
+                        const content = await GameAPI.gameChat('wazong', 'custom_family', {}, {
+                            promptParams: { userInput, babyName },
+                            stream: false, maxTokens: 1024, temperature: 0.8, antiRepeat: false
+                        });
+
+                        const family = safeJSONParse(content);
+                        if (family) {
+                            GameState.family = { ...family, twins: userInput.twins };
+                        } else {
+                            throw new Error('解析失败');
+                        }
+                    } catch (e) {
+                        console.error('AI补全失败:', e);
+                        if (e.message === 'NO_CONFIG' || e.message === 'NO_CARROTS') {
+                            GameAPI.handleError(e);
+                        } else {
+                            alert('AI补全失败，请检查API设置或手动填写完整');
+                        }
+                        btn.disabled = false;
+                        btn.textContent = '✅ 确认开始';
+                        return;
+                    }
+
+                    btn.disabled = false;
+                    btn.textContent = '✅ 确认开始';
+                } else {
+                    // 用户填写完整，不需要AI
+                    GameState.family = {
+                        dad: userInput.dad ? {
+                            name: userInput.dad.name,
+                            job: userInput.dad.job,
+                            personality: userInput.dad.personality,
+                            heat: 4
+                        } : null,
+                        mom: userInput.mom ? {
+                            name: userInput.mom.name,
+                            job: userInput.mom.job,
+                            personality: userInput.mom.personality,
+                            heat: 4
+                        } : null,
+                        baby: {
+                            name: userInput.baby.name,
+                            age: parseFloat(userInput.baby.age) || 3,
+                            gender: userInput.baby.gender,
+                            personality: userInput.baby.personality,
+                            trait: userInput.baby.trait
+                        },
+                        twins: userInput.twins
+                    };
+                }
+
+                startGame();
+            }
+
+    async function generateOtherFamilies() {
+            try {
+                const content = await GameAPI.gameChat('wazong', 'other_families', {}, {
+                    stream: false, maxTokens: 1024, temperature: 0.9, antiRepeat: false
+                });
+
+                const families = safeJSONParse(content);
+                if (families && Array.isArray(families)) {
+                    GameState.otherFamilies = families;
+                    console.log('其他家庭:', GameState.otherFamilies);
+                } else {
+                    throw new Error('解析失败');
+                }
+            } catch (e) {
+                console.error('生成其他家庭失败:', e);
+                // 失败时用默认家庭
+                GameState.otherFamilies = [
+                    {
+                        familyName: "小鱼家",
+                        dad: { name: "陈小鱼", job: "演员", personality: "搞笑幽默" },
+                        mom: { name: "林美美", job: "主持人", personality: "温柔细心" },
+                        baby: { name: "小鱼仔", age: 4, gender: "男宝", personality: "调皮捣蛋" }
+                    },
+                    {
+                        familyName: "糖糖家",
+                        dad: { name: "王大壮", job: "运动员", personality: "憨厚老实" },
+                        mom: { name: "赵甜甜", job: "歌手", personality: "活泼开朗" },
+                        baby: { name: "小糖糖", age: 3, gender: "女宝", personality: "乖巧可爱" }
+                    }
+                ];
+            }
+        }
+
+        // ==================== 开始游戏 ====================
+        async function startGame() {
+                // 重置进度
+                GameState.progress = { day: 1, period: 0, totalDays: 7 };
+                GameState.stats = { favor: 0, bond: 50, mood: 'happy', screen: 50, rating: 65, energy: 100 };
+                GameState.collections = { emojis: [], quotes: [], trending: [] };
+                GameState.chatHistory = [];
+                GameState.otherFamilies = [];
+
+                goPage('page-game');
+                updateGameUI();
+
+                // 去哪儿模式：生成其他家庭
+                if (GameState.settings.mode === 'travel') {
+                    await generateOtherFamilies();
+                }
+
+                // 生成开场
+                await generateStory('开场');
+            }
+
+        // ==================== AI 调用 ====================
+        async function callAI(userMessage, onChunk) {
+                addChatHistory({ role: 'user', content: userMessage });
+
+                // 构建游戏状态发送给后端
+                const gameStateForBackend = {
+                    settings: GameState.settings,
+                    family: GameState.family,
+                    otherFamilies: GameState.otherFamilies,
+                    contextSummary: GameState.contextSummary || ''
+                };
+
+                try {
+                    const content = await GameAPI.gameChat('wazong', 'story', gameStateForBackend, {
+                        conversationHistory: GameState.chatHistory.slice(-12),
+                        userMessage: userMessage,
+                        stream: true,
+                        maxTokens: 4096,
+                        temperature: 0.85,
+                        onChunk: onChunk
+                    });
+
+                    addChatHistory({ role: 'assistant', content: content });
+
+                    return content;
+                } catch (e) {
+                    GameAPI.handleError(e);
+                    return null;
+                }
+            }
+
+    // 🆕 智能压缩上下文
+    async function compressContext() {
+        if (GameState.chatHistory.length < 10) {
+            alert('对话还很短，暂时不需要压缩');
+            return;
+        }
+
+        const { dad, mom, baby } = GameState.family;
+
+        // 构建角色列表
+        const characters = [];
+        if (dad) characters.push({ name: dad.name, role: '爸爸' });
+        if (mom) characters.push({ name: mom.name, role: '妈妈' });
+        if (baby) characters.push({ name: baby.name, role: '宝宝' });
+
+        // 其他家庭
+        GameState.otherFamilies.forEach(f => {
+            characters.push({ name: f.baby.name, role: `${f.familyName}的宝宝` });
+        });
+
+        try {
+            // 转换历史格式
+            const storyHistory = GameState.chatHistory.slice(1).map((h, i) => ({
+                day: GameState.progress.day,
+                summary: h.content?.substring(0, 200) || '',
+                story: h.content || ''
+            }));
+
+            const result = await GameAPI.compressSmart(storyHistory, {
+                gameName: '娃综模拟器',
+                characters: characters,
+                gameContext: `${GameState.settings.mode === 'travel' ? '去哪儿' : '在家'}模式，第${GameState.progress.day}天`,
+                maxLength: 500,
+                keepRecent: 6
+            });
+
+            if (result) {
+                // 保存摘要
+                GameState.contextSummary = result.compressed[0].summary;
+                // 只保留最近12条
+                GameState.chatHistory = GameState.chatHistory.slice(-12);
+
+                alert('✅ AI智能压缩完成！');
+            } else {
+                alert('暂时不需要压缩');
+            }
+        } catch (error) {
+            console.error('压缩失败:', error);
+            // 降级：简单裁剪
+            GameState.chatHistory = GameState.chatHistory.slice(-12);
+            alert('⚠️ 已简单裁剪');
+        }
+    }
+    // 🆕 添加对话历史（自动检查压缩）
+    function addChatHistory(message) {
+        GameState.chatHistory.push(message);
+
+        // 超过20条自动压缩
+        if (GameState.chatHistory.length > 20 && !GameState._isCompressing) {
+            GameState._isCompressing = true;
+            console.log('📦 对话超过20条，自动压缩');
+            compressContext().finally(() => {
+                GameState._isCompressing = false;
+            });
+        }
+    }
+
+
+
+        
+        // ==================== 生成剧情 ====================
+        async function generateStory(action) {
+                const { day, period } = GameState.progress;
+                const timeStr = `第${day}天${PERIODS[period]}`;
+
+                // 显示loading + 计时器
+                const storyBox = document.getElementById('story-box');
+                let seconds = 0;
+                storyBox.innerHTML = '<p style="text-align:center;"><span class="loading"></span> 正在生成剧情... <span id="loading-timer">0</span>秒</p>';
+                document.getElementById('choices-container').innerHTML = '';
+
+                const timer = setInterval(() => {
+                    seconds++;
+                    const timerEl = document.getElementById('loading-timer');
+                    if (timerEl) timerEl.textContent = seconds;
+                }, 1000);
+
+                let prompt = '';
+                if (action === '开场') {
+                    prompt = `这是${timeStr}，综艺节目刚开始录制。请生成开场剧情，介绍一下场景和氛围，让玩家的角色自然登场。`;
+                } else if (action === '新的一天开始了') {
+                    prompt = `新的一天开始了，现在是${timeStr}。请生成新一天的开场，描述早晨的场景。`;
+                } else {
+                    prompt = `现在是${timeStr}。玩家选择了：「${action}」。请根据这个选择继续推进剧情。`;
+                }
+
+                // 流式回调：实时显示剧情
+                const onChunk = (text) => {
+                    // 找 ---DATA--- 分隔符
+                    const dataIndex = text.indexOf('---DATA---');
+                    let storyPart = '';
+
+                    if (dataIndex !== -1) {
+                        storyPart = text.substring(0, dataIndex).trim();
+                    } else {
+                        storyPart = text;
+                    }
+
+                    // 处理后期字幕
+                    let html = storyPart;
+                    html = html.replace(/\n/g, '<br>');
+
+                    // 显示 + 光标
+                    storyBox.innerHTML = html + '<span class="typing-cursor">▌</span>';
+                    storyBox.scrollTop = storyBox.scrollHeight;
+                };
+
+                const response = await callAI(prompt, onChunk);
+                clearInterval(timer);
+
+                if (!response) {
+                storyBox.innerHTML = `
+        <p style="color:#991B1B;text-align:center;margin-bottom:12px;">❌ 生成失败，请检查API设置</p>
+        <button class="btn secondary" onclick="generateStory('${action.replace(/'/g, "\\'")}')">🔄 点击重试</button>
+    `;
+                return;
+            }
+
+
+                // 解析完整响应
+                const parsed = parseStreamResponse(response);
+                GameState.currentRound = parsed;
+
+                // 更新数值
+            if (parsed.stats_change) {
+                const changes = parsed.stats_change;
+
+                // 显示变化动画
+                if (changes.favor) showStatChange('stat-favor', changes.favor);
+                if (changes.bond) showStatChange('stat-bond', changes.bond);
+                if (changes.screen) showStatChange('stat-screen', changes.screen);
+
+                // 更新数值
+                GameState.stats.favor += changes.favor || 0;
+                GameState.stats.bond = Math.max(0, Math.min(100, GameState.stats.bond + (changes.bond || 0)));
+                GameState.stats.mood = changes.mood || GameState.stats.mood;
+                GameState.stats.screen = Math.max(0, Math.min(100, GameState.stats.screen + (changes.screen || 0)));
+                GameState.stats.rating = Math.max(0, Math.min(100, GameState.stats.rating + (changes.rating || 0)));
+            }
+
+
+                // 收集特殊内容
+                if (parsed.special) {
+                    if (parsed.special.trending) GameState.collections.trending.push(parsed.special.trending);
+                    if (parsed.special.emoji) GameState.collections.emojis.push(parsed.special.emoji);
+                    if (parsed.special.quote) GameState.collections.quotes.push(parsed.special.quote);
+                }
+
+                // 最终渲染（去掉光标）
+                let finalHtml = parsed.story;
+                finalHtml = finalHtml.replace(/\n/g, '<br>');
+                storyBox.innerHTML = finalHtml;
+                // 播放完成音效
+                playSound('success');
+
+                // 保存到历史记录
+            GameState.storyHistory.push({
+                time: `第${GameState.progress.day}天 ${PERIODS[GameState.progress.period]}`,
+                story: parsed.story,
+                expert: parsed.expert
+            });
+
+
+                renderChoices(parsed.choices);
+
+                renderChoices(parsed.choices);
+                renderExpert(parsed.expert);
+                spawnDanmu(parsed.danmu);
+                updateGameUI();
+
+            // 根据AI返回的时间更新
+            const timeMap = { '上午': 0, '中午': 1, '下午': 2, '晚上': 3 };
+
+            if (parsed.current_time === '结束') {
+                // 一天结束，显示"查看总结"按钮，让玩家自己点击
+                const container = document.getElementById('choices-container');
+                container.innerHTML = `
+        <div class="sticky-note" style="text-align:center;margin-bottom:12px;">
+            🌙 今天的录制结束啦～
+        </div>
+        <button class="btn" onclick="showDaySummary()">📺 查看今日总结</button>
+    `;
+            }
+
+            else if (timeMap[parsed.current_time] !== undefined) {
+                // 更新时段显示
+                GameState.progress.period = timeMap[parsed.current_time];
+                updateGameUI();
+            }
+            // 自动保存
+            saveGame();
+
+            }
+
+            // 新增：解析流式响应
+            function parseStreamResponse(text) {
+                try {
+                    const dataStart = text.indexOf('---DATA---');
+                    const dataEnd = text.indexOf('---END---');
+
+                    let story = '';
+                    let jsonData = {};
+
+                    if (dataStart !== -1) {
+                        story = text.substring(0, dataStart).trim();
+
+                        if (dataEnd !== -1) {
+                            const jsonStr = text.substring(dataStart + 10, dataEnd).trim();
+                            jsonData = safeJSONParse(jsonStr) || {};
+                        }
+                    } else {
+                        story = text;
+                    }
+
+                    return {
+                        story: story,
+                        current_time: jsonData.current_time || 'same',
+                        danmu: jsonData.danmu || ['加油！', '好可爱', '哈哈哈'],
+                        expert: jsonData.expert || '节目组正在观察...',
+                        choices: jsonData.choices || ['继续观察', '主动参与', '休息一下'],
+                        stats_change: jsonData.stats_change || { favor: 0, bond: 0, mood: 'neutral', screen: 0, rating: 0 },
+                        special: jsonData.special || { trending: '', emoji: '', quote: '' }
+                    };
+
+                } catch (e) {
+                    console.error('解析失败:', e);
+                    return {
+                        story: text || '（生成失败）',
+                        current_time: 'same',
+                        danmu: ['加油！'],
+                        expert: '节目组正在观察...',
+                        choices: ['继续', '等待', '休息'],
+                        stats_change: { favor: 0, bond: 0, mood: 'neutral', screen: 0, rating: 0 },
+                        special: {}
+                    };
+                }
+            }
+
+
+
+
+
+        function renderStory(data) {
+            let html = data.story || '';
+            // 处理后期字幕
+            html = html.replace(/【([^】]+)】/g, '<span class="subtitle">\$1</span>');
+            // 换行
+            html = html.replace(/\n/g, '<br>');
+            document.getElementById('story-box').innerHTML = html;
+        }
+
+        function renderChoices(choices) {
+            const container = document.getElementById('choices-container');
+            if (!choices || choices.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+            
+            let html = '';
+            choices.forEach((choice, idx) => {
+                html += `<button class="choice-btn" onclick="makeChoice('${choice.replace(/'/g, "\\'")}')">${idx + 1}️⃣ ${choice}</button>`;
+            });
+            container.innerHTML = html;
+        }
+
+        function renderExpert(text) {
+            document.getElementById('expert-body').textContent = text || '节目组正在认真观察...';
+        }
+
+        function toggleExpert() {
+            const body = document.getElementById('expert-body');
+            const toggle = document.getElementById('expert-toggle');
+            body.classList.toggle('show');
+            toggle.textContent = body.classList.contains('show') ? '▲' : '▼';
+        }
+        // ==================== 弹幕系统 ====================
+            let danmuTimer = null;  // 用于取消之前的弹幕
+
+            function spawnDanmu(danmuList) {
+                const layer = document.getElementById('danmu-layer');
+
+                // 清空之前的弹幕和定时器
+                layer.innerHTML = '';
+                if (danmuTimer) {
+                    clearTimeout(danmuTimer);
+                    danmuTimer = null;
+                }
+
+                if (!danmuList || danmuList.length === 0) return;
+
+                // 去重
+                const uniqueList = [...new Set(danmuList)];
+
+                // 轨道系统
+                const usedTracks = new Set();
+                const trackCount = 4;
+                const trackHeight = 32;
+
+                uniqueList.forEach((text, idx) => {
+                    const timerId = setTimeout(() => {
+                        // 找空闲轨道
+                        let trackIndex = 0;
+                        for (let i = 0; i < trackCount; i++) {
+                            if (!usedTracks.has(i)) {
+                                trackIndex = i;
+                                usedTracks.add(i);
+                                break;
+                            }
+                        }
+
+                        // 3秒后释放轨道
+                        setTimeout(() => usedTracks.delete(trackIndex), 3000);
+
+                        const el = document.createElement('div');
+                        el.className = 'danmu';
+                        el.textContent = text;
+                        el.style.top = `${10 + trackIndex * trackHeight}px`;
+                        el.style.animationDuration = `${12 + Math.random() * 6}s`;
+
+                        playSound('pop');
+                        layer.appendChild(el);
+
+                        el.addEventListener('animationend', () => el.remove());
+
+                    }, idx * 2500);  // 每条间隔2.5秒
+
+                    // 记录最后一个定时器
+                    if (idx === uniqueList.length - 1) {
+                        danmuTimer = timerId;
+                    }
+                });
+            }
+
+
+        // ==================== 玩家选择 ====================
+        function makeChoice(choice) {
+                // ✅ 新增：检查VIP限制
+                if (!GameVip.check()) {
+                    return;  // 超出免费次数，弹窗已自动弹出
+                }
+
+                playSound('click');
+                generateStory(choice);
+            }
+
+
+
+        function submitCustomAction() {
+                const input = document.getElementById('custom-action');
+                const action = input.value.trim();
+                if (!action) return;
+
+                // ✅ 新增：检查VIP限制
+                if (!GameVip.check()) {
+                    return;
+                }
+
+                input.value = '';
+                generateStory(action);
+            }
+
+
+        function advancePeriod() {
+            GameState.progress.period++;
+            if (GameState.progress.period >= 4) {
+                // 一天结束
+                showDaySummary();
+            }
+        }
+
+        // ==================== 更新界面 ====================
+        function updateGameUI() {
+            const { day, period } = GameState.progress;
+            const { mode } = GameState.settings;
+            const { favor, bond, mood, screen, rating } = GameState.stats;
+            
+            document.getElementById('game-time').textContent = `📺 第${day}天 · ${PERIODS[period] || '上午'}`;
+            document.getElementById('game-mode-display').textContent = mode === 'travel' ? '🏕️ 去哪儿' : '🏠 在家';
+            document.getElementById('game-rating').textContent = `收视率 ${rating}%🔥`;
+            
+            document.getElementById('stat-favor').textContent = (favor >= 0 ? '+' : '') + favor;
+            document.getElementById('stat-bond').textContent = bond;
+            document.getElementById('stat-mood').textContent = MOOD_EMOJI[mood] || '😊';
+            document.getElementById('stat-screen').textContent = screen;
+        }
+
+        // ==================== 每日总结 ====================
+        function showDaySummary() {
+            goPage('page-summary');
+            
+            const { day } = GameState.progress;
+            const { favor, bond, rating } = GameState.stats;
+                        document.getElementById('summary-day').textContent = day;
+            
+            // 今日事件（从对话历史提取或生成）
+            const events = GameState.collections.trending.slice(-3);
+            if (events.length > 0) {
+                document.getElementById('summary-events').innerHTML = events.map(e => `<li>🔸 ${e}</li>`).join('');
+            } else {
+                document.getElementById('summary-events').innerHTML = '<li>🔸 今天平平淡淡，温馨幸福</li>';
+            }
+            
+            // 数值变化
+            document.getElementById('summary-favor').textContent = (favor >= 0 ? '+' : '') + favor;
+            document.getElementById('summary-favor').className = favor >= 0 ? 'up' : 'down';
+            document.getElementById('summary-bond').textContent = bond;
+            document.getElementById('summary-rating').textContent = rating + '%';
+            
+            // 热搜
+            const trending = GameState.collections.trending.slice(-3);
+            if (trending.length > 0) {
+                document.getElementById('summary-trending').innerHTML = trending.map(t => `<span class="tag">#${t}#</span>`).join('');
+            } else {
+                document.getElementById('summary-trending').innerHTML = '<span class="tag">#今日无热搜#</span>';
+            }
+            
+            // 表情包
+            const emojis = GameState.collections.emojis.slice(-3);
+            if (emojis.length > 0) {
+                document.getElementById('summary-emoji').innerHTML = emojis.map(e => `<div class="emoji-item" title="${e}">😆</div>`).join('');
+            } else {
+                document.getElementById('summary-emoji').innerHTML = '<div class="emoji-item">❓</div>';
+            }
+            
+            // 宝宝语录
+            const quotes = GameState.collections.quotes;
+            if (quotes.length > 0) {
+                document.getElementById('summary-quote').textContent = `"${quotes[quotes.length - 1]}"`;
+            } else {
+                document.getElementById('summary-quote').textContent = `"今天宝宝比较安静~"`;
+            }
+        }
+
+        function nextDay() {
+                // 正式版已验证激活码，直接继续
+                proceedToNextDay();
+            }
+
+
+
+        // ==================== 大结局 ====================
+        async function showEnding() {
+            deleteSave();
+            goPage('page-ending');
+            
+            const { favor, bond, rating } = GameState.stats;
+            const { emojis, quotes, trending } = GameState.collections;
+            
+            // 生成结局文字
+            document.getElementById('ending-story').innerHTML = '<p style="text-align:center;"><span class="loading"></span> 正在生成结局...</p>';
+            
+            const endingPrompt = `游戏结束了！这是第${GameState.progress.totalDays}天，综艺录制圆满结束。请生成一段温馨感人的结局描述（200-300字），回顾这段旅程的美好时光，描述告别场景。只输出结局文字，不需要JSON格式。`;
+            
+            const endingText = await callAI(endingPrompt);
+            document.getElementById('ending-story').innerHTML = `<p>${endingText || '美好的旅程告一段落，但回忆将永远珍藏在心中...'}</p>`;
+            
+            // 生成成就
+            const achievements = [];
+            if (favor >= 50) achievements.push('🏅 人气王');
+            if (favor <= -20) achievements.push('🎭 争议人物');
+            if (bond >= 80) achievements.push('💕 亲密无间');
+            if (emojis.length >= 3) achievements.push('🖼️ 表情包大户');
+            if (quotes.length >= 3) achievements.push('💬 金句制造机');
+            if (trending.length >= 3) achievements.push('🔥 热搜常客');
+            if (rating >= 80) achievements.push('📺 收视保障');
+            if (achievements.length === 0) achievements.push('🌟 平凡的幸福');
+            
+            document.getElementById('ending-achievements').innerHTML = achievements.map(a => `<span class="tag">${a}</span>`).join('');
+            
+            // 最终数据
+            document.getElementById('ending-rating').textContent = rating + '%';
+            document.getElementById('ending-favor').textContent = (favor >= 0 ? '+' : '') + favor;
+            document.getElementById('ending-emoji').textContent = `${emojis.length} 个`;
+            document.getElementById('ending-quotes').textContent = `${quotes.length} 条`;
+            
+            // 全部语录
+            if (quotes.length > 0) {
+                document.getElementById('ending-all-quotes').innerHTML = quotes.map(q => `<li>"${q}"</li>`).join('');
+            } else {
+                document.getElementById('ending-all-quotes').innerHTML = '<li>宝宝这次比较安静，没有留下经典语录</li>';
+            }
+        }
+
+        // ==================== 重新开始 ====================
+        function restartGame() {
+            // 重置所有状态
+            GameState.settings = { mode: '', role: '', genType: '' };
+            GameState.family = { dad: null, mom: null, baby: null, twins: false };
+            GameState.progress = { day: 1, period: 0, totalDays: 7 };
+            GameState.stats = { favor: 0, bond: 50, mood: 'happy', screen: 50, rating: 65, energy: 100 };
+            GameState.collections = { emojis: [], quotes: [], trending: [] };
+            GameState.chatHistory = [];
+            
+            // 清除选择状态
+            document.querySelectorAll('.choice-card').forEach(c => c.classList.remove('selected'));
+            
+            goPage('page-mode');
+        }
+
+        // ==================== 装饰弹幕（首页） ====================
+        function spawnDecorDanmu() {
+            const decorTexts = [
+                '好期待！', '宝宝好可爱', '笑死我了', 
+                '啊啊啊啊', '太萌了', '爸爸加油', 
+                '哈哈哈哈', '心都化了', '名场面！',
+                '这也太好笑', '救命好可爱', '泪目了'
+            ];
+            
+            const startPage = document.getElementById('page-start');
+            if (!startPage.classList.contains('active')) return;
+            
+            const card = startPage.querySelector('.game-card');
+            const danmu = document.createElement('div');
+            danmu.className = 'danmu';
+            danmu.textContent = decorTexts[Math.floor(Math.random() * decorTexts.length)];
+            danmu.style.position = 'absolute';
+            danmu.style.top = `${80 + Math.random() * 200}px`;
+            danmu.style.zIndex = '1';
+            danmu.style.opacity = '0.6';
+            danmu.style.pointerEvents = 'none';
+            card.appendChild(danmu);
+            
+            danmu.addEventListener('animationend', () => danmu.remove());
+        }
+
+        // ==================== 初始化 ====================
+        document.addEventListener('DOMContentLoaded', () => {
+                 // 初始化VIP验证（使用通用模块）
+            GameVip.init({
+                gameId: 'wazong',
+                maxFree: 5
+            });
+               
+
+                checkAPIStatus();
+
+
+                // 检查是否有存档
+                if (hasSave()) {
+
+                    document.getElementById('btn-continue').classList.remove('hidden');
+                } else {
+                    document.getElementById('btn-continue').classList.add('hidden');
+                }
+
+                // 首页装饰弹幕
+                setInterval(spawnDecorDanmu, 2500);
+
+            
+            // 监听回车键发送
+            document.getElementById('custom-action').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    submitCustomAction();
+                }
+            });
+        });
+    function showFamilyModal() {
+        const { dad, mom, baby, twins } = GameState.family;
+        const { role } = GameState.settings;
+
+        let html = '';
+
+        // 爸爸
+        if (dad) {
+            const isYou = role === 'dad';
+            html += `
+            <div class="character-card ${isYou ? 'you' : ''}" style="margin-bottom:12px;">
+                ${isYou ? '<div class="badge">⭐ 你扮演</div>' : ''}
+                <div class="header">
+                    <span class="icon">👨</span>
+                    <div>
+                        <div class="name">${dad.name}</div>
+                        <div class="title">${dad.job} · ${'🔥'.repeat(dad.heat || 4)}</div>
+                    </div>
+                </div>
+                <div class="desc">性格：${dad.personality}</div>
+            </div>
+        `;
+        }
+
+        // 妈妈
+        if (mom) {
+            const isYou = role === 'mom';
+            html += `
+            <div class="character-card ${isYou ? 'you' : ''}" style="margin-bottom:12px;">
+                ${isYou ? '<div class="badge">⭐ 你扮演</div>' : ''}
+                <div class="header">
+                    <span class="icon">👩</span>
+                    <div>
+                        <div class="name">${mom.name}</div>
+                        <div class="title">${mom.job} · ${'🔥'.repeat(mom.heat || 4)}</div>
+                    </div>
+                </div>
+                <div class="desc">性格：${mom.personality}</div>
+            </div>
+        `;
+        }
+
+        // 宝宝
+        const isYou = role === 'baby';
+        const genderIcon = baby.gender === '男宝' ? '👦' : '👧';
+        html += `
+        <div class="character-card ${isYou ? 'you' : ''}" style="margin-bottom:12px;">
+            ${isYou ? '<div class="badge">⭐ 你扮演</div>' : ''}
+            <div class="header">
+                <span class="icon">${genderIcon}</span>
+                <div>
+                    <div class="name">${baby.name}</div>
+                    <div class="title">${baby.age}岁 · ${baby.gender}</div>
+                </div>
+            </div>
+            <div class="desc">性格：${baby.personality}<br>特点：${baby.trait}</div>
+        </div>
+    `;
+
+        if (twins) {
+            html += '<p style="text-align:center;font-size:0.85rem;opacity:0.7;">👶👶 双胞胎家庭</p>';
+        }
+
+        // 显示其他家庭（去哪儿模式）
+        if (GameState.settings.mode === 'travel' && GameState.otherFamilies.length > 0) {
+            html += '<div class="divider" style="margin:15px 0;">🏕️ 其他家庭</div>';
+
+            GameState.otherFamilies.forEach(f => {
+                const genderIcon = f.baby.gender === '男宝' ? '👦' : '👧';
+                html += `
+            <div class="character-card" style="margin-bottom:12px;opacity:0.85;">
+                <div class="header">
+                    <span class="icon">👨‍👩‍👧</span>
+                    <div>
+                        <div class="name">${f.familyName}</div>
+                        <div class="title">${f.dad.name} & ${f.mom.name}</div>
+                    </div>
+                </div>
+                <div class="desc">
+                    ${genderIcon} ${f.baby.name}（${f.baby.age}岁）- ${f.baby.personality}
+                </div>
+            </div>
+        `;
+            });
+        }
+
+
+        // 加个关闭按钮
+        html += '<button class="btn" onclick="closeFamilyModal()">👌 知道了</button>';
+
+        document.getElementById('family-modal-body').innerHTML = html;
+        document.getElementById('family-modal').classList.remove('hidden');
+    }
+
+    function closeFamilyModal() {
+        document.getElementById('family-modal').classList.add('hidden');
+    }
+    // ==================== 存档功能 ====================
+   function saveGame() {
+        const saveData = {
+            settings: GameState.settings,
+            family: GameState.family,
+            otherFamilies: GameState.otherFamilies,
+            progress: GameState.progress,
+            stats: GameState.stats,
+            collections: GameState.collections,
+            chatHistory: GameState.chatHistory.slice(-12),  // 🆕 改成12条
+            storyHistory: GameState.storyHistory.slice(-5),
+            currentRound: GameState.currentRound,
+            contextSummary: GameState.contextSummary,  // 🆕 新增
+            savedAt: Date.now()
+        };
+        localStorage.setItem('wazong_save', JSON.stringify(saveData));
+    }
+
+
+
+    function loadGame() {
+            const saved = localStorage.getItem('wazong_save');
+            if (!saved) return false;
+
+            try {
+                const data = JSON.parse(saved);
+                GameState.settings = data.settings;
+                GameState.family = data.family;
+                GameState.otherFamilies = data.otherFamilies || [];  // 🔥 加这个
+                GameState.progress = data.progress;
+                GameState.stats = data.stats;
+                GameState.collections = data.collections;
+                GameState.chatHistory = data.chatHistory || [];
+                GameState.storyHistory = data.storyHistory || [];  // 🔥 加这个
+                GameState.currentRound = data.currentRound || {};  // 🔥 加这个
+                GameState.contextSummary = data.contextSummary || '';  // 🆕 新增
+                return true;
+            } catch (e) {
+                console.error('读取存档失败:', e);
+                return false;
+            }
+        }
+
+
+    function deleteSave() {
+        localStorage.removeItem('wazong_save');
+    }
+
+    function hasSave() {
+        return localStorage.getItem('wazong_save') !== null;
+    }
+
+    function continueGame() {
+            const check = GameAPI.checkCanPlay();
+        if (!check.canPlay) {
+            if (confirm('请先配置API或购买羽翎，是否前往设置？')) {
+                window.location.href = '../index.html#settings';
+            }
+            return;
+        }
+
+
+            if (loadGame()) {
+                goPage('page-game');
+                updateGameUI();
+
+                // 🔥 直接显示保存的最后一段剧情
+                const lastStory = GameState.storyHistory[GameState.storyHistory.length - 1];
+                const storyBox = document.getElementById('story-box');
+
+                if (lastStory) {
+                    storyBox.innerHTML = lastStory.story.replace(/\n/g, '<br>');
+                    renderExpert(lastStory.expert || '');
+                    // 显示选项让玩家继续
+                    renderChoices(['继续观察', '主动行动', '休息一下']);
+                } else {
+                    // 没有历史记录，让AI继续
+                    generateStory('继续刚才的故事');
+                }
+            } else {
+                alert('读取存档失败，请重新开始');
+                deleteSave();
+                document.getElementById('btn-continue').classList.add('hidden');
+            }
+        }
+
+
+    // ==================== 数值变化动画 ====================
+    function showStatChange(statId, value) {
+        if (value === 0) return;
+
+        const statEl = document.getElementById(statId);
+        if (!statEl) return;
+
+        const parent = statEl.closest('.stat-item');
+        if (!parent) return;
+
+        const changeEl = document.createElement('span');
+        changeEl.className = `stat-change ${value > 0 ? 'up' : 'down'}`;
+        changeEl.textContent = (value > 0 ? '+' : '') + value;
+
+        parent.appendChild(changeEl);
+
+        // 动画结束后移除
+        setTimeout(() => changeEl.remove(), 1200);
+    }
+
+    // ==================== 音效系统 ====================
+    const SoundEffects = {
+        click: 'https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3',
+        success: 'https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.mp3',
+        pop: 'https://assets.mixkit.co/active_storage/sfx/2358/2358-preview.mp3',
+        whoosh: 'https://assets.mixkit.co/active_storage/sfx/2617/2617-preview.mp3'
+    };
+
+    let soundEnabled = true;
+
+    function playSound(type) {
+        if (!soundEnabled) return;
+
+        const url = SoundEffects[type];
+        if (!url) return;
+
+        try {
+            const audio = new Audio(url);
+            audio.volume = 0.3;
+            audio.play().catch(() => { });
+        } catch (e) {
+            // 忽略音效错误
+        }
+    }
+
+    function toggleSound() {
+        soundEnabled = !soundEnabled;
+        const btn = document.getElementById('sound-toggle');
+        if (btn) {
+            btn.textContent = soundEnabled ? '🔊' : '🔇';
+        }
+    }
+
+    // ==================== 历史记录功能 ====================
+        function showHistoryModal() {
+            const history = GameState.storyHistory;
+
+            if (history.length === 0) {
+                document.getElementById('history-modal-body').innerHTML = `
+            <p style="text-align:center;padding:30px;opacity:0.7;">暂无历史记录</p>
+        `;
+            } else {
+                let html = '';
+                history.forEach((item, idx) => {
+                    html += `
+                <div class="sticky-note" style="margin-bottom:12px;">
+                    <div style="font-weight:bold;margin-bottom:8px;">📺 ${item.time}</div>
+                    <div style="font-size:0.85rem;line-height:1.6;">${item.story.replace(/\n/g, '<br>')}</div>
+                    ${item.expert ? `<div style="margin-top:8px;font-size:0.8rem;opacity:0.8;">🎬 ${item.expert}</div>` : ''}
+                </div>
+            `;
+                });
+                document.getElementById('history-modal-body').innerHTML = html;
+            }
+
+            document.getElementById('history-modal').classList.remove('hidden');
+        }
+
+        function closeHistoryModal() {
+            document.getElementById('history-modal').classList.add('hidden');
+        }
+
+        
+
+            // 保留这个函数给nextDay用
+            function proceedToNextDay() {
+                GameState.progress.day++;
+                GameState.progress.period = 0;
+
+                if (GameState.progress.day > GameState.progress.totalDays) {
+                    showEnding();
+                    return;
+                }
+
+                goPage('page-game');
+                updateGameUI();
+                generateStory('新的一天开始了');
+            }
+
+    // ==================== JSON安全解析（状态机版本） ====================
+    function safeJSONParse(str) {
+        if (!str || typeof str !== 'string') return null;
+        try {
+            let s = String(str).trim();
+
+            // 1) 去掉 ```json / ``` 包裹
+            if (s.startsWith('```')) {
+                s = s.replace(/^```json/i, '').replace(/^```/, '').trim();
+            }
+            if (s.endsWith('```')) {
+                s = s.slice(0, -3).trim();
+            }
+
+            // 2) 直接尝试解析
+            const tryParse = (text) => {
+                if (!text) return null;
+                try { return JSON.parse(text); } catch { return null; }
+            };
+
+            let result = tryParse(s);
+            if (result) return result;
+
+            // 3) 状态机提取第一个完整 {...} 或 [...]
+            const firstBrace = s.indexOf('{');
+            const firstBracket = s.indexOf('[');
+            let startChar = '{', endChar = '}', startIndex = firstBrace;
+
+            // 判断是对象还是数组
+            if (firstBracket !== -1 && (firstBrace === -1 || firstBracket < firstBrace)) {
+                startChar = '[';
+                endChar = ']';
+                startIndex = firstBracket;
+            }
+
+            if (startIndex !== -1) {
+                let depth = 0;
+                let inString = false;
+                let escapeNext = false;
+                let endIndex = -1;
+
+                for (let i = startIndex; i < s.length; i++) {
+                    const ch = s[i];
+                    if (escapeNext) { escapeNext = false; continue; }
+                    if (ch === '\\') { escapeNext = true; continue; }
+                    if (ch === '"') { inString = !inString; }
+                    if (inString) continue;
+                    if (ch === startChar) depth++;
+                    if (ch === endChar) {
+                        depth--;
+                        if (depth === 0) { endIndex = i; break; }
+                    }
+                }
+
+                if (endIndex !== -1) {
+                    const jsonSlice = s.slice(startIndex, endIndex + 1);
+                    result = tryParse(jsonSlice);
+                    if (result) return result;
+                }
+            }
+
+            // 4) 修复常见错误
+            const fixJsonErrors = (text) => {
+                let fixed = text;
+                fixed = fixed.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]+/g, ' ');
+                fixed = fixed.replace(/,(\s*[}\]])/g, '$1');
+                fixed = fixed.replace(/([{[])\s*,/g, '$1');
+                fixed = fixed.replace(/,+/g, ',');
+                return fixed;
+            };
+
+            result = tryParse(fixJsonErrors(s));
+            if (result) return result;
+
+            // 5) 最后尝试
+            const jsonStart = s.indexOf('{');
+            const jsonEnd = s.lastIndexOf('}');
+            if (jsonStart !== -1 && jsonEnd !== -1 && jsonEnd > jsonStart) {
+                let jsonCandidate = s.slice(jsonStart, jsonEnd + 1);
+                jsonCandidate = jsonCandidate.replace(/,(\s*[}\]])/g, '$1');
+                result = tryParse(jsonCandidate);
+                if (result) return result;
+            }
+
+            return null;
+        } catch (e) {
+            console.error('JSON解析失败', e);
+            return null;
+        }
+    }
+
+
+    </script>
+
+</body>
+</html>
